@@ -45,7 +45,7 @@ export async function renderRaceSnapshot(race: Race): Promise<ImageResponse> {
             <div style={{ display: 'flex', fontSize: 22, color: '#cbd5e1' }}>{`${race.label} · Day ${day} of ${totalDays}`}</div>
           </div>
           <div style={{ display: 'flex', fontSize: 64, fontWeight: 700, letterSpacing: 1, marginTop: 6, textShadow: '0 4px 24px rgba(0,0,0,0.6)' }}>CARDANATHON</div>
-          <div style={{ display: 'flex', fontSize: 22, color: '#cbd5e1' }}>{`${race.field.toLocaleString('en-US')} DReps racing to victory`}</div>
+          <div style={{ display: 'flex', fontSize: 22, color: '#cbd5e1' }}>{`${race.field.toLocaleString('en-US')} DReps racing to Victory`}</div>
         </div>
 
         <div

@@ -62,7 +62,7 @@ export async function CardanathonHook({ seasonLine }: { seasonLine: string | nul
           aria-label="Watch the Cardanathon live"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG from our own API */}
-          <img src="/api/cardanathon/image" alt="The Cardanathon right now: the top DReps' flight paths toward victory, with the top 5 and their points" width={1200} height={630} className="block h-auto w-full transition duration-500 group-hover:scale-[1.02]" />
+          <img src="/api/cardanathon/image" alt="The Cardanathon right now: the top DReps' flight paths toward Victory, with the top 5 and their points" width={1200} height={630} className="block h-auto w-full transition duration-500 group-hover:scale-[1.02]" />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition group-hover:bg-sky-500 sm:bottom-5 sm:right-5 sm:px-5 sm:py-2.5 sm:text-base">
             <Play className="h-4 w-4" aria-hidden /> {live ? 'Watch it live' : 'Replay the race'}
           </span>
