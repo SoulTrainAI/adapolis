@@ -204,56 +204,40 @@ export default async function Home() {
         style={{ background: 'radial-gradient(60% 30% at 50% 8%, rgba(139,92,246,0.28), transparent 70%)' }}
       />
 
-      {/* Hero */}
-      <section className="relative max-w-6xl mx-auto text-center space-y-5 pt-14">
-        <LogoMark size={150} className="mx-auto drop-shadow-[0_0_40px_rgba(139,92,246,0.35)]" />
-        <h1 className="font-display text-6xl sm:text-7xl tracking-tight">
-          <span className="font-bold text-white">ADA</span>
-          <span className="font-normal text-brand-lilac">polis</span>
-        </h1>
-        <p className="font-display text-sm sm:text-base uppercase tracking-[0.3em] text-slate-400">
-          The civic engine for Cardano governance
-        </p>
-        <div className="brand-hairline mx-auto h-px w-64" />
-        <p className="mx-auto max-w-6xl text-[15px] leading-relaxed text-slate-300 sm:text-base text-balance">
-          ADApolis is a civic engagement platform that aligns incentives across the Cardano community to promote good governance. Learn about
-          DReps and proposals, find a DRep who shares your values, and see every DRep scored on consistent voting and thoughtful rationales.
-          Then draft a team in the monthly Cardanathon and compete for bragging rights and digital collectibles.
-        </p>
+      {/* Hero, with the DRep Match-maker beside it (left on wide screens, below the intro on phones) */}
+      <section className="relative mx-auto grid max-w-7xl items-start gap-6 pt-14 lg:grid-cols-[17rem_minmax(0,1fr)_17rem]">
+        <div className="space-y-5 text-center lg:col-start-2 lg:row-start-1">
+          <LogoMark size={150} className="mx-auto drop-shadow-[0_0_40px_rgba(139,92,246,0.35)]" />
+          <h1 className="font-display text-6xl sm:text-7xl tracking-tight">
+            <span className="font-bold text-white">ADA</span>
+            <span className="font-normal text-brand-lilac">polis</span>
+          </h1>
+          <p className="font-display text-sm sm:text-base uppercase tracking-[0.3em] text-slate-400">
+            The civic engine for Cardano governance
+          </p>
+          <div className="brand-hairline mx-auto h-px w-64" />
+          <p className="mx-auto max-w-3xl text-[15px] leading-relaxed text-slate-300 sm:text-base text-balance">
+            ADApolis is a civic engagement platform that aligns incentives across the Cardano community to promote good governance. Learn about
+            DReps and proposals, find a DRep who shares your values, and see every DRep scored on consistent voting and thoughtful rationales.
+            Draft Teams in the monthly Cardanathon and compete for bragging rights and digital collectibles.
+          </p>
+        </div>
 
-        <nav aria-label="Find your path" className="flex flex-wrap justify-center gap-2 pt-3 text-sm">
-          <span className="text-slate-500 self-center">I’m</span>
-          {PATHS.map((p) => (
-            <a
-              key={p.id}
-              href={`#${p.id}`}
-              title={p.pitch}
-              className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 transition-colors hover:border-brand-gold/60 hover:text-white"
-            >
-              {p.chip}
-            </a>
-          ))}
-        </nav>
-      </section>
-
-      {/* DRep Match-maker: the one action every ADA holder should take */}
-      <section className="relative max-w-4xl mx-auto mt-12">
         <Link
           href={SECTIONS.match.href}
           title={SECTIONS.match.blurb}
-          className="group flex flex-col sm:flex-row items-center gap-6 rounded-2xl border border-brand-violet/50 bg-gradient-to-br from-brand-violet/25 via-brand-ink to-brand-ink p-6 sm:p-8 text-center sm:text-left shadow-xl shadow-violet-950/40 transition-colors hover:border-brand-violet"
+          className="group mx-auto w-full max-w-sm space-y-3 rounded-2xl border border-brand-violet/50 bg-gradient-to-br from-brand-violet/25 via-brand-ink to-brand-ink p-5 text-left shadow-xl shadow-violet-950/40 transition-colors hover:border-brand-violet lg:col-start-1 lg:row-start-1 lg:mt-4"
         >
-          <span className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-2xl bg-brand-violet text-white shadow-lg shadow-violet-900/50">
-            <Compass className="h-11 w-11" aria-hidden />
-          </span>
-          <span className="flex-1 space-y-2">
-            <span className="block font-display text-2xl sm:text-3xl font-bold text-white">DRep Match-maker</span>
-            <span className="block text-slate-300 text-balance">
-              Your ADA has a vote. Answer a 3-minute quiz and see which DReps have actually voted the way you think, plus
-              what they say in their own words. Turn up Decentralization to favor smaller DReps.
+          <span className="flex items-center gap-3">
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-brand-violet text-white shadow-lg shadow-violet-900/50">
+              <Compass className="h-6 w-6" aria-hidden />
             </span>
+            <span className="font-display text-xl font-bold text-white">DRep Match-maker</span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-lg bg-brand-violet px-5 py-3 font-semibold text-white transition-colors group-hover:bg-violet-500">
+          <span className="block text-sm text-slate-300">
+            Your ADA has a vote. A 3-minute quiz shows which DReps have actually voted the way you think.
+          </span>
+          <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-violet px-4 py-2.5 font-semibold text-white transition-colors group-hover:bg-violet-500">
             Take the quiz <ArrowRight className="h-4 w-4" aria-hidden />
           </span>
         </Link>

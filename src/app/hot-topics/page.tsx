@@ -6,6 +6,7 @@ import { getHotTopics, type HotTopic, type Tally, type VocalDRep } from '@/lib/h
 import type { ForumDiscussion } from '@/lib/forum/discussions';
 import { ArgumentsPanel, toArgument } from '@/components/governance/ArgumentsPanel';
 import { MyDRepBadge } from '@/components/auth/MyDRepBadge';
+import { MyDRepVote } from '@/components/drep/MyDRepVote';
 import { formatAda } from '@/lib/match/score';
 
 export const dynamic = 'force-dynamic';
@@ -161,6 +162,8 @@ function TopicCard({ t, currentEpoch }: { t: HotTopic; currentEpoch: number }) {
           Read the full proposal <ExternalLink size={12} />
         </a>
       </div>
+
+      <MyDRepVote proposalId={t.proposal_id} />
 
       <div className="space-y-3">
         <p className="text-sm font-medium text-slate-200">DRep votes so far</p>

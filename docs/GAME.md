@@ -180,8 +180,9 @@ The **top 10 DReps by season points** each season.
 Every DRep who voted at least once in a season has a card for it (Jason,
 2026-11-28): the **DRep All-Star** card (top 10, with edition) or a basic
 **Season Card** (that season's stats; no edition, no foil, no All-Star
-traits). Season Cards are minted under their own policy, so marketplaces list
-them as a separate collection and All-Star supply is unchanged. Built:
+traits). Each season is one set and one collection (one minting policy):
+All-Stars, Season Cards and trophies together, told apart by a Card Type trait
+(Jason, 2026-11-28; was two policies). All-Star supply is unchanged. Built:
 `src/lib/season/claims.ts`, migration 026.
 
 - **The DRep: 5 copies** of their own card (to keep, gift or sell; this is how
@@ -286,7 +287,7 @@ for sale. 2.8 stands: no paid packs.
 | DRep All-Star, Silver (#2) | DRep 5 + up to 25 teams + house 1 | 31 |
 | DRep All-Star, Bronze (#3) | DRep 5 + up to 25 teams + house 1 | 31 |
 | DRep All-Star, Holo (#4–10, 7 DReps) | each: DRep 5 + up to 25 teams + house 1 | 217 |
-| Season Card (every other DRep who voted) | each: DRep 5 + top-25 teams that drafted them + house 1 | uncapped (separate collection) |
+| Season Card (every other DRep who voted) | each: DRep 5 + top-25 teams that drafted them + house 1 | uncapped (same collection, Card Type = Season Card) |
 | Team Trophy, Gold / Silver / Bronze | top 3 prize-eligible global teams | 3 (one-of-one each) |
 | DRep Trophy, Gold / Silver / Bronze | top 3 DReps | 3 (one-of-one each) |
 | **All-Star total** | | **191** (see below) |

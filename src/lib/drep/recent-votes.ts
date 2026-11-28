@@ -24,6 +24,8 @@ export interface RecentVote {
   rationale_url: string | null;
   /** GovTool page for the action. */
   url: string | null;
+  /** Still open for voting. */
+  open: boolean;
 }
 
 export interface ProposalRow {
@@ -73,6 +75,7 @@ export function recentVotes(proposals: ProposalRow[], votes: VoteRow[], periods:
       vote,
       voted_at: v?.block_time ?? null,
       rationale_url: v?.rationale_url ?? null,
+      open: w.end === null,
       url: p.tx_hash ? `https://gov.tools/governance_actions/${p.tx_hash}#${p.cert_index ?? 0}` : null,
       // Votes by when they were cast; actions not voted on by when they closed (or now, if open).
       sort: v ? blockTimeToEpoch(Math.floor(new Date(v.block_time).getTime() / 1000)) + 0.5 : end,
@@ -91,9 +94,10 @@ export function recentVotes(proposals: ProposalRow[], votes: VoteRow[], periods:
 const cache = new Map<string, { at: number; value: RecentVote[] }>();
 const TTL_MS = 10 * 60 * 1000;
 
-export async function getRecentVotes(drepId: string): Promise<RecentVote[]> {
+/** Newest first; `limit` defaults to the last 25 (pass Infinity for the whole record). */
+export async function getRecentVotes(drepId: string, limit = LIMIT): Promise<RecentVote[]> {
   const hit = cache.get(drepId);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value.slice(0, limit);
   const [currentEpoch, periods, proposals, votes] = await Promise.all([
     fetchCurrentEpoch(),
     fetchDRepPeriods(drepId),
@@ -105,7 +109,7 @@ export async function getRecentVotes(drepId: string): Promise<RecentVote[]> {
   if (proposals.error || votes.error) {
     throw new Error(`Failed to load the voting record for ${drepId}: ${(proposals.error ?? votes.error)?.message}. Check SUPABASE_SERVICE_ROLE_KEY and table grants.`);
   }
-  const value = recentVotes((proposals.data ?? []) as ProposalRow[], (votes.data ?? []) as VoteRow[], periods, currentEpoch);
+  const value = recentVotes((proposals.data ?? []) as ProposalRow[], (votes.data ?? []) as VoteRow[], periods, currentEpoch, Infinity);
   cache.set(drepId, { at: Date.now(), value });
-  return value;
+  return value.slice(0, limit);
 }

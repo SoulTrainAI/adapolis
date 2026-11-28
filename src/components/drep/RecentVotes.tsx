@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { ExternalLink, FileText, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Loader2 } from 'lucide-react';
+import { RationaleReader } from './RationaleReader';
 import type { RecentVote, VoteOutcome } from '@/lib/drep/recent-votes';
 
 const CHIP: Record<VoteOutcome, { label: string; className: string }> = {
@@ -18,6 +19,7 @@ export function RecentVotes({ drepId, initial = 25 }: { drepId: string; /** Rows
   const [votes, setVotes] = useState<RecentVote[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [all, setAll] = useState(false);
+  const [reading, setReading] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -52,7 +54,8 @@ export function RecentVotes({ drepId, initial = 25 }: { drepId: string; /** Rows
       </p>
       <ul className="divide-y divide-slate-800 border-y border-slate-800">
         {shown.map((v) => (
-          <li key={v.proposal_id} className="flex items-start gap-3 py-2 text-sm">
+          <li key={v.proposal_id} className="py-2 text-sm">
+            <div className="flex items-start gap-3">
             <span className={`mt-0.5 w-[5.5rem] flex-shrink-0 rounded px-2 py-0.5 text-center text-xs font-semibold ${CHIP[v.vote].className}`}>{CHIP[v.vote].label}</span>
             <span className="min-w-0 flex-1">
               {v.url ? (
@@ -69,15 +72,20 @@ export function RecentVotes({ drepId, initial = 25 }: { drepId: string; /** Rows
               </span>
             </span>
             {v.rationale_url && (
-              <a
-                href={v.rationale_url.replace(/^ipfs:\/\//, 'https://ipfs.io/ipfs/')}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                title="Their rationale"
-                className="mt-0.5 flex-shrink-0 text-violet-300 hover:text-violet-200"
+              <button
+                type="button"
+                onClick={() => setReading(reading === v.proposal_id ? null : v.proposal_id)}
+                aria-expanded={reading === v.proposal_id}
+                className="mt-0.5 inline-flex flex-shrink-0 items-center gap-1 text-xs font-semibold text-violet-300 hover:text-violet-200"
               >
-                <FileText className="h-4 w-4" aria-label="Rationale" />
-              </a>
+                Rationale {reading === v.proposal_id ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              </button>
+            )}
+            </div>
+            {reading === v.proposal_id && (
+              <div className="mt-2 sm:pl-[6.25rem]">
+                <RationaleReader drepId={drepId} proposalId={v.proposal_id} />
+              </div>
             )}
           </li>
         ))}

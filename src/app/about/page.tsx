@@ -373,8 +373,7 @@ export default function AboutPage() {
               </>,
               <>
                 <B>Season Cards:</B> one for every other DRep who voted that season, with the same copies (5 for the DRep, 1 for each top-25
-                team that drafted them, 1 for the full set). A separate collection from the All-Stars, so All-Star supply stays as
-                listed below.
+                team that drafted them, 1 for the full set). Same set and collection as the All-Stars, marked by a Card Type trait; All-Star supply stays as listed below.
               </>,
               <>
                 <B>DRep All-Star Season Trophies:</B> 6 one-of-ones: Gold, Silver and Bronze Team Trophies for the top 3 qualifying teams,

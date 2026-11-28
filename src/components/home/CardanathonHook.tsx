@@ -39,7 +39,7 @@ export async function CardanathonHook({ seasonLine }: { seasonLine: string | nul
   const { race, lines, cards, hall } = await load();
   const live = race ? race.now < race.ends_at : false;
   return (
-    <section className="relative mx-auto mt-20 max-w-6xl" aria-labelledby="cardanathon-hook">
+    <section className="relative mx-auto mt-10 max-w-6xl" aria-labelledby="cardanathon-hook">
       <div
         aria-hidden
         className="pointer-events-none absolute -inset-x-10 -top-10 bottom-0 -z-0 rounded-[3rem] opacity-70"
@@ -51,7 +51,7 @@ export async function CardanathonHook({ seasonLine }: { seasonLine: string | nul
           <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-fuchsia-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(251,191,36,0.25)]">CARDANATHON</span>
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-lg text-slate-200 sm:text-xl text-balance">
-          Cardano’s DReps are racing to <span className="font-semibold text-sky-300">Planet Cardano</span>. Pick five. Cheer them on. Take home the trophy.
+          Cardano’s DReps are racing to <span className="font-semibold text-sky-300">Victory</span>. Pick five. Cheer them on. Take home the trophy.
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export async function CardanathonHook({ seasonLine }: { seasonLine: string | nul
           aria-label="Watch the Cardanathon live"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG from our own API */}
-          <img src="/api/cardanathon/image" alt="The Cardanathon right now: the top DReps' flight paths toward Planet Cardano, with the top 5 and their points" width={1200} height={630} className="block h-auto w-full transition duration-500 group-hover:scale-[1.02]" />
+          <img src="/api/cardanathon/image" alt="The Cardanathon right now: the top DReps' flight paths toward victory, with the top 5 and their points" width={1200} height={630} className="block h-auto w-full transition duration-500 group-hover:scale-[1.02]" />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition group-hover:bg-sky-500 sm:bottom-5 sm:right-5 sm:px-5 sm:py-2.5 sm:text-base">
             <Play className="h-4 w-4" aria-hidden /> {live ? 'Watch it live' : 'Replay the race'}
           </span>

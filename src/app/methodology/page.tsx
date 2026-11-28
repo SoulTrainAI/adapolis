@@ -19,7 +19,6 @@ export const metadata = {
 };
 
 const LAST_UPDATED = "November 2026";
-const MAX_UNDERDOG = 1 + POINT_RULES.maxUnderdogBonus;
 
 function Section({
   id,
@@ -60,14 +59,6 @@ function Bullets({
         </li>
       ))}
     </ul>
-  );
-}
-
-function Formula({ children }: { children: string }) {
-  return (
-    <pre className="bg-slate-950 border border-slate-700 rounded p-4 overflow-x-auto text-sm font-mono text-slate-200">
-      {children}
-    </pre>
   );
 }
 
@@ -459,40 +450,6 @@ export default function MethodologyPage() {
               </>,
             ]}
           />
-          <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-6 space-y-4">
-            <h3 className="text-xl font-semibold text-slate-100">
-              Underdog bonus
-            </h3>
-            <P>
-              A size-based bonus every DRep card shows. It doesn&apos;t change
-              game points (until 27 November 2026 it multiplied a team&apos;s
-              gains); the DRep Match-maker&apos;s Decentralization weight uses
-              it to favor smaller DReps.
-            </P>
-            <Formula>
-              {`smallness = 1 − mean(ADA percentile, delegator percentile)
-bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to ${MAX_UNDERDOG.toFixed(2)}×)`}
-            </Formula>
-            <Bullets
-              items={[
-                <>
-                  <strong>Size, not rank.</strong> Percentiles are taken among
-                  DReps active in the last finished season, using both delegated
-                  ADA and delegator count, since a DRep can be small in either
-                  sense. A DRep gains nothing by performing badly on purpose.
-                </>,
-                <>
-                  <strong>Smooth, no cutoff.</strong> There is no threshold to
-                  sit just under.
-                </>,
-                <>
-                  <strong>Why it exists:</strong> a few large DReps hold much of
-                  the voting power. The bonus lets people who care about
-                  decentralization find reliable small DReps to delegate to.
-                </>,
-              ]}
-            />
-          </div>
           <P muted>
             Leagues, the global opt-in and retirement replacements arrive with
             Season 1.
@@ -505,8 +462,8 @@ bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to $
             mintable as DRep All-Star NFTs: their card as it stood at the final
             whistle. Every other DRep who voted that season gets a basic{" "}
             <strong>Season Card</strong>: the same card with that season&apos;s
-            stats, no edition, no foil and no All-Star traits, minted as a
-            separate collection. A minted card never changes; the live card on
+            stats, no edition, no foil and no All-Star traits. Each season is
+            one set: All-Stars, Season Cards and trophies together. A minted card never changes; the live card on
             the site keeps evolving. Season 1&apos;s cards are the Genesis set.
           </P>
           <div className="overflow-x-auto">
@@ -552,8 +509,7 @@ bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to $
                 <strong>Team Test Mint:</strong> the first pressing of each card
                 is minted by the ADApolis team to ensure quality. Test Pressing
                 cards may be used or distributed for promotion or other business
-                needs at the team&apos;s discretion. They are marked as test
-                pressings: one per card, 10 a season, on top of the supply below.
+                needs at the team&apos;s discretion.
               </>,
               <>
                 <strong>Snapshots:</strong> prize eligibility and claims are
@@ -563,16 +519,17 @@ bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to $
               </>,
               <>
                 <strong>On the card:</strong> the card front and back image;
-                metadata (CIP-25) with season, edition, season rank, season points,
+                metadata (CIP-25) with card type (DRep All-Star, Season Card or
+                Trophy), season, edition, season rank, season points,
                 GovScore, Power, Stamina, XP, Charisma, abilities, set
                 (&ldquo;Genesis&rdquo; for Season 1), copy number and supply.
               </>,
               <>
-                <strong>Supply is enforced on-chain:</strong> two minting
-                policies per season, one for DRep All-Stars and trophies and one
-                for Season Cards (so marketplaces list them as separate
-                collections), each time-locked to close when the mint window
-                ends, so nobody, ADApolis included, can mint more.
+                <strong>Supply is enforced on-chain:</strong> one minting policy
+                per season covering the whole set (so marketplaces show each
+                season as one collection, searchable by card type), time-locked
+                to close when the mint window ends, so nobody, ADApolis
+                included, can mint more.
               </>,
               <>
                 <strong>Cost:</strong> ADApolis charges nothing. Claimers pay the
@@ -588,8 +545,7 @@ bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to $
                 <strong>Supply per season:</strong> at most 185 DRep All-Star
                 cards (50 DRep copies, up to 125 team copies, 10 full-set
                 copies), 6 DRep All-Star Season Trophies and 10 Team Test Mint
-                pressings: 201 in all. Season Cards are a separate collection:
-                5 per DRep who voted, plus team and full-set copies, usually far
+                pressings: 201 in all. Season Cards: 5 per DRep who voted, plus team and full-set copies, usually far
                 fewer because unclaimed copies are never minted.
               </>,
               <>
@@ -763,12 +719,16 @@ bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to $
                 agreement across every answered topic.
               </>,
               <>
-                <strong>Decentralization:</strong> a weight from 0 to 10, on
-                at 5 by default, that multiplies a DRep&apos;s score by their
-                underdog bonus (the same size-based bonus as the game, up to
-                +50% for the smallest DReps): at 10 a DRep gets their full
-                bonus, at 0 none. It never changes the match %, and the bonus is
-                shown on each DRep.
+                <strong>Decentralization:</strong> a weight from 0 to 10 that
+                adds a size-based bonus of up to +{Math.round(POINT_RULES.maxUnderdogBonus * 100)}% for the smallest
+                DReps: smallness = 1 − the average of their ADA and delegator
+                percentiles among DReps active last season, so there is no
+                cutoff to sit under. At 10 a DRep gets their full bonus, at 0
+                none. <strong>Power</strong> and <strong>Charisma</strong> work
+                the same way, as bonuses of up to +25% toward bigger or smaller
+                DReps. None of these change the match %, and the total bonus is
+                shown above each card. This is a Match-maker setting only; the
+                game and GovScore never use size.
               </>,
               <>
                 <strong>Not yet measurable:</strong> topics nobody has voted on
@@ -932,8 +892,9 @@ bonus     = 1 + ${POINT_RULES.maxUnderdogBonus} × smallness        (1.00× to $
                 calendar as well as with effort.
               </>,
               <>
-                <strong>Size is a snapshot.</strong> Underdog bonuses use the
-                last finished season&apos;s sizes.
+                <strong>Size is a snapshot.</strong> The Match-maker&apos;s
+                Decentralization bonus uses the last finished season&apos;s
+                sizes.
               </>,
               <>
                 <strong>Indexer lag.</strong> Data can trail the chain slightly,

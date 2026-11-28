@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 const RULES: Array<[string, string]> = [
-  ['Who wins', 'At each season’s end the top 10 DReps become DRep All-Stars. Each gets 5 copies of their own card, and each of the top 25 prize-eligible teams that drafted them gets 1. The top 3 DReps and top 3 teams win a one-of-one DRep All-Star Season Trophy.'],
+  ['Who wins', 'At each season’s end the top 10 DReps become DRep All-Stars, and every other DRep who voted gets a Season Card. Each DRep can mint 5 copies of their own card, and each of the top 25 prize-eligible teams mints 1 card of each of their 5 picks. The top 3 DReps and top 3 teams win a one-of-one DRep All-Star Season Trophy.'],
+  ['Seasonal Sets', 'Each season is one set and one collection: the 10 DRep All-Stars (Gold, Silver, Bronze and 7 Holographic), a Season Card for every other DRep who voted, and the 6 Season Trophies. Every NFT carries a Card Type trait (DRep All-Star, Season Card or Trophy), so marketplaces can filter the set. Season 1 is the Genesis set. The ADApolis wallet keeps one of every card as a full-set archive.'],
   ['When', 'The mint window opens 48 hours after the season ends (so the ADApolis team can test-mint and check every card) and closes 3 epochs (about 15 days) after the season ends. Unclaimed copies are never minted, so supply is fixed forever.'],
   ['Cost', 'You pay only the Cardano network fee and the minimum ADA that travels with the NFT (about 1.5–2 ADA, most of which stays with it). ADApolis charges nothing.'],
   ['Team Test Mint', 'The first pressing of each card is minted by the ADApolis team to ensure quality. Test Pressing cards may be used or distributed for promotion or other business needs at the team’s discretion.'],
