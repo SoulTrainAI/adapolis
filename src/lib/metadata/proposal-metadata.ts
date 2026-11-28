@@ -58,8 +58,13 @@ export async function fetchVerifiedAnchor(url: string, expectedHash: string): Pr
       reasons.push(`${new URL(candidate).host}: ${got.reason}`);
       continue;
     }
-    const hash = cst.blake2b.hash(got.bytes.toString('hex') as Parameters<typeof cst.blake2b.hash>[0], 32);
-    if (hash !== expectedHash.toLowerCase()) {
+    // Some hosts add a final newline the anchored document didn't have (GitHub raw files, for one).
+    // Whatever is shown must hash to the on-chain value, so the trimmed bytes are verified the same way.
+    const trimmed = Buffer.from(got.bytes.toString('utf8').replace(/\s+$/, ''), 'utf8');
+    const hashOf = (b: Buffer) => cst.blake2b.hash(b.toString('hex') as Parameters<typeof cst.blake2b.hash>[0], 32);
+    const hash = hashOf(got.bytes);
+    if (hash !== expectedHash.toLowerCase() && hashOf(trimmed) === expectedHash.toLowerCase()) got.bytes = trimmed;
+    else if (hash !== expectedHash.toLowerCase()) {
       // The URL now serves a different document; a mirror may still hold the anchored one.
       reasons.push(`${new URL(candidate).host}: hash mismatch (expected ${expectedHash.slice(0, 12)}…, got ${hash.slice(0, 12)}…)`);
       continue;
