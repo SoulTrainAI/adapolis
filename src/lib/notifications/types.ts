@@ -1,6 +1,7 @@
 /** Every kind of notification, with how it's described in the settings. Shared by server and browser. */
 
 export const NOTIFICATION_TYPES = {
+  announcement: { label: 'Announcements', blurb: 'News from the ADApolis team: new features, season dates and important changes.' },
   team_daily: { label: 'Your team today', blurb: 'Points gained or lost and rank changes, once a day.' },
   commentary: { label: 'Commentary about your DReps', blurb: 'The day’s calls about the DReps on your team.' },
   season_update: { label: 'Season update', blurb: 'A big-energy recap after every epoch.' },

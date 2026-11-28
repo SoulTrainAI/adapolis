@@ -39,6 +39,25 @@ export function AdminPanel() {
   const [edit, setEdit] = useState({ image: '', bio: '' });
   const [log, setLog] = useState<Json[]>([]);
   const [reports, setReports] = useState<Json[]>([]);
+  const [ann, setAnn] = useState({ audience: 'all' as 'all' | 'players' | 'wallets', wallets: '', title: '', body: '', url: '' });
+  const [reach, setReach] = useState<number | null>(null);
+  useEffect(() => {
+    if (!admin || ann.audience === 'wallets') return setReach(null);
+    api(`?view=audience&kind=${ann.audience}`)
+      .then((r) => setReach(Number(r.count)))
+      .catch(() => setReach(null));
+  }, [admin, ann.audience]);
+  const annWallets = ann.wallets.split(/[\s,]+/).filter(Boolean);
+  const annCount = ann.audience === 'wallets' ? annWallets.length : reach;
+  async function sendAnnouncement() {
+    if (!window.confirm(`Send "${ann.title}" to ${annCount ?? 'every'} wallet${annCount === 1 ? '' : 's'}? This can't be unsent.`)) return;
+    await run(async () => {
+      const r = await api('', { action: 'announce', audience: ann.audience, wallets: annWallets, title: ann.title, body: ann.body, url: ann.url });
+      const res = r.result as { audience: number; sent: number };
+      setAnn((a) => ({ ...a, title: '', body: '', url: '' }));
+      return res;
+    }, 'Announcement sent. Wallets that switched Announcements off were skipped; see the audit log for the count.');
+  }
 
   const loadMe = useCallback(() => {
     api('?view=me')
@@ -186,6 +205,36 @@ export function AdminPanel() {
           ))}
           {reports.length === 0 && <li className="text-slate-500">None open.</li>}
         </ul>
+      </Card>
+
+      <Card title="Send an announcement">
+        <p className="text-sm text-slate-400">
+          Goes to the bell (in-app notifications) of the wallets you pick. Wallets that turned Announcements off are skipped. &ldquo;Everyone&rdquo; means every
+          wallet that has used ADApolis: drafted a team, saved quiz answers, joined a league or has notification settings.
+        </p>
+        <div className="flex flex-wrap gap-2 text-sm">
+          {(
+            [
+              ['all', 'Everyone'],
+              ['players', 'This season’s players'],
+              ['wallets', 'Specific wallets'],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={ann.audience === k} onClick={() => setAnn((a) => ({ ...a, audience: k }))} className={`${btn} ${ann.audience === k ? 'bg-violet-600' : 'bg-slate-800'}`}>
+              {label}
+            </button>
+          ))}
+          <span className="self-center text-slate-400">{annCount === null ? '…' : `${annCount} wallet${annCount === 1 ? '' : 's'}`}</span>
+        </div>
+        {ann.audience === 'wallets' && (
+          <textarea className={input} rows={3} placeholder="stake1u… (one per line or comma-separated)" value={ann.wallets} onChange={(e) => setAnn((a) => ({ ...a, wallets: e.target.value }))} />
+        )}
+        <input className={input} maxLength={200} placeholder="Title (shown in the bell)" value={ann.title} onChange={(e) => setAnn((a) => ({ ...a, title: e.target.value }))} />
+        <textarea className={input} rows={4} maxLength={2000} placeholder="Message (optional)" value={ann.body} onChange={(e) => setAnn((a) => ({ ...a, body: e.target.value }))} />
+        <input className={input} maxLength={500} placeholder="Link (optional): /cardanathon or https://…" value={ann.url} onChange={(e) => setAnn((a) => ({ ...a, url: e.target.value }))} />
+        <button className={`${btn} bg-violet-600`} disabled={busy || ann.title.trim().length < 3 || annCount === 0} onClick={() => void sendAnnouncement()}>
+          Send announcement
+        </button>
       </Card>
 
       <Card title="Run jobs">

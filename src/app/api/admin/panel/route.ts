@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { adminConfig, currentAdmin } from '@/lib/admin/auth';
 import { notify } from '@/lib/notifications/store';
+import { audienceWallets, sendAnnouncement, type Audience } from '@/lib/notifications/announce';
 import { runOverviews } from '@/lib/overview/generate';
 import { openReports, resolveReport } from '@/lib/overview/data';
 import { isSameOriginJson } from '@/lib/auth/same-origin';
@@ -35,6 +36,11 @@ export async function GET(request: Request) {
     if (view === 'profile') return NextResponse.json({ profile: await getProfileRow(q) });
     if (view === 'log') return NextResponse.json({ log: await recentActions() });
     if (view === 'reports') return NextResponse.json({ reports: await openReports() });
+    if (view === 'audience') {
+      const kind = params.get('kind');
+      const audience: Audience = kind === 'players' ? { kind: 'players' } : { kind: 'all' };
+      return NextResponse.json({ count: (await audienceWallets(audience)).length });
+    }
     return NextResponse.json({ error: 'Unknown view.' }, { status: 400 });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
@@ -54,6 +60,14 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('edit_unclaimed_profile'), drep_id: z.string(), profile: z.unknown() }),
   z.object({ action: z.literal('run_job'), job: z.enum(['full', 'votes']) }),
   z.object({ action: z.literal('test_notification') }),
+  z.object({
+    action: z.literal('announce'),
+    audience: z.enum(['all', 'players', 'wallets']),
+    wallets: z.array(z.string().regex(/^stake1u[02-9ac-hj-np-z]{52}$/)).max(500).optional(),
+    title: z.string().trim().min(3).max(200),
+    body: z.string().trim().max(2000).optional(),
+    url: z.string().trim().max(500).regex(/^(\/|https:\/\/)/).optional().or(z.literal('')),
+  }),
   z.object({ action: z.literal('generate_overview'), drep_id: z.string().regex(/^drep1[02-9ac-hj-np-z]{20,100}$/) }),
   z.object({ action: z.literal('resolve_report'), id: z.number().int().positive(), accept: z.boolean() }),
 ]);
@@ -90,6 +104,12 @@ export async function POST(request: Request) {
         },
       ]);
       if (sent === 0) throw new Error('Nothing was sent: the "Season update" type is switched off in your notification settings.');
+    } else if (b.action === 'announce') {
+      const audience: Audience = b.audience === 'wallets' ? { kind: 'wallets', wallets: b.wallets ?? [] } : { kind: b.audience };
+      if (audience.kind === 'wallets' && audience.wallets.length === 0) throw new Error('Add at least one stake address (stake1u…).');
+      const result = await sendAnnouncement(audience, { title: b.title, body: b.body || null, url: b.url || null });
+      await logAction(admin, 'announce', b.audience, { title: b.title, ...result });
+      return NextResponse.json({ ok: true, result });
     } else if (b.action === 'run_job') {
       const secret = process.env.CRON_SECRET?.trim();
       if (!secret) throw new Error('CRON_SECRET is not set in Railway.');
