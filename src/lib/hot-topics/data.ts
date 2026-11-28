@@ -5,6 +5,7 @@
  * discussion is shown separately, so on-chain and off-chain views never mix.
  */
 
+import { untitledAction } from '@/lib/governance/untitled';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { fetchCurrentEpoch } from '@/lib/koios';
 import { toDisplayProfile } from '@/lib/metadata/profile-display';
@@ -149,7 +150,7 @@ async function computeHotTopics(): Promise<HotTopicsData> {
     }
     return {
       proposal_id: p.proposal_id,
-      title: plainText(p.title ?? '') || 'Untitled governance action',
+      title: plainText(p.title ?? '') || untitledAction(p.action_type),
       abstract: plainText(p.abstract ?? '').slice(0, 600),
       action_type: p.action_type,
       proposed_epoch: p.proposed_epoch,

@@ -9,6 +9,22 @@ import { cst } from '@meshsdk/core';
 import { IPFS_GATEWAYS } from '@/lib/utils/ipfs';
 
 const GATEWAYS = IPFS_GATEWAYS;
+
+/**
+ * Where a few anchors live now that their original URL is gone (a renamed file,
+ * a rewritten branch), keyed by the on-chain anchor hash. Every copy is still
+ * checked against that hash, so a wrong mirror can never show unverified text.
+ */
+const MIRRORS: Record<string, string[]> = {
+  // 2024-10-21 protocol parameter update: the folder was renamed to 2024-10-21-ppu-x.
+  '3e6b1083a637a740d5b84bb6edf1a5119b81440b31ea84907311b6543ebd39eb': [
+    'https://raw.githubusercontent.com/IntersectMBO/governance-actions/refs/heads/main/mainnet/2024-10-21-ppu-x/metadata.jsonld',
+  ],
+  // 2025 liquidity budget, withdrawal 1: the file was later replaced; this commit holds the anchored version.
+  'a92807ed4dcf4817d6ae0c87b6bf5815b2baf3aef52609f51bc4bdb402f6429c': [
+    'https://raw.githubusercontent.com/theeldermillenial/2025-liquidity-budget/769cdc88fc7ea572e1ed0785f3c1270e2d0f841c/withdrawal-1/data.jsonld',
+  ],
+};
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 1_000_000;
 
@@ -33,7 +49,7 @@ export type AnchorResult = { json: Record<string, unknown> } | { failure: string
 
 /** Verified anchor JSON, or why it couldn't be used (unreachable, too large, not JSON, hash mismatch). */
 export async function fetchVerifiedAnchor(url: string, expectedHash: string): Promise<AnchorResult> {
-  const candidates = candidateUrls(url);
+  const candidates = [...candidateUrls(url), ...(MIRRORS[expectedHash.toLowerCase()] ?? [])];
   if (candidates.length === 0) return { failure: `unsupported anchor URL scheme: ${url.slice(0, 40)}` };
   const reasons: string[] = [];
   for (const candidate of candidates) {
@@ -44,7 +60,9 @@ export async function fetchVerifiedAnchor(url: string, expectedHash: string): Pr
     }
     const hash = cst.blake2b.hash(got.bytes.toString('hex') as Parameters<typeof cst.blake2b.hash>[0], 32);
     if (hash !== expectedHash.toLowerCase()) {
-      return { failure: `hash mismatch (expected ${expectedHash.slice(0, 12)}…, got ${hash.slice(0, 12)}…); not shown because it isn't the document anchored on-chain` };
+      // The URL now serves a different document; a mirror may still hold the anchored one.
+      reasons.push(`${new URL(candidate).host}: hash mismatch (expected ${expectedHash.slice(0, 12)}…, got ${hash.slice(0, 12)}…)`);
+      continue;
     }
     try {
       const json: unknown = JSON.parse(got.bytes.toString('utf8'));

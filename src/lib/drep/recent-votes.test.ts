@@ -31,6 +31,11 @@ describe('recentVotes', () => {
     expect(rows[0].url).toBe('https://gov.tools/governance_actions/txc#0');
   });
 
+  it('names untitled actions by type', () => {
+    const rows = recentVotes([{ ...p('u', 660, 'expired', 666), title: null, action_type: 'TreasuryWithdrawals' }], [], periods, 670);
+    expect(rows[0].title).toBe('Treasury withdrawal (title not available)');
+  });
+
   it('caps the list', () => {
     const many = Array.from({ length: 40 }, (_, i) => p(`x${i}`, 600 + i, 'expired', 606 + i));
     expect(recentVotes(many, [], periods, 700)).toHaveLength(25);

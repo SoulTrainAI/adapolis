@@ -8,6 +8,7 @@ import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { fetchCurrentEpoch } from '@/lib/koios';
 import { blockTimeToEpoch, fetchDRepPeriods, type RegistrationPeriod } from '@/lib/koios/drep-registrations';
 import { proposalWindow } from '@/lib/scoring/govscore-v1';
+import { untitledAction } from '@/lib/governance/untitled';
 
 export type VoteOutcome = 'yes' | 'no' | 'abstain' | 'missed' | 'pending';
 
@@ -47,8 +48,8 @@ export interface VoteRow {
 
 const LIMIT = 25;
 
-function plain(text: string | null): string {
-  return (text ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`#>]+/g, '').replace(/\s+/g, ' ').trim() || 'Untitled governance action';
+function plain(text: string | null, actionType: string): string {
+  return (text ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`#>]+/g, '').replace(/\s+/g, ' ').trim() || untitledAction(actionType);
 }
 
 /** Pure: the latest `limit` actions the DRep could vote on, newest first. */
@@ -66,7 +67,7 @@ export function recentVotes(proposals: ProposalRow[], votes: VoteRow[], periods:
     if (v && vote !== choice) continue;
     rows.push({
       proposal_id: p.proposal_id,
-      title: plain(p.title),
+      title: plain(p.title, p.action_type),
       action_type: p.action_type,
       epoch: p.proposed_epoch,
       vote,

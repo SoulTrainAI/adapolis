@@ -8,6 +8,9 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchVerifiedAnchor } from '@/lib/metadata/proposal-metadata';
 import type { SyncResult } from './sync-dreps';
 
+/** Anchors fetched directly per run when Koios has no metadata (open actions first). */
+const MAX_ANCHOR_FETCHES = 12;
+
 /**
  * Syncs all proposals from Koios to Supabase
  * 1. Fetches all proposals
@@ -79,11 +82,32 @@ export async function syncProposals(): Promise<SyncResult> {
       updated_at: new Date().toISOString(),
     }));
 
-    // Koios resolves anchors with a lag, so open proposals can arrive untitled.
-    // Only active ones are fetched here, which keeps this to a handful of requests.
-    const anchors = { tried: 0, resolved: 0, failures: [] as string[] };
+    // Koios sometimes has no metadata for a proposal (it resolves anchors with a
+    // lag, and gives up on some). Keep what we already stored rather than
+    // overwriting it with null, then fetch the anchor ourselves for the rest:
+    // open actions first, a few per run, so every proposal converges.
+    const noMeta = proposalRecords.filter((r) => !r.metadata).map((r) => r.proposal_id);
+    const { data: stored } = noMeta.length
+      ? await supabaseAdmin.from('proposals').select('proposal_id, title, abstract, metadata').in('proposal_id', noMeta).not('metadata', 'is', null)
+      : { data: [] };
+    const storedById = new Map(
+      ((stored ?? []) as Array<{ proposal_id: string; title: string | null; abstract: string | null; metadata: Record<string, unknown> }>).map((r) => [r.proposal_id, r])
+    );
     for (const record of proposalRecords) {
-      if (record.metadata || record.status !== 'active' || !record.metadata_url || !record.metadata_hash) continue;
+      const kept = storedById.get(record.proposal_id);
+      if (record.metadata || !kept) continue;
+      record.metadata = kept.metadata;
+      record.title = kept.title ?? extractTitleFromMetadata(kept.metadata);
+      record.abstract = kept.abstract ?? extractAbstractFromMetadata(kept.metadata);
+    }
+
+    const anchors = { tried: 0, resolved: 0, failures: [] as string[] };
+    const missing = proposalRecords
+      .filter((r) => !r.metadata && r.metadata_url && r.metadata_hash)
+      .sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active'))
+      .slice(0, MAX_ANCHOR_FETCHES);
+    for (const record of missing) {
+      if (!record.metadata_url || !record.metadata_hash) continue;
       anchors.tried++;
       const got = await fetchVerifiedAnchor(record.metadata_url, record.metadata_hash);
       if ('failure' in got) {
@@ -210,9 +234,13 @@ function mapProposalType(actionType: string): string {
 function extractTitleFromMetadata(json: Record<string, unknown> | null): string | null {
   if (!json) return null;
   const body = json.body as Record<string, unknown> | undefined;
-  if (body && typeof body.title === 'string') return body.title;
-  if (typeof json.title === 'string') return json.title;
-  if (typeof json.name === 'string') return json.name;
+  return text(body?.title) ?? text(json.title) ?? text(json.name);
+}
+
+/** A plain string, or a JSON-LD value object ({ "@value": "…" }) some CIP-108 documents use. */
+function text(v: unknown): string | null {
+  if (typeof v === 'string') return v.trim() || null;
+  if (v && typeof v === 'object' && typeof (v as { '@value'?: unknown })['@value'] === 'string') return ((v as { '@value': string })['@value']).trim() || null;
   return null;
 }
 
@@ -222,10 +250,7 @@ function extractTitleFromMetadata(json: Record<string, unknown> | null): string 
 function extractAbstractFromMetadata(json: Record<string, unknown> | null): string | null {
   if (!json) return null;
   const body = json.body as Record<string, unknown> | undefined;
-  if (body && typeof body.abstract === 'string') return body.abstract;
-  if (typeof json.abstract === 'string') return json.abstract;
-  if (typeof json.description === 'string') return json.description;
-  return null;
+  return text(body?.abstract) ?? text(json.abstract) ?? text(json.description);
 }
 
 /**
