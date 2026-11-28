@@ -11,6 +11,7 @@ import { BadgeCheck, BookOpen, Dog, ExternalLink, Flame, Globe, Hammer, Loader2,
 import { MyDRepBadge } from '@/components/auth/MyDRepBadge';
 import { tierFor, type CardAbility, type SeasonLine } from '@/lib/cards/types';
 import { BarChart, LineChart } from './Charts';
+import { RecentVotes } from '@/components/drep/RecentVotes';
 import { TradingCard, activeSeasons, cardName } from './TradingCard';
 import { placeholderCard, useCardDetail, useCards, useJourney } from './useCards';
 import { formatAda } from './TradingCard';
@@ -213,6 +214,8 @@ export function DrepProfile({ drepId }: { drepId: string }) {
                   <p className="text-xs uppercase tracking-widest text-slate-400">Abstain</p>
                 </div>
               </div>
+              <h3 className="pt-2 font-semibold text-slate-100">Last 25 governance actions</h3>
+              <RecentVotes drepId={drepId} />
             </Section>
 
             <Section title="Card traits">

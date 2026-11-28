@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
+import { ExternalLink, SlidersHorizontal, X } from 'lucide-react';
+import Link from 'next/link';
+import { RecentVotes } from '@/components/drep/RecentVotes';
 import type { Answers, MatchResult } from '@/lib/match/score';
 import { weightsFromAnswers, type WeightKey, type Weights } from '@/lib/match/weights';
 import type { MatchDRep } from '@/lib/match/profiles';
@@ -120,7 +122,7 @@ export function ExploreDReps({
   const [showTuning, setShowTuning] = useState(false);
   const [spec, setSpec] = useState<FilterSpec>(EXPLORE_DEFAULTS);
   const [shown, setShown] = useState(10);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [details, setDetails] = useState<string | null>(null);
   const myDRep = useMyDRep();
   const { cards } = useCards();
 
@@ -242,6 +244,14 @@ export function ExploreDReps({
               matching pool: they have voted fewer than 3 times, aren&apos;t active, or have asked not to be promoted.
             </p>
           )}
+          {myDRep.startsWith('drep1') && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm font-semibold text-sky-200 hover:text-white">Their recent votes</summary>
+              <div className="mt-2">
+                <RecentVotes drepId={myDRep} initial={10} />
+              </div>
+            </details>
+          )}
         </div>
       )}
 
@@ -334,12 +344,11 @@ export function ExploreDReps({
 
       <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 xl:gap-5 [&>*]:min-w-0">
         {listed.slice(0, shown).map((r) => {
-          const open = expanded === r.drep.drep_id;
           const card =
             cards.get(r.drep.drep_id) ??
             placeholderCard({ drep_id: r.drep.drep_id, name: r.drep.name, image: r.drep.image, ada: r.drep.ada, delegators: r.drep.delegators });
           return (
-            <li key={r.drep.drep_id} className={`flex flex-col gap-2 ${open ? 'sm:col-span-2 lg:col-span-3 xl:col-span-3' : ''}`}>
+            <li key={r.drep.drep_id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-slate-900/70 px-3 py-1.5 text-xs">
                 <span className="font-mono text-slate-500">#{rankOf.get(r.drep.drep_id)}</span>
                 <MyDRepBadge drepId={r.drep.drep_id} />
@@ -369,29 +378,26 @@ export function ExploreDReps({
                 variant="scoreboard"
                 card={card}
                 action={
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(open ? null : r.drep.drep_id)}
-                    aria-expanded={open}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-1 rounded-lg bg-slate-800 py-1.5 text-sm text-slate-200 hover:bg-slate-700"
-                  >
-                    {r.result ? 'Why this match' : 'Delegate'} {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDetails(r.drep.drep_id)}
+                      aria-haspopup="dialog"
+                      className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-slate-800 py-1.5 text-sm text-slate-200 hover:bg-slate-700"
+                    >
+                      Details
+                    </button>
+                    <a
+                      href={govToolUrl(r.drep.drep_id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-h-[44px] w-full items-center justify-center gap-1 rounded-lg bg-violet-600 py-1.5 text-sm font-semibold text-white hover:bg-violet-500"
+                    >
+                      Delegate <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                  </div>
                 }
               />
-              {open && r.result && <ResultCard result={r.result} rank={rankOf.get(r.drep.drep_id) ?? 0} bonus={r.bonus} />}
-              {open && !r.result && (
-                <p className="text-sm text-slate-400">
-                  <a
-                    href={`https://gov.tools/connected/drep_directory/${r.drep.drep_id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-violet-300 hover:text-violet-200"
-                  >
-                    View or delegate on GovTool ↗
-                  </a>
-                </p>
-              )}
             </li>
           );
         })}
@@ -401,6 +407,75 @@ export function ExploreDReps({
           Show {Math.min(20, listed.length - shown)} more of {listed.length}
         </button>
       )}
+      {details && rowById.get(details) && (
+        <DetailsDialog
+          row={rowById.get(details)!}
+          rank={rankOf.get(details) ?? 0}
+          card={cardOf.get(details)!}
+          onClose={() => setDetails(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+const govToolUrl = (drepId: string) => `https://gov.tools/connected/drep_directory/${drepId}`;
+
+/** A DRep's match details in a window over the list, with their card at its normal size. */
+function DetailsDialog({ row, rank, card, onClose }: { row: Row; rank: number; card: CardSummary; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose]);
+  const name = row.drep.name ?? `${row.drep.drep_id.slice(0, 18)}…`;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:p-8" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${name}: details`}
+        className="relative w-full max-w-5xl rounded-2xl border border-slate-700 bg-brand-navy p-5 shadow-2xl sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <X className="h-5 w-5" />
+        </button>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[17rem_minmax(0,1fr)] [&>*]:min-w-0">
+          <div className="mx-auto w-full max-w-[17rem] space-y-2">
+            <TradingCard variant="scoreboard" card={card} />
+            <a
+              href={govToolUrl(row.drep.drep_id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-lg bg-violet-600 text-sm font-semibold text-white hover:bg-violet-500"
+            >
+              Delegate on GovTool <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+            <Link href={`/dreps/${row.drep.drep_id}`} className="block text-center text-sm text-violet-300 hover:text-violet-200">
+              Full profile →
+            </Link>
+          </div>
+          <div className="space-y-5 md:pt-8">
+            {row.result ? (
+              <ResultCard result={row.result} rank={rank} bonus={row.bonus} />
+            ) : (
+              <p className="pr-8 text-sm text-slate-400">
+                <span className="font-semibold text-white">#{rank} {name}</span>. Take the quiz to see how closely they match your views.
+              </p>
+            )}
+            <section className="space-y-2">
+              <h3 className="font-semibold text-slate-100">Recent votes</h3>
+              <RecentVotes drepId={row.drep.drep_id} initial={10} />
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

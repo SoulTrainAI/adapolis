@@ -48,6 +48,23 @@ export async function fetchDRepRegistrationPeriods(): Promise<Map<string, Regist
     if (parsed.data.length < PAGE_SIZE) break;
   }
 
+  return periodsFromEvents(events);
+}
+
+/** One DRep's registration periods (a single small Koios call). */
+export async function fetchDRepPeriods(drepId: string): Promise<RegistrationPeriod[]> {
+  const raw = await koiosFetch<unknown>(
+    `/drep_updates?_drep_id=${encodeURIComponent(drepId)}&select=drep_id,action,block_time&order=block_time.asc,action.desc`,
+    { method: 'GET' }
+  );
+  const parsed = z.array(DRepUpdateSchema).safeParse(raw);
+  if (!parsed.success) {
+    throw new Error(`Koios /drep_updates returned an unexpected shape for ${drepId}: ${parsed.error.message}. Check https://api.koios.rest/#/Governance/drep_updates.`);
+  }
+  return periodsFromEvents(parsed.data).get(drepId) ?? [];
+}
+
+function periodsFromEvents(events: Array<z.infer<typeof DRepUpdateSchema>>): Map<string, RegistrationPeriod[]> {
   const periods = new Map<string, RegistrationPeriod[]>();
   for (const e of events) {
     const list = periods.get(e.drep_id) ?? [];
