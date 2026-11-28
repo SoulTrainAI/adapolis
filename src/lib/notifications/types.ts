@@ -16,7 +16,6 @@ export type NotificationType = keyof typeof NOTIFICATION_TYPES;
 
 export interface NotificationPref {
   inapp: boolean;
-  email: boolean;
 }
 
 export type Prefs = Partial<Record<NotificationType, Partial<NotificationPref>>>;

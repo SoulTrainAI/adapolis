@@ -15,7 +15,7 @@ export async function GET() {
   return NextResponse.json({ signed_in: true, items, unread, prefs });
 }
 
-const PrefSchema = z.object({ inapp: z.boolean().optional(), email: z.boolean().optional() });
+const PrefSchema = z.object({ inapp: z.boolean().optional() });
 const Body = z.union([
   z.object({ read: z.union([z.literal('all'), z.number().int().positive()]) }),
   z.object({ prefs: z.record(z.string(), PrefSchema) }),

@@ -86,7 +86,7 @@ That's it. One prompt per session. Claude Code runs autonomously through up to 5
 | **2** | Scoreboard Full + **Coalition Reports** | ~5 weeks | Multi-source scoring + wallet connect + alignment compass + **first paid product** |
 | **3** | Substance Layer | ~8 weeks | Proposal Hub, argument graph, Temperature Check, AI summarizer, Ecosystem Map |
 | **4** | Layman On-Ramp + Civic Identity | ~4 weeks | Quiz + Speak Your Mind + DRep match + Civic Identity NFT + Sagas |
-| **5** | DRep Workstation + **ADApolis Intel B2B** | ~5 weeks | DRep dashboard + Rationale Studio + ADAmail + **B2B subscription product launches** |
+| **5** | DRep Workstation + **ADApolis Intel B2B** | ~5 weeks | DRep dashboard + Rationale Studio + **B2B subscription product launches** |
 | **5A** | DRep Coalitions | ~4 weeks | First-class coalition primitive, Coalition Workstation, cross-coalition coordination protocol |
 | **6** | Catalyst submission | ~1 week | Funding proposal + Forum mega-post + Twitter series |
 | **7** | Founding Members Mint + Fantasy | ~6 weeks | Plutus contracts + Founding Members Mint + Fantasy Draft + Season 1 |
@@ -1019,7 +1019,7 @@ Sketched:
 - **5.2** Dashboard layout
 - **5.3** Active proposals + brief view
 - **5.4** Rationale Studio (AI-assisted writing)
-- **5.5** ADAmail integration
+- ~~**5.5** ADAmail integration~~ — dropped (Jason, 2026-11-28)
 - **5.6** Delegator Pulse aggregator
 - **5.7** Calendar integration
 - **5.8** Stats & performance page

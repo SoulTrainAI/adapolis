@@ -27,7 +27,7 @@
 15A. [DRep Coalitions](#15a-drep-coalitions)
 16. [The Lab — Counterfactual Simulator](#16-the-lab--counterfactual-simulator)
 17. [AI Layer — Economics and Transparency](#17-ai-layer--economics-and-transparency)
-18. [Notifications, ADAmail, Calendar](#18-notifications-adamail-calendar)
+18. [Notifications, Calendar](#18-notifications-calendar)
 19. [Midnight Privacy Layer](#19-midnight-privacy-layer)
 20. [Smart Contract Architecture](#20-smart-contract-architecture)
 21. [Open Data and Progressive Decentralization](#21-open-data-and-progressive-decentralization)
@@ -281,7 +281,7 @@ ADApolis is organized as **20+ interlocking systems**, grouped here by function.
 ### 5.5 Infrastructure Layers
 - Smart Contract Architecture (Section 20) — 4 Plutus contracts in ADA-only
 - AI Layer (Section 17) — minimized, cached, BYOK option, community-improved
-- Notifications + ADAmail + Calendar (Section 18)
+- Notifications + Calendar (Section 18)
 - Midnight Privacy Layer (Section 19) — Phase 3+
 
 ### 5.6 Cross-Cutting
@@ -830,7 +830,6 @@ A DRep's job should be the most rewarding role in crypto governance. Currently i
 - Reputation scorecard with domain breakdown
 - Upcoming proposals requiring attention, sorted by deadline
 - Open argument threads where you've been challenged
-- Delegator messages awaiting reply (via ADAmail)
 
 ### 13.2 Rationale Studio
 - AI-assisted rationale drafting — provide bullets, get a polished CIP-100-compliant rationale
@@ -848,7 +847,6 @@ A DRep's job should be the most rewarding role in crypto governance. Currently i
 
 ### 13.4 Delegator Pulse
 - Aggregated sentiment from delegators on active proposals (opt-in, anonymous in aggregate)
-- Private direct messages via ADAmail
 - Optional weekly digest auto-published: "Here's what my delegators are telling me this week"
 - Public response composer: "I hear you on X, here's how I'm thinking about it"
 
@@ -1046,7 +1044,6 @@ A dedicated UI for coalition coordination, accessible to verified members. Inclu
 - Member voting telemetry (where members lean before final positions are published)
 - Position publishing workflow with member sign-off
 - Coalition calendar — internal meetings, AMA schedule, debate prep
-- Internal ADAmail group messaging
 
 ### 15A.4 Cross-Coalition Coordination Protocol
 
@@ -1241,21 +1238,17 @@ A public chat interface where any user can query the full governance dataset wit
 
 ---
 
-## 18. Notifications, ADAmail, Calendar
+## 18. Notifications, Calendar
 
-### 18.1 ADAmail as Primary Notification Channel
+### 18.1 Channels — Decided (Jason, 2026-11-28)
 
-[ADAmail](https://adamail.me/) (NMKR + IAMX) is wallet-native email. Every Cardano wallet is a mailbox. We integrate it as our **default privacy-respecting notification channel** for both DReps and Delegators.
+**In-app notifications (the bell) and Discord.** No email and no ADAmail: both
+dropped 2026-11-28. Email means storing personal data and paying a provider;
+ADAmail reaches only wallets that use it and has no documented sending API.
 
-- DReps receive delegator messages directly
-- Delegators get DRep updates without giving up email or phone
-- Newsletter-style governance digests
-- Optional, but the default recommendation
-
-### 18.2 Additional Channels
+### 18.2 Possible later channels
 - Browser push (Web Push API)
 - Mobile push (PWA + native if we eventually ship one)
-- Regular email (optional)
 - Telegram (optional, via bot)
 - Discord webhook (server-level subscriptions for DAOs and projects)
 
@@ -1265,7 +1258,7 @@ A public chat interface where any user can query the full governance dataset wit
 
 ### 18.4 Composable Custom Rules (Zapier for Governance)
 - "When [DRep X] [posts a rationale] on [any Treasury proposal], notify me via [Telegram]"
-- "When the Temperature Check for [Proposal Y] reaches [Pass threshold], notify me via [ADAmail]"
+- "When the Temperature Check for [Proposal Y] reaches [Pass threshold], notify me via [Discord]"
 - "Weekly digest of [all proposals where my domain reputation is high]"
 
 ### 18.5 Calendar Integration
@@ -1480,7 +1473,6 @@ A serious, paid product. Not just a revenue line item — a full feature track.
 - Pre-vote DRep position predictions weighted by individual DRep credibility
 - Coalition tracking — alerts when major Coalitions publish positions
 - Custom proposal watch-lists with notification rules
-- Embargoed daily briefing emails
 - Higher API rate limits + dedicated query support
 - Bulk data exports in research-friendly formats
 - Direct line to platform support for urgent questions
@@ -1592,7 +1584,6 @@ These are 3-6 dev-days of boilerplate, regeneratable from `create-next-app` + a 
 | Tx exploration | **Cardanoscan, CExplorer** (link out) |
 | Forum embed / cross-post | **Cardano Forum (Discourse JSON API)** |
 | Server-level notifications | **Discord webhooks** |
-| Wallet-native email | **ADAmail** (primary notification channel) |
 | Funding | **Project Catalyst, Midnight Foundation, Intersect** |
 | Educational link-out | **Intersect docs, Cardano Docs** |
 | Display names | **ADAhandle** |

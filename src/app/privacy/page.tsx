@@ -32,8 +32,7 @@ export default function PrivacyPage() {
           <strong>DRep profile edits</strong>, when a DRep claims their profile, and the signatures that prove they made them.
         </li>
         <li>
-          <strong>Notification and email preferences</strong>, and your email address only if you give it to us for updates. Every email has an
-          unsubscribe link.
+          <strong>Notification preferences</strong> and your notifications. We don&apos;t collect email addresses and don&apos;t send email.
         </li>
         <li>
           <strong>Server logs</strong> (IP address, pages requested, errors), kept by our host for security and debugging and deleted on a rolling
@@ -56,7 +55,7 @@ export default function PrivacyPage() {
         <li>Railway (hosting) and Supabase (database).</li>
         <li>Koios and public IPFS gateways (reading public chain data and documents).</li>
         <li>Anthropic (AI summaries of DReps&apos; public statements; no visitor data is sent).</li>
-        <li>Discord (only if you link it), and an email provider (only if you sign up for email).</li>
+        <li>Discord (only if you link it).</li>
       </ul>
 
       <h2>Your choices</h2>

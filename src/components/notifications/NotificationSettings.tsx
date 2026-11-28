@@ -47,7 +47,6 @@ export function NotificationSettings() {
                 );
               })}
             </ul>
-            <p className="text-xs text-slate-500">Email and ADAmail delivery are coming; these switches will cover them too.</p>
           </section>
 
           <section className="space-y-3">

@@ -21,7 +21,7 @@ export async function savePrefs(stake: string, prefs: Prefs): Promise<void> {
   const clean: Prefs = {};
   for (const type of Object.keys(NOTIFICATION_TYPES) as NotificationType[]) {
     const p = prefs[type];
-    if (p) clean[type] = { inapp: p.inapp !== false, email: p.email === true };
+    if (p) clean[type] = { inapp: p.inapp !== false };
   }
   const { error } = await supabaseAdmin.from('notification_prefs').upsert({ stake_address: stake, prefs: clean, updated_at: new Date().toISOString() });
   if (error) throw new Error(`Couldn't save your settings: ${error.message}. Run supabase/migrations/022_notifications.sql.`);
