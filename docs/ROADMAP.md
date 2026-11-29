@@ -85,7 +85,7 @@ That's it. One prompt per session. Claude Code runs autonomously through up to 5
 | **1** | Scoreboard MVP | ~4 weeks | Live ranking of every Cardano DRep on participation rate, flip-card UI, quadratic dampening |
 | **2** | Scoreboard Full + **Coalition Reports** | ~5 weeks | Multi-source scoring + wallet connect + alignment compass + **first paid product** |
 | **3** | Substance Layer | ~8 weeks | Proposal Hub, argument graph, Temperature Check, AI summarizer, Ecosystem Map |
-| **4** | Layman On-Ramp + Civic Identity | ~4 weeks | Quiz + Speak Your Mind + DRep match + Civic Identity NFT + Sagas |
+| **4** | Layman On-Ramp + Civic Identity | ~4 weeks | Quiz + Speak Your Mind + DRep match + Civic Identity NFT (Sagas deferred) |
 | **5** | DRep Workstation + **ADApolis Intel B2B** | ~5 weeks | DRep dashboard + Rationale Studio + **B2B subscription product launches** |
 | **5A** | DRep Coalitions | ~4 weeks | First-class coalition primitive, Coalition Workstation, cross-coalition coordination protocol |
 | **6** | Catalyst submission | ~1 week | Funding proposal + Forum mega-post + Twitter series |
@@ -1006,8 +1006,8 @@ Sketched:
 - **4.5** Shareable result cards
 - **4.6** One-click delegation handoff to GovTool
 - **4.7** Civic Character class auto-award engine — Strategist / Scholar / Sage / Speaker — algorithmic awards based on observable behavior (CONCEPT §10.4)
-- **4.8** Saga progress tracking + UI surfaces (CONCEPT §10.5)
-- **4.9** Saga catalog v1 — pre-defined initial sagas (Constitutional Defender, Treasury Sentinel, Coalition Builder, Mind-Mover, Steel Spine)
+- ~~**4.8** Saga progress tracking + UI surfaces (CONCEPT §10.5)~~ — deferred (Jason, 2026-11-29)
+- ~~**4.9** Saga catalog v1 — pre-defined initial sagas (Constitutional Defender, Treasury Sentinel, Coalition Builder, Mind-Mover, Steel Spine)~~ — deferred (Jason, 2026-11-29)
 
 ---
 

@@ -20,7 +20,7 @@ export const DREP_CLASSES: DRepClass[] = [
   { id: 'whale_watcher', label: 'Whale Watcher', icon: 'Whale', min_avg_ada: 250_000, blurb: 'Backed by whales: the average delegation is 250,000 ADA or more.' },
   { id: 'heavy_weight', label: 'Heavy Weight', icon: 'Dumbbell', min_avg_ada: 75_000, blurb: 'Big wallets carry the weight: 75,000–250,000 ADA per delegator on average.' },
   { id: 'power_player', label: 'Power Player', icon: 'Zap', min_avg_ada: 30_000, blurb: 'Well-funded backers: 30,000–75,000 ADA per delegator on average.' },
-  { id: 'influencer', label: 'Influencer', icon: 'Handshake', min_avg_ada: 12_000, blurb: 'A balanced mix of big and small wallets: 12,000–30,000 ADA per delegator on average.' },
+  { id: 'influencer', label: 'Influencer', icon: 'Mic', min_avg_ada: 12_000, blurb: 'A balanced mix of big and small wallets: 12,000–30,000 ADA per delegator on average.' },
   { id: 'peoples_hero', label: "People's Hero", icon: 'HeartHandshake', min_avg_ada: 4_000, blurb: 'Carried by everyday holders: 4,000–12,000 ADA per delegator on average.' },
   { id: 'freedom_fighter', label: 'Freedom Fighter', icon: 'Flag', min_avg_ada: 1_000, blurb: 'A movement of small wallets: 1,000–4,000 ADA per delegator on average.' },
   { id: 'rabble_rouser', label: 'Rabble Rouser', icon: 'Megaphone', min_avg_ada: 0, blurb: 'A crowd of the smallest wallets: under 1,000 ADA per delegator on average.' },

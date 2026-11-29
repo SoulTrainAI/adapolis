@@ -689,7 +689,9 @@ Long streaks signal genuine long-term engagement — exactly the signal delegato
 - Referrals tracked transparently on-chain
 - Top referrers earn a Recruiter badge
 
-### 10.4 Sagas
+### 10.4 Sagas — Deferred (Jason, 2026-11-29)
+
+> **Deferred, not scheduled.** Sagas depend on features that don't exist yet (Coalitions, the Civic Identity NFT, position-update credits, Mind-Mover Awards) and overlap with card abilities and the Cardanathon. If revived, rewards are traits only: no score multipliers (the game has none since 2026-11-27).
 
 Sagas are long-arc achievement chains spanning multiple proposals or seasons. They are pre-defined by the platform at launch (extensible later). A Saga has a name, a theme, a series of milestones, and a final reward (typically a rare badge or trait on the Civic Identity NFT).
 
@@ -697,7 +699,7 @@ Sagas are long-arc achievement chains spanning multiple proposals or seasons. Th
 
 - **The Constitutional Defender** — participate with rationale in five constitutional amendment votes. Final reward: *Constitutional* trait.
 - **The Treasury Sentinel** — write structured reviews on ten Treasury Withdrawal proposals exceeding 1M ADA. Final reward: *Sentinel* trait.
-- **The Coalition Builder** — be a founding member of a Coalition that produces three accepted official outputs. Final reward: *Builder* trait + Coalition multiplier on next season.
+- **The Coalition Builder** — be a founding member of a Coalition that produces three accepted official outputs. Final reward: *Builder* trait.
 - **The Mind-Mover** — author arguments that earn 50 total position-update credits (Section 15.4). Final reward: *Persuader* trait.
 - **The Steel Spine** — win five Mind-Mover Awards (Section 11). Final reward: *Steel Spine* trait — visible declaration that you can articulate opposing views.
 
