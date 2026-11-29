@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           <strong>DRep profile edits</strong>, when a DRep claims their profile, and the signatures that prove they made them.
         </li>
         <li>
-          <strong>Notification preferences</strong> and your notifications. We don&apos;t collect email addresses and don&apos;t send email.
+          <strong>Notification preferences</strong> and your notifications. We don&apos;t collect email addresses. If you connect KeyMail on Cardano, we store the receive-only KeyMail address it made for ADApolis until you disconnect it.
         </li>
         <li>
           <strong>Server logs</strong> (IP address, pages requested, errors), kept by our host for security and debugging and deleted on a rolling

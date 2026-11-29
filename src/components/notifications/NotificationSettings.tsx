@@ -5,6 +5,7 @@ import { Bell } from 'lucide-react';
 import { NOTIFICATION_TYPES, type NotificationType } from '@/lib/notifications/types';
 import { ConnectPrompt } from '@/components/auth/ConnectPrompt';
 import { timeAgo, useNotifications } from './useNotifications';
+import { KeyMailConnect } from './KeyMailConnect';
 
 export function NotificationSettings() {
   const { signedIn, items, prefs, savePrefs, markRead, unread } = useNotifications();
@@ -48,6 +49,8 @@ export function NotificationSettings() {
               })}
             </ul>
           </section>
+
+          <KeyMailConnect />
 
           <section className="space-y-3">
             <div className="flex items-center justify-between">
