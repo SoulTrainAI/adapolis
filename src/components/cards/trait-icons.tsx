@@ -52,7 +52,7 @@ export const CLASS_ICONS: Record<string, TraitIcon> = {
   whale_watcher: WhaleIcon,
   heavy_weight: Dumbbell,
   power_player: Zap,
-  coalition_builder: Handshake,
+  influencer: Handshake,
   peoples_hero: HeartHandshake,
   freedom_fighter: Flag,
   rabble_rouser: Megaphone,
