@@ -42,6 +42,7 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['archetype', 'The headline badge on the card front.'],
   ['abilities', 'Every badge the DRep holds, with its tier.'],
   ['class', 'Who backs the DRep, from Whale Watcher to Rabble Rouser.'],
+  ['party', 'The DRep’s party at the season’s end: declared by the DRep, else placed by their votes. Never affects points.'],
   ['rookie', 'Yes if their first votes were in the last two seasons.'],
   ['draft_cost_stars', 'Draft Cost in stars (1–5) at the season’s end.'],
   ['trophy, medal, place', 'Trophies only: DRep or Team Trophy, Gold / Silver / Bronze, and 1st–3rd.'],

@@ -27,6 +27,8 @@ import { refreshForumDiscussions } from '@/lib/forum/discussions';
 import { discordConfigured } from '@/lib/discord/rest';
 import { runFeeds } from '@/lib/discord/feeds';
 import { runOverviews } from '@/lib/overview/generate';
+import { runProposalTags } from '@/lib/parties/tag';
+import { runParties } from '@/lib/parties/run';
 
 const STATEMENT_INTERVAL_HOURS: Record<string, number> = { on: 0, daily: 24, weekly: 168 };
 
@@ -212,6 +214,24 @@ async function runPipeline(): Promise<void> {
         demoteError();
         console.error(JSON.stringify({ event: 'cron_step_overviews_failed', error: error instanceof Error ? error.message : String(error) }));
       }
+    }
+
+    // Parties: tag new treasury requests (a few cents of Haiku the first time, then
+    // only new or edited proposals; PARTY_TAGS=off stops it), then place every DRep.
+    // Display, traits and matching only: never scoring (Cardinal Rule).
+    if (process.env.PARTY_TAGS !== 'off' && process.env.ANTHROPIC_API_KEY) {
+      try {
+        await step('tag_proposals', () => runProposalTags());
+      } catch (error) {
+        demoteError();
+        console.error(JSON.stringify({ event: 'cron_step_tags_failed', error: error instanceof Error ? error.message : String(error) }));
+      }
+    }
+    try {
+      await step('place_parties', () => runParties());
+    } catch (error) {
+      demoteError();
+      console.error(JSON.stringify({ event: 'cron_step_parties_failed', error: error instanceof Error ? error.message : String(error) }));
     }
 
     // The quiz reads a cached snapshot; refresh it from the new scores. A

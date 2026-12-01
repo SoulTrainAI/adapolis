@@ -20,6 +20,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Hall of Fame', href: '/hall-of-fame', blurb: 'Every DRep’s card, opening on last season’s top finishers.' },
       { label: 'DRep Match-maker', href: '/match', blurb: 'A 3-minute quiz that finds DReps who vote the way you think.' },
+      { label: 'Parties', href: '/parties', blurb: 'Five governance platforms and which DReps vote with each.' },
       { label: 'Hot Takes', href: '/hot-topics', blurb: 'The governance actions being decided now, and how DReps are splitting.' },
       { label: 'Claim DRep Profile', href: '/drep', blurb: 'DReps: sign with your DRep key to set your art, bio and links.' },
     ],

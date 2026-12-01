@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Cloud, CloudOff, ExternalLink, Loader2, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { TOPICS, IMPORTANCE_LEVELS, type Topic } from '@/lib/match/topics';
 import { scoreMatches, type Answers, type RankMode } from '@/lib/match/score';
+import { PartyFit } from '@/components/parties/PartyFit';
 import type { MatchData, RealVoteQuestion } from '@/lib/match/profiles';
 import { ArgumentsPanel, toArgument } from '@/components/governance/ArgumentsPanel';
 import { ExploreDReps } from './ExploreDReps';
@@ -466,6 +467,7 @@ export function MatchQuiz() {
               How matching works
             </Link>
           </p>
+          {hasAnswers && !quickPick && <PartyFit answers={answers} />}
           {hasAnswers && !quickPick && drepsWithStatements > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-slate-400" title="Changes the ranking: match your answers against DReps' on-chain votes, or against what they have said in their own published words.">Match on:</span>

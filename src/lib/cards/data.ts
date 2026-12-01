@@ -14,6 +14,8 @@ import { applyOverride, getOverride, getOverrides } from '@/lib/drep-profile/ove
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { draftSeason } from '@/lib/season/fantasy';
 import { computeCards, type CardComputation } from './compute';
+import { getPartyRosterCached } from '@/lib/parties/data';
+import { partyInfo, type Affiliation } from '@/lib/parties/platforms';
 import { tierFor, type CardDetail, type CardsPayload, type CardSummary } from './types';
 import { draftCost, pointsPerStar } from '@/lib/season/draft-cost';
 import { loadMomentum } from '@/lib/season/momentum-data';
@@ -180,7 +182,7 @@ async function getLoaded(force = false): Promise<Loaded> {
 }
 
 export async function getCards(options: { force?: boolean; retired?: boolean } = {}): Promise<CardsPayload> {
-  const [data, overrides] = await Promise.all([getLoaded(options.force), getOverrides()]);
+  const [data, overrides, parties] = await Promise.all([getLoaded(options.force), getOverrides(), getPartyRosterCached().catch(() => new Map<string, { party: Affiliation; declared: boolean }>())]);
   const all = Array.from(data.summaries.values());
   const registered = all.filter((c) => c.registered);
   const perStar = pointsPerStar(registered.map((c) => c.projection));
@@ -190,7 +192,7 @@ export async function getCards(options: { force?: boolean; retired?: boolean } =
     computed_at: data.computedAt,
     current_epoch: data.currentEpoch,
     current_window: data.currentWindow,
-    cards: shown.map((c) => ({ ...applyOverride(c, overrides.get(c.drep_id)), draft_cost: draftCost(c.projection, perStar) })),
+    cards: shown.map((c) => ({ ...applyOverride(c, overrides.get(c.drep_id)), draft_cost: draftCost(c.projection, perStar), party: parties.get(c.drep_id)?.party ?? null })),
   };
 }
 
@@ -211,6 +213,7 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
     rationale_pct: s.lifetime.rationale_rate === null ? 0 : Math.round(s.lifetime.rationale_rate * 100),
     archetype: s.archetype?.label ?? 'None',
     class: s.drep_class?.label ?? 'None',
+    party: partyInfo(s.party)?.name ?? 'Unplaced',
     abilities: s.abilities.map((a) => a.label).join(', ') || 'None',
     rookie: s.rookie ? 'Yes' : 'No',
     // Draft Cost at the moment the card is frozen (season end), 1–5 gold stars.
