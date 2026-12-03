@@ -8,6 +8,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
+import sharp from 'sharp';
 import { hashDRepId } from '@/lib/utils/avatar';
 import { SITE_URL } from '@/lib/site/social';
 import { tierFor, type CardSummary } from './types';
@@ -45,19 +46,28 @@ export async function assets() {
   return { fonts, mark };
 }
 
-/** Fetches the DRep's picture as a data URI the renderer can embed; null on anything unusual (then generated art is used). */
+/**
+ * Fetches the DRep's picture as a PNG data URI the renderer can embed; null on anything unusual (then generated art is used).
+ *
+ * Always re-encoded as 8-bit sRGB PNG: Satori/resvg silently draws nothing for CMYK JPEGs, WebP, AVIF and
+ * 16-bit PNGs, and hosts (IPFS gateways especially) often label WebP as image/png, so the header can't be trusted.
+ */
 export async function artDataUri(image: string | null): Promise<string | null> {
   if (!image) return null;
   const url = image.startsWith('/') ? `${SITE_URL}${image}` : image;
   if (!/^https:\/\//.test(url)) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { 'User-Agent': 'ADApolis card renderer' } });
-    const type = (res.headers.get('content-type') ?? '').split(';')[0].trim();
-    // The renderer reads PNG and JPEG reliably; WebP, SVG and the rest fall back to generated art.
-    if (!res.ok || !['image/png', 'image/jpeg', 'image/jpg'].includes(type)) return null;
+    if (!res.ok) return null;
     const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length > 3_000_000) return null;
-    return `data:${type === 'image/jpg' ? 'image/jpeg' : type};base64,${bytes.toString('base64')}`;
+    if (bytes.length > 10_000_000) return null;
+    const png = await sharp(bytes, { limitInputPixels: 50_000_000 })
+      .rotate()
+      .resize(920, 920, { fit: 'inside', withoutEnlargement: true })
+      .toColourspace('srgb')
+      .png()
+      .toBuffer();
+    return `data:image/png;base64,${png.toString('base64')}`;
   } catch {
     return null;
   }
