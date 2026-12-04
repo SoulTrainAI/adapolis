@@ -235,7 +235,7 @@ export default async function Home() {
             <span className="font-display text-xl font-bold text-white">DRep Match-maker</span>
           </span>
           <span className="block text-sm text-slate-300">
-            Your ADA has a vote. A 3-minute quiz shows which DReps have actually voted the way you think.
+            Your ADA has a vote. A 3-minute quiz (skip any question) shows which DReps have actually voted the way you think.
           </span>
           <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-violet px-4 py-2.5 font-semibold text-white transition-colors group-hover:bg-violet-500">
             Take the quiz <ArrowRight className="h-4 w-4" aria-hidden />

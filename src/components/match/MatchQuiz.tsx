@@ -3,7 +3,7 @@
 import { SAVED_QUIZ_KEY, type SavedQuiz } from '@/lib/match/personal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Cloud, CloudOff, ExternalLink, Loader2, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { Cloud, CloudOff, ExternalLink, ListChecks, Loader2, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { TOPICS, IMPORTANCE_LEVELS, type Topic } from '@/lib/match/topics';
 import { scoreMatches, type Answers, type RankMode } from '@/lib/match/score';
 import type { MatchData, RealVoteQuestion } from '@/lib/match/profiles';
@@ -258,8 +258,8 @@ export function MatchQuiz() {
               style={{ width: `${(answeredPosition / Math.max(1, questionSteps.length)) * 100}%` }}
             />
           </div>
-          <p className="text-xs text-slate-500 mt-2">
-            Question {answeredPosition} of {questionSteps.length}
+          <p className="text-sm text-slate-300 mt-2">
+            Question {answeredPosition} of {questionSteps.length} · skip any you&apos;re unsure of
           </p>
         </div>
       )}
@@ -313,6 +313,12 @@ export function MatchQuiz() {
               <Sparkles size={16} className="text-violet-300 flex-shrink-0 mt-0.5" />
               No right answers. For each statement, say how much you agree and how much it matters to you.
             </p>
+            {data && (
+              <p className="flex gap-2 font-medium text-white">
+                <ListChecks size={16} className="text-brand-gold flex-shrink-0 mt-0.5" />
+                {CORE_TOPICS.length + data.real_votes.length} questions · about 3 minutes · skip any question
+              </p>
+            )}
           </div>
           {!(savedAt && hasAnswers) && (
             <button
@@ -321,7 +327,7 @@ export function MatchQuiz() {
               onClick={next}
               className="bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-semibold py-3 px-8 rounded-lg"
             >
-              {data ? 'Start (about 2 minutes)' : 'Loading DRep voting records…'}
+              {data ? 'Start' : 'Loading DRep voting records…'}
             </button>
           )}
           {data && (
@@ -395,14 +401,20 @@ export function MatchQuiz() {
               </a>
             </div>
             {step.question.arguments && (
-              <div className="border-t border-slate-800 pt-4">
+              <details className="group border-t border-slate-800 pt-4">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-violet-200 hover:text-white">
+                  <span className="group-open:hidden">Read both sides ▸</span>
+                  <span className="hidden group-open:inline">Hide both sides ▾</span>
+                </summary>
+                <div className="mt-4">
                 <ArgumentsPanel
                   argsFor={step.question.arguments.for.map(toArgument)}
                   argsAgainst={step.question.arguments.against.map(toArgument)}
                   proposalId={step.question.proposal_id}
                   footnote={`AI-summarized from the published rationales of DReps who voted Yes (${step.question.arguments.for_sources}) and No (${step.question.arguments.against_sources}). Each quote is the DRep's exact words; read the full rationale to judge for yourself.`}
                 />
-              </div>
+                </div>
+              </details>
             )}
           </div>
           <button
@@ -415,7 +427,7 @@ export function MatchQuiz() {
               });
               next();
             }}
-            className="text-sm text-slate-400 hover:text-slate-200 underline underline-offset-2"
+            className="text-sm text-slate-300 hover:text-white underline underline-offset-2"
           >
             Skip, I&apos;m not sure
           </button>
@@ -622,36 +634,44 @@ function TopicQuestion({
         </p>
         <h2 className="text-3xl font-bold text-white leading-tight">{topic.statement}</h2>
       </div>
-      <div>
-        <p className="text-slate-200 font-medium mb-3">Do you agree or disagree?</p>
-        <AgreeScale value={answer.agree} onChange={(agree) => onChange({ ...answer, agree })} left="Strongly disagree" right="Strongly agree" />
-      </div>
-      <div className="bg-slate-900/60 border border-slate-700 rounded-xl p-4 space-y-4">
-        <p className="text-sm text-slate-400">{topic.context}</p>
-        <ArgumentsPanel
-          argsFor={topic.argsFor.map((text) => ({ text }))}
-          argsAgainst={topic.argsAgainst.map((text) => ({ text }))}
-        />
-      </div>
-      <div>
-        <p className="text-slate-200 font-medium mb-3">How important is this to you?</p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {IMPORTANCE_LEVELS.map((level) => (
-            <button
-              key={level.value}
-              type="button"
-              onClick={() => onChange({ ...answer, importance: level.value })}
-              aria-pressed={answer.importance === level.value}
-              className={`py-2 rounded-md text-sm transition-colors ${
-                answer.importance === level.value ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              {level.label}
-            </button>
-          ))}
+      <div className="space-y-5 rounded-xl border border-slate-700 bg-slate-900/40 p-4">
+        <div>
+          <p className="text-slate-200 font-medium mb-3">Do you agree or disagree?</p>
+          <AgreeScale value={answer.agree} onChange={(agree) => onChange({ ...answer, agree })} left="Strongly disagree" right="Strongly agree" />
+        </div>
+        <div>
+          <p className="text-slate-200 font-medium mb-3">How important is this to you?</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {IMPORTANCE_LEVELS.map((level) => (
+              <button
+                key={level.value}
+                type="button"
+                onClick={() => onChange({ ...answer, importance: level.value })}
+                aria-pressed={answer.importance === level.value}
+                className={`py-2 rounded-md text-sm transition-colors ${
+                  answer.importance === level.value ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                }`}
+              >
+                {level.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <button type="button" onClick={onSkip} className="text-sm text-slate-400 hover:text-slate-200 underline underline-offset-2">
+      <details className="group bg-slate-900/60 border border-slate-700 rounded-xl p-4">
+        <summary className="cursor-pointer list-none text-sm font-semibold text-violet-200 hover:text-white">
+          <span className="group-open:hidden">Read both sides ▸</span>
+          <span className="hidden group-open:inline">Hide both sides ▾</span>
+        </summary>
+        <div className="mt-4 space-y-4">
+          <p className="text-sm text-slate-300">{topic.context}</p>
+          <ArgumentsPanel
+            argsFor={topic.argsFor.map((text) => ({ text }))}
+            argsAgainst={topic.argsAgainst.map((text) => ({ text }))}
+          />
+        </div>
+      </details>
+      <button type="button" onClick={onSkip} className="text-sm text-slate-300 hover:text-white underline underline-offset-2">
         Skip, no opinion
       </button>
     </div>
