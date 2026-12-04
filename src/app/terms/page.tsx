@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ADAPOLIS_WALLET_URL } from '@/lib/site/social';
 import { LegalPage } from '@/components/legal/LegalPage';
 
 export const metadata: Metadata = { title: 'Terms of Service — ADApolis', description: 'The rules for using ADApolis, the Cardanathon game and DRep All-Star NFTs.' };
@@ -61,7 +62,13 @@ export default function TermsPage() {
           distributed for promotion or other business needs at the team&apos;s discretion. They are marked as test pressings and are in
           addition to the published supply.
         </li>
-        <li>Resales carry a 5% creator royalty (CIP-27) to the ADApolis project wallet, which marketplaces honour voluntarily.</li>
+        <li>
+          Resales carry a 5% creator royalty (CIP-27) to the{' '}
+          <a href={ADAPOLIS_WALLET_URL} target="_blank" rel="noopener noreferrer">
+            ADApolis wallet
+          </a>{' '}
+          (the same one that takes donations), which marketplaces honour voluntarily.
+        </li>
         <li>Nothing on ADApolis is financial, legal or tax advice.</li>
       </ul>
 

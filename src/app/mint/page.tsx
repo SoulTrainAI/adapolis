@@ -15,7 +15,7 @@ const RULES: Array<[string, string]> = [
   ['When', 'The mint window opens 48 hours after the season ends (so the ADApolis team can test-mint and check every card) and closes 3 epochs (about 15 days) after the season ends. Unclaimed copies are never minted, so supply is fixed forever.'],
   ['Cost', 'You pay only the Cardano network fee and the minimum ADA that travels with the NFT (about 1.5–2 ADA, most of which stays with it). ADApolis charges nothing.'],
   ['Team Test Mint', 'The first pressing of each card is minted by the ADApolis team to ensure quality. Test Pressing cards may be used or distributed for promotion or other business needs at the team’s discretion.'],
-  ['Royalty', 'Resales carry a 5% creator royalty (CIP-27) to the ADApolis project wallet. Marketplaces honour it voluntarily.'],
+  ['Royalty', 'Resales carry a 5% creator royalty (CIP-27) to the ADApolis wallet, the same public wallet that takes donations and holds the house copies. Marketplaces honour it voluntarily.'],
 ];
 
 export default function MintPage() {

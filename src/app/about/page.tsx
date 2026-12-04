@@ -354,7 +354,11 @@ export default function AboutPage() {
                 <B>No packs and no paid extra copies</B>, for anyone, DReps included.
               </>,
               <>
-                <B>A 5% royalty</B> on resales goes to the ADApolis project wallet to fund the platform. Marketplaces
+                <B>A 5% royalty</B> on resales goes to the{" "}
+                <a href={ADAPOLIS_WALLET_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
+                  ADApolis wallet
+                </a>{" "}
+                (the donation wallet) to fund the platform. Marketplaces
                 honour it voluntarily.
               </>,
             ]}

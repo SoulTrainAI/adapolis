@@ -543,7 +543,8 @@ export default function MethodologyPage() {
               </>,
               <>
                 <strong>Royalty:</strong> a single 5% CIP-27 royalty on resales to
-                the ADApolis project wallet. Marketplaces honour it voluntarily.
+                the <A href={ADAPOLIS_WALLET_URL}>ADApolis wallet</A> (the
+                donation wallet). Marketplaces honour it voluntarily.
               </>,
               <>
                 <strong>Supply per card:</strong> a Season Card has at most 5

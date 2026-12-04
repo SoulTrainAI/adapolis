@@ -267,7 +267,8 @@ stakes anything to compete.
 
 - **Claimers pay their own network fee and minimum ADA** (about 1.5–2 ADA,
   most of which stays with the NFT). ADApolis pays nothing to mint.
-- **Royalty: a single 5% CIP-27 royalty** to the ADApolis project wallet, for
+- **Royalty: a single 5% CIP-27 royalty** to the ADApolis wallet (the donation
+  and house wallet, `ADAPOLIS_WALLET`; Jason, 2026-12-04), for
   Genesis and all seasons until Jason decides otherwise. Marketplaces honour
   CIP-27 voluntarily.
 - **Testnet first.** Every mainnet mint is signed by Jason (hard checkpoint),

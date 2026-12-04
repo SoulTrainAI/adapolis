@@ -23,8 +23,8 @@ until Jason approves folding these changes into it.
 - **Cards are pure collectibles** (Jason, 2026-11-21): no holder votes or governance of any kind,
   no royalty share for collectors.
 - **No DRep fee** (Jason, 2026-11-21): every registered DRep is in the league automatically.
-- **Royalty:** a single 5% CIP-27 royalty to Jason's project wallet, for Genesis and all seasons
-  until he decides otherwise. DReps earn via their 5 copies of their own card.
+- **Royalty:** a single 5% CIP-27 royalty to the ADApolis wallet (the donation and house wallet,
+  `ADAPOLIS_WALLET`), for Genesis and all seasons until he decides otherwise. DReps earn via copies of their own card.
 - **Minting cost:** claimers pay their own network fee/min-ADA. Mainnet minting is a hard
   checkpoint: Jason signs.
 - **Other revenue to explore:** season sponsors (name/art only, no scoring influence), Catalyst grant.
