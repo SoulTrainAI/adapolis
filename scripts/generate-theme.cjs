@@ -11,9 +11,12 @@ const BRAND_DARK = { navy:'#0b1020', ink:'#141c38', violet:'#8b5cf6', lilac:'#c4
 const BRAND_LIGHT = { navy:'#f8fafc', ink:'#ffffff', violet:'#7c3aed', lilac:'#7c3aed', gold:'#d99a00', 'gold-light':'#b45309' };
 const SOLID = ['html.light [class*="bg-brand-violet"]', 'html.light [class*="bg-brand-gold"]'];
 for (const p of PALETTES.filter((x) => x !== 'slate')) for (const n of [5, 6, 7]) SOLID.push(`html.light [class*="bg-${p}-${n}"]`);
+// Dark mode: Tailwind's slate-500 is 3.5–4:1 on our navy, below WCAG AA for small text (quiz progress, prize notes).
+// Lifted to 5.7:1+ while staying dimmer than slate-400, so the text hierarchy holds. Light mode keeps Tailwind's value.
+const DARK_OVERRIDE = { 'slate-500': '#8a98ad' };
 let dark = [], light = [];
 for (const p of PALETTES) for (const s of SHADES) {
-  dark.push(`  --c-${p}-${s}: ${rgb(colors[p][s])};`);
+  dark.push(`  --c-${p}-${s}: ${rgb(DARK_OVERRIDE[`${p}-${s}`] ?? colors[p][s])};`);
   light.push(`  --c-${p}-${s}: ${rgb(colors[p][(p==='slate'?NEUTRAL:CHROMA)[s]])};`);
 }
 dark.push('  --c-white: 255 255 255;'); light.push('  --c-white: 15 23 42;');
