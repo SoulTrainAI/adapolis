@@ -5,7 +5,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { DISCORD_URL, X_HANDLE, X_URL } from "@/lib/site/social";
+import { ADAPOLIS_WALLET_URL, DISCORD_URL, X_HANDLE, X_URL } from "@/lib/site/social";
 
 export const metadata = {
   title: "About — ADApolis",
@@ -315,7 +315,11 @@ export default function AboutPage() {
               </>,
               <>
                 <B>ADApolis:</B> up to 3 of every card each season, so a complete set reaches the market. The first is checked for
-                quality before claims open; they may be used for promotion or sold. These rules are set once and won&apos;t change.
+                quality before claims open; they may be used for promotion or sold. They go to the{" "}
+                <a href={ADAPOLIS_WALLET_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
+                  ADApolis wallet
+                </a>
+                , the same one that takes donations, so anyone can check what it holds. These rules are set once and won&apos;t change.
               </>,
               <>
                 <B>Mint during the window, or never.</B> The mint window opens 48 hours after the season ends and closes 3 epochs (about

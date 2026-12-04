@@ -9,8 +9,9 @@
  *  - The top 10% of prize-eligible global teams (at least 25 teams) may each mint
  *    1 card per pick (the slot's current DRep, or the DRep it replaced if only they
  *    played); the top 10 teams mint 2 of each.
- *  - The ADApolis house wallet may mint up to 3 of every card (the first is the
- *    quality-check pressing). Capped and disclosed; they may be sold.
+ *  - The ADApolis house wallet (the public donation wallet, ADAPOLIS_WALLET) may
+ *    mint up to 3 of every card (the first is the quality-check pressing).
+ *    Capped and disclosed; they may be sold.
  */
 
 export const SEASON_CARD_COPIES = 5;

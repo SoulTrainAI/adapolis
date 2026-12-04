@@ -199,8 +199,10 @@ each season's set. Built: `src/lib/season/claims.ts`, `finalize.ts`.
 - **The ADApolis house wallet: up to 3 of every card.** The first is the
   quality-check pressing (was the separate Team Test Mint). They seed the
   market with a complete set every season and may be used for promotion or
-  sold; the cap is the promise (Jason, 2026-12-04). Publish the house wallet
-  address so anyone can check its holdings.
+  sold; the cap is the promise (Jason, 2026-12-04). They go to the ADApolis
+  wallet, which is also the donation wallet (`ADAPOLIS_WALLET` in
+  `src/lib/site/social.ts`, shown in the footer and linked from About and
+  Methodology), so anyone can check its holdings.
 - ~~Every wallet delegating to them~~: dropped 2026-11-23 (rewarded delegating
   to particular DReps and was easy to farm).
 - **One mint window for everyone, DReps included** (opens 48 h after the

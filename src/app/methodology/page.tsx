@@ -11,6 +11,7 @@ import { MOMENTUM } from "@/lib/season/momentum";
 import { POINT_RULES, SEASON_LENGTH_EPOCHS } from "@/lib/season/points";
 import { ROSTER_SIZE } from "@/lib/season/fantasy";
 import { MATCH_RULES } from "@/lib/match/topics";
+import { ADAPOLIS_WALLET_URL } from "@/lib/site/social";
 
 export const metadata = {
   title: "Methodology — ADApolis",
@@ -498,7 +499,10 @@ export default function MethodologyPage() {
                 card of each of their 5 picks, the top 10 teams 2 of each. The
                 ADApolis wallet can mint up to 3 of every card, so a full set
                 reaches the market each season; they may be used for promotion or
-                sold. These rules are set once and won&apos;t change.
+                sold. They go to the{" "}
+                <A href={ADAPOLIS_WALLET_URL}>ADApolis wallet</A>, the same one
+                that takes donations, so anyone can check what it holds. These
+                rules are set once and won&apos;t change.
               </>,
               <>
                 <strong>Mint window:</strong> opens 48 hours after the season

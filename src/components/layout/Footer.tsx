@@ -2,10 +2,8 @@
 
 import { Copy, Check } from 'lucide-react';
 import { useState } from 'react';
-import { DISCORD_URL, X_HANDLE, X_URL } from '@/lib/site/social';
+import { ADAPOLIS_WALLET as WALLET_ADDRESS, DISCORD_URL, X_HANDLE, X_URL } from '@/lib/site/social';
 import { LogoMark } from '@/components/brand/Logo';
-
-const WALLET_ADDRESS = 'addr1q9gajv8k3qvl59z5knpyypecf3s6mhdrpr9xd8jsd5y5fsqpy0t8a58zxqqup43d84ju95m62dqrwvdz7s6t429yx6hs56g2mm';
 
 /** One row: mark, donation address (copyable), community links. Wraps only on small screens. */
 export function Footer() {
