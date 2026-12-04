@@ -497,20 +497,16 @@ export default function MethodologyPage() {
                 registered for the whole season and voted at least once. They can
                 mint up to 5 of their Season Card, or up to 10 if they finished top
                 10 (All-Star). The top 10% of qualifying teams (at least 25) get 1
-                card of each of their 5 picks, the top 10 teams 2 of each. The
-                ADApolis wallet can mint up to 3 of every card, so a full set
-                reaches the market each season; they may be used for promotion or
-                sold. They go to the{" "}
-                <A href={ADAPOLIS_WALLET_URL}>ADApolis wallet</A>, the same one
-                that takes donations, so anyone can check what it holds. These
-                rules are set once and won&apos;t change.
+                card of each of their 5 picks, the top 10 teams 2 of each.
+                ADApolis can mint up to 3 of every card each season, including
+                test pressings and promotions.
               </>,
               <>
                 <strong>Mint window:</strong> opens 48 hours after the season
                 ends (time for the ADApolis team to test-mint and check every
                 card) and closes 3 epochs after it ends, for everyone, DReps
-                included. Unclaimed copies are never minted; then the supply is
-                fixed forever and each copy is numbered.
+                included. Unclaimed copies are never minted, so each Season&apos;s
+                supply is fixed forever, and each copy is numbered.
               </>,
               <>
                 <strong>Quality check:</strong> the first of the ADApolis
