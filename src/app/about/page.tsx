@@ -306,24 +306,19 @@ export default function AboutPage() {
           <Bullets
             items={[
               <>
-                <B>The DRep:</B> up to 5 copies of their Season Card, or up to 10 of their DRep All-Star card if they finished top 10,
-                to keep, gift or sell. A DRep needs to be registered for the whole season and vote at least once. One card a season,
+                <B>The DRep:</B> up to 5 copies of their Season Card, or up to 10 of their DRep All-Star card if they finished top 10.
+                A DRep needs to be registered for the whole season and vote at least once. One card a season,
                 never both.
               </>,
               <>
                 <B>The top 10% of qualifying teams (at least 25):</B> 1 card of each of their 5 picks; the top 10 teams get 2 of each.
               </>,
               <>
-                <B>ADApolis:</B> up to 3 of every card each season, so a complete set reaches the market. The first is checked for
-                quality before claims open; they may be used for promotion or sold. They go to the{" "}
-                <a href={ADAPOLIS_WALLET_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
-                  ADApolis wallet
-                </a>
-                , the same one that takes donations, so anyone can check what it holds. These rules are set once and won&apos;t change.
+                <B>ADApolis:</B> up to 3 of every card each season, including test pressings and promotions.
               </>,
               <>
                 <B>Mint during the window, or never.</B> The mint window opens 48 hours after the season ends and closes 3 epochs (about
-                15 days) after it ends, for everyone, DReps included. Unclaimed copies are never minted, and then the supply is fixed
+                15 days) after it ends, for everyone, DReps included. Unclaimed copies are never minted, so each Season&apos;s supply is fixed
                 forever. Each copy is numbered (&ldquo;3 of 12&rdquo;).
               </>,
             ]}
@@ -331,7 +326,7 @@ export default function AboutPage() {
 
           <H3>Card art by TesseraArt.com</H3>
           <p>
-            Card art is rendered by our partner{" "}
+            Card art is created in collaboration with our partners at{" "}
             <a href={TESSERA_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
               TesseraArt.com
             </a>

@@ -615,7 +615,7 @@ export default function MethodologyPage() {
 
         <Section id="card-art" n={next()} title="Card art">
           <P>
-            Card art is rendered by our partner{" "}
+            Card art is created in collaboration with our partners at{" "}
             <A href={TESSERA_URL}>TesseraArt.com</A>, which provides algorithmic
             renderings of on-chain data for ADApolis. Every DRep&apos;s art is a
             tile mosaic drawn from their public governance record, and it is
