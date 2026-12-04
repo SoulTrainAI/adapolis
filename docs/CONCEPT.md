@@ -1647,9 +1647,11 @@ Scope discipline calls. Each is justified.
 - **No closed-source AI.** All prompts public. All outputs challengeable.
 - **No paid placement** for DReps, proposals, or arguments. Visibility is earned.
 
-### 25.1 Parties (added 2026-11-30, founder decision)
+### 25.1 Parties (added 2026-11-30, retired 2026-12-04, founder decisions)
 
-ADApolis defines five governance platforms (the DYOR, HODL, YOLO, ANON and FARM parties) plus SOLO (independent). Every DRep is placed in the platform their Yes/No votes agree with most, from publicly listed proposal tags (founding entity, purpose, size, accountability), and stays Independent unless the evidence is clear (thresholds and the Wilson-bound ranking are on /parties). A DRep can declare a different party with their DRep key; the declared party shows with the vote-based placement beside it. Parties are information, card traits (frozen at mint) and quiz matching only: never points, Draft Cost or prizes (Cardinal Rule). This deliberately reverses the earlier "no political-leaning labels" rule for DRep Overviews, by making the label transparent, evidence-backed and overridable rather than absent. Platforms describe positions, never organisations; a real party, if one forms, is shown separately.
+**Retired 2026-12-04.** Parties don't exist on Cardano and ADApolis won't invent them: in practice most DReps were placed in one or two platforms, so the labels added little and made the card art look alike. The /parties page, DRep party box, quiz Party Fit, party declarations and the nightly placement and proposal-tagging jobs are gone; the `drep_parties`, `proposal_tags` and related tables are kept untouched (no data deleted). Card art now takes its palette from the DRep ID and its colour mix from the DRep's Yes/No/Abstain votes (see GAME.md §2.5a). The original decision is kept below for the record.
+
+ADApolis defined five governance platforms (the DYOR, HODL, YOLO, ANON and FARM parties) plus SOLO (independent). Every DRep is placed in the platform their Yes/No votes agree with most, from publicly listed proposal tags (founding entity, purpose, size, accountability), and stays Independent unless the evidence is clear (thresholds and the Wilson-bound ranking are on /parties). A DRep can declare a different party with their DRep key; the declared party shows with the vote-based placement beside it. Parties are information, card traits (frozen at mint) and quiz matching only: never points, Draft Cost or prizes (Cardinal Rule). This deliberately reverses the earlier "no political-leaning labels" rule for DRep Overviews, by making the label transparent, evidence-backed and overridable rather than absent. Platforms describe positions, never organisations; a real party, if one forms, is shown separately.
 
 ---
 
@@ -1771,6 +1773,8 @@ To be resolved as the project progresses. Updated as decisions land.
 ---
 
 ## 30. Version Log
+
+- **v1.3 (2026-12-04)** — Retired Section 25.1 (Parties), founder decision. Card art colours moved to per-DRep palettes and Yes/No/Abstain shares.
 
 - **v1.2 (2026-11-30)** — Added Section 25.1 (Parties): five vote-inferred governance platforms with DRep-declared overrides, display/traits/matching only.
 
