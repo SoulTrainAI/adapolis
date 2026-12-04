@@ -24,6 +24,11 @@ describe('makeDrepArt', () => {
     expect(makeDrepArt(base).colors).toEqual(makeDrepArt(base).colors);
   });
 
+  it('keeps the same grid whatever the season’s participation', () => {
+    const grids = [1, 0.95, 0.8, 0.6, 0.3].map((p) => makeDrepArt({ ...base, participation: p }).recipe.g);
+    expect(new Set(grids).size).toBe(1);
+  });
+
   it('keeps the grid family of the lead party and changes with the season', () => {
     const a = makeDrepArt(base);
     expect(PARTY_ART.guardians.grids).toContain(a.recipe.g);

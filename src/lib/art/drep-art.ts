@@ -146,18 +146,15 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
   shares.forEach((s) => (s[1] /= shareSum));
   const lead = input.lead;
 
-  // Grid: the DRep's own pick from the lead party's family. A good season earns symmetry,
-  // so skip family grids that can't hold the kind it earned.
+  // Grid: the DRep's own pick from the lead party's family, the same every season whatever their numbers.
+  // It's the first grid (from the DRep ID's starting point) that can hold a kaleidoscope, so a perfect season can earn one.
   const fam = PARTY_ART[lead].grids;
   let type = fam[id[0] % fam.length];
-  if (p >= 0.75) {
-    for (let k = 0; k < fam.length; k++) {
-      const t = fam[(id[0] + k) % fam.length];
-      const ks = Object.keys(getGrid(t, GRIDS[t].def, '1:1', true, 0).syms ?? {});
-      if (p >= 0.9 ? ks.some((x) => x.startsWith('kaleido')) : ks.length) {
-        type = t;
-        break;
-      }
+  for (let k = 0; k < fam.length; k++) {
+    const t = fam[(id[0] + k) % fam.length];
+    if (Object.keys(getGrid(t, GRIDS[t].def, '1:1', true, 0).syms ?? {}).some((x) => x.startsWith('kaleido'))) {
+      type = t;
+      break;
     }
   }
   const G = GRIDS[type];
