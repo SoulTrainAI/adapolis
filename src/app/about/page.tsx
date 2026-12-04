@@ -5,7 +5,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ADAPOLIS_WALLET_URL, DISCORD_URL, X_HANDLE, X_URL } from "@/lib/site/social";
+import { ADAPOLIS_WALLET_URL, DISCORD_URL, TESSERA_URL, X_HANDLE, X_URL } from "@/lib/site/social";
 
 export const metadata = {
   title: "About — ADApolis",
@@ -328,6 +328,26 @@ export default function AboutPage() {
               </>,
             ]}
           />
+
+          <H3>Card art by TesseraArt.com</H3>
+          <p>
+            Card art is rendered by our partner{" "}
+            <a href={TESSERA_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
+              TesseraArt.com
+            </a>
+            , which provides algorithmic renderings of on-chain data for ADApolis. Each DRep&apos;s art is a tile mosaic: their party
+            sets the grid and colours, and each season&apos;s participation, delegators, GovScore and votes reshape it, so every season&apos;s
+            card is different. It is <B>not AI-generated</B>: it&apos;s paint by numbers, a fixed rule for every tile, using public data
+            only. Every input is an NFT trait, so collectors can sort by grid, pattern, symmetry or party colours. A DRep can use their own
+            picture instead only by attesting that it is their own work. See{" "}
+            <Link href="/methodology#card-art" className="text-blue-400 hover:text-blue-300">
+              how the art works
+            </Link>
+            .{" "}
+            <a href={TESSERA_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
+              Make your own original tile art for free at TesseraArt.com.
+            </a>
+          </p>
 
           <H3>Editions</H3>
           <Bullets

@@ -77,3 +77,20 @@ describe('approvedArt', () => {
     expect(approvedArt(undefined, 'https://x/a.png')).toBeNull();
   });
 });
+
+describe('artTraits', () => {
+  it('turns every art input into a sortable NFT trait', async () => {
+    const { artTraits } = await import('./traits');
+    const t = artTraits({ card_art: null, party: 'guardians' }, makeDrepArt(base));
+    for (const k of ['art_source', 'art_palette', 'art_grid', 'art_pattern', 'art_symmetry', 'art_finish', 'art_arms', 'art_tiles', 'art_turn_deg']) expect(t).toHaveProperty(k);
+    expect(t.art_palette).toBe('Treasury Hawks');
+    const mix = Object.entries(t).filter(([k]) => k.startsWith('art_mix_'));
+    expect(mix).toHaveLength(6);
+    expect(mix.reduce((s, [, v]) => s + Number(v), 0)).toBeGreaterThanOrEqual(98);
+  });
+
+  it('marks attested DRep art and adds no generated-art traits', async () => {
+    const { artTraits } = await import('./traits');
+    expect(Object.keys(artTraits({ card_art: 'https://x/a.png', party: 'guardians' }, null))).toEqual(['art_source']);
+  });
+});

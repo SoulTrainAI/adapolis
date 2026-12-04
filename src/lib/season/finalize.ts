@@ -19,7 +19,13 @@
 
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { delegationOf, eligibleAtEnd, eligibleAtLock } from './eligibility';
-import { getCards } from '@/lib/cards/data';
+import { cardMetadata, getCards } from '@/lib/cards/data';
+import { getPartyScores } from '@/lib/parties/data';
+import type { Scores } from '@/lib/parties/infer';
+import { makeDrepArt } from '@/lib/art/drep-art';
+import { artInputFor } from '@/lib/art/inputs';
+import { artTraits } from '@/lib/art/traits';
+import { seasonLabel } from './points';
 import { getSeasonData } from './data';
 import { getLeaderboard, loadRosters } from './leaderboard';
 import { isMissingSchema, MIGRATION_HINT } from './schema';
@@ -44,11 +50,12 @@ async function upsertChunks(table: string, rows: object[], onConflict: string): 
 }
 
 async function finalizeSeason(season: DraftSeason): Promise<{ season: number; champions: number; claims: number; podium: number }> {
-  const [data, cards, rosters, periods] = await Promise.all([
+  const [data, cards, rosters, periods, scores] = await Promise.all([
     getSeasonData({ window: season.grid_window, force: true }),
     getCards({ force: true }),
     loadRosters(season.season_number),
     fetchDRepRegistrationPeriods(),
+    getPartyScores().catch(() => new Map<string, Scores>()),
   ]);
   const cardById = new Map(cards.cards.map((c) => [c.drep_id, c]));
   // Standings already hold only DReps who voted; a card also needs registration for the whole season.
@@ -58,13 +65,29 @@ async function finalizeSeason(season: DraftSeason): Promise<{ season: number; ch
   // One hard deadline for every claim, DReps included: 3 epochs after the season ends.
   const closes = mintWindow(new Date(season.ends_at)).closes.toISOString();
 
+  // The NFT's traits, frozen now: card stats plus the art drawn from this season's own numbers.
+  const label = seasonLabel(season.season_number);
+  const frozen = (s: (typeof eligible)[number], edition: Edition | null) => {
+    const card = cardById.get(s.drep_id);
+    if (!card) return { drep_id: s.drep_id, name: s.profile.name, season_points: s.points };
+    const finished = {
+      window: season.grid_window,
+      votes: s.votes_cast,
+      missed: s.actions_missed,
+      early: s.events.filter((e) => e.kind === 'early').length,
+      edition,
+    };
+    const art = card.card_art ? null : makeDrepArt(artInputFor(card, scores.get(s.drep_id) ?? null, finished));
+    return { ...card, metadata: { ...cardMetadata(card, label), season_points: s.points, ...artTraits(card, art) } };
+  };
+
   const champions = top.map((s, i) => ({
     season_number: season.season_number,
     rank: i + 1,
     drep_id: s.drep_id,
     edition: editionFor(i + 1),
     season_points: s.points,
-    card: cardById.get(s.drep_id) ?? { drep_id: s.drep_id, name: s.profile.name, season_points: s.points },
+    card: frozen(s, editionFor(i + 1)),
   }));
 
   // Every eligible DRep gets one card: All-Star for the top 10, basic Season Card for the rest.
@@ -74,7 +97,7 @@ async function finalizeSeason(season: DraftSeason): Promise<{ season: number; ch
     season_rank: s.rank,
     season_points: s.points,
     all_star: allStars.has(s.drep_id),
-    card: cardById.get(s.drep_id) ?? { drep_id: s.drep_id, name: s.profile.name, season_points: s.points },
+    card: frozen(s, allStars.has(s.drep_id) ? editionFor(top.findIndex((t) => t.drep_id === s.drep_id) + 1) : null),
   }));
 
   // Prize eligibility for global teams: delegated since before the lock, 100+ ADA in the final snapshot.

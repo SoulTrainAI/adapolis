@@ -12,10 +12,14 @@ import { flavorText } from './flavor';
 import { cardImage, getSocialAvatars } from '@/lib/drep-profile/social-avatars';
 import { applyOverride, getOverride, getOverrides } from '@/lib/drep-profile/overrides';
 import { approvedArt, getCardArt } from '@/lib/art/card-art';
+import { artTraits } from '@/lib/art/traits';
+import { makeDrepArt } from '@/lib/art/drep-art';
+import { artInputFor } from '@/lib/art/inputs';
+import type { Scores } from '@/lib/parties/infer';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { draftSeason } from '@/lib/season/fantasy';
 import { computeCards, type CardComputation } from './compute';
-import { getPartyRosterCached } from '@/lib/parties/data';
+import { getDrepParty, getPartyRosterCached } from '@/lib/parties/data';
 import { partyInfo, type Affiliation } from '@/lib/parties/platforms';
 import { tierFor, type CardDetail, type CardsPayload, type CardSummary } from './types';
 import { draftCost, pointsPerStar } from '@/lib/season/draft-cost';
@@ -237,12 +241,17 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
 }
 
 export async function getCardDetail(drepId: string): Promise<CardDetail | null> {
-  const [data, override, art] = await Promise.all([getLoaded(), getOverride(drepId), getCardArt()]);
+  const [data, override, art, party] = await Promise.all([getLoaded(), getOverride(drepId), getCardArt(), getDrepParty(drepId).catch(() => null)]);
   const base = data.summaries.get(drepId);
   if (!base) return null;
   const perStar = pointsPerStar(Array.from(data.summaries.values()).filter((c) => c.registered).map((c) => c.projection));
   const shownProfile = applyOverride(base, override);
-  const summary = { ...shownProfile, card_art: approvedArt(art.get(drepId), shownProfile.image), draft_cost: draftCost(base.projection, perStar) };
+  const summary = {
+    ...shownProfile,
+    card_art: approvedArt(art.get(drepId), shownProfile.image),
+    draft_cost: draftCost(base.projection, perStar),
+    party: party?.party ?? null,
+  };
   const profile = applyOverride({ image: null, ...(data.profiles.get(drepId) ?? { bio: null, quote: null, links: [] }) }, override);
   // A bio the DRep wrote here replaces the on-chain quote too.
   const own = override?.bio ? cardQuote([override.bio]) : profile.quote;
@@ -254,8 +263,18 @@ export async function getCardDetail(drepId: string): Promise<CardDetail | null> 
     quote_by: own ? 'drep' : 'adapolis',
     links: uniqueLinks(profile.links),
     votes: data.tallies.get(drepId) ?? { yes: 0, no: 0, abstain: 0 },
-    metadata: cardMetadata(summary, summary.season.label),
+    metadata: { ...cardMetadata(summary, summary.season.label), ...artTraitsSafe(summary, party?.scores ?? null) },
   };
+}
+
+/** Art traits for a card; never lets a drawing error break the profile page. */
+function artTraitsSafe(card: CardSummary, scores: Scores | null): Record<string, string | number> {
+  try {
+    return artTraits(card, card.card_art ? null : makeDrepArt(artInputFor(card, scores)));
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'art_traits_failed', drep_id: card.drep_id, error: error instanceof Error ? error.message : String(error) }));
+    return {};
+  }
 }
 
 /** The DRep's own on-chain profile (before any edits made on ADApolis). */

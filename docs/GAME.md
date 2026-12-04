@@ -237,10 +237,18 @@ stakes anything to compete.
 ### 2.5a Card art — Decided (Jason, 2026-12-04), built (needs migration 029)
 
 - **Default: generated Tessera art** (`src/lib/art/`), drawn from public data
-  only: no likeness, no one else's IP. Deterministic, so the same DRep, season
-  and stats always give the same piece; nothing is stored, and the recipe goes
-  in the NFT metadata so anyone can redraw it with the Tessera Viewer.
-  `GET /api/cards/<drep>/art` serves it (`?format=json` for traits and recipe).
+  only: no likeness, no one else's IP. Not AI: a fixed rule for every tile
+  ("paint by numbers"). Announced as a partnership with TesseraArt.com, which
+  provides algorithmic renderings of on-chain data for ADApolis (Jason,
+  2026-12-04). Deterministic, so the same DRep, season and stats always give
+  the same piece; nothing is stored, and anyone can redraw a minted card's art
+  from its traits with the open-source code (`art_algorithm` names the rule
+  version). `GET /api/cards/<drep>/art` serves it (`?format=json` for traits).
+- **Every art input is an NFT trait** (`src/lib/art/traits.ts`), frozen at
+  season end from that season's own numbers (finalize.ts), so sorting by one
+  groups similar art: art_source, art_algorithm, art_palette, art_grid,
+  art_pattern, art_symmetry, art_finish, art_arms, art_tiles, art_turn_deg and
+  art_mix_<party> (0–100) for all six parties.
 - **Stays the same every season (identity):** the grid, picked from the lead
   party's family, plus the signature motif and twist, both from the DRep ID.
   Grid families: The Architects (engineered tilings), Treasury Hawks (masonry),

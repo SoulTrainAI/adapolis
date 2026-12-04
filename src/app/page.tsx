@@ -22,7 +22,7 @@ import { draftSeason } from '@/lib/season/fantasy';
 import { seasonLabel } from '@/lib/season/points';
 import { SECTIONS } from '@/lib/site/sections';
 import { CardanathonHook } from '@/components/home/CardanathonHook';
-import { DISCORD_URL } from '@/lib/site/social';
+import { DISCORD_URL, TESSERA_URL } from '@/lib/site/social';
 
 export const revalidate = 300;
 
@@ -265,6 +265,35 @@ export default async function Home() {
           <GameTile href="/leagues" icon={Medal} title="Join Leagues" body="Play your team against friends or the whole community in public and private leagues." accent="bg-brand-violet/20 text-brand-lilac" />
           <GameTile href={SECTIONS.hallOfFame.href} icon={Trophy} title="Hall of Fame" body="Every DRep’s card, opening on last season’s top finishers." accent="bg-sky-500/15 text-sky-300" />
         </div>
+      </section>
+
+      {/* Card art partnership */}
+      <section className="relative max-w-5xl mx-auto mt-20">
+        <SectionTitle eyebrow="New partnership" title="Card art by TesseraArt.com">
+          ADApolis has partnered with{' '}
+          <a href={TESSERA_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-lilac hover:text-white">
+            TesseraArt.com
+          </a>
+          , which provides algorithmic renderings of on-chain data for ADApolis. Every DRep&apos;s card carries a tile mosaic drawn from their
+          governance record: party colours, participation, delegators and more, redrawn from each season&apos;s final numbers.
+        </SectionTitle>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(['gold', 'holo', 'hawk', 'garden'] as const).map((n) => (
+            // eslint-disable-next-line @next/next/no-img-element -- small static examples
+            <img key={n} src={`/art/example-${n}.webp`} alt="Example of TesseraArt card art for a DRep" width={360} height={360} loading="lazy" className="aspect-square w-full rounded-xl border border-slate-800" />
+          ))}
+        </div>
+        <p className="mt-4 text-center text-sm text-slate-400">
+          Not AI-generated art: it&apos;s paint by numbers, with a fixed rule for every tile, from public data only. Examples shown.
+        </p>
+        <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+          <Link href="/methodology#card-art" className="inline-flex items-center gap-1 font-semibold text-brand-lilac hover:text-white">
+            How the art works <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+          <a href={TESSERA_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-gold-light hover:text-white">
+            Make your own original tile art for free at TesseraArt.com <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
+        </p>
       </section>
 
       {/* Paths */}

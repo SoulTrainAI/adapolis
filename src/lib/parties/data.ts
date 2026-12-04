@@ -47,6 +47,18 @@ export async function getDrepParty(drepId: string): Promise<DrepParty> {
 let rosterCache: { at: number; value: Map<string, { party: Affiliation; declared: boolean }> } | null = null;
 const ROSTER_TTL_MS = 5 * 60_000;
 
+/** Every DRep's per-party agreement scores, for card art (one paged read). */
+export async function getPartyScores(): Promise<Map<string, Scores>> {
+  const out = new Map<string, Scores>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseAdmin.from('drep_parties').select('drep_id, scores').order('drep_id').range(from, from + 999);
+    if (error) throw new Error(`Couldn't read party scores: ${error.message}. Run supabase/migrations/028_parties.sql.`);
+    for (const r of data ?? []) if (r.scores) out.set(r.drep_id as string, r.scores as Scores);
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
 /** Cached for a few minutes, for card lists. */
 export async function getPartyRosterCached(): Promise<Map<string, { party: Affiliation; declared: boolean }>> {
   if (rosterCache && Date.now() - rosterCache.at < ROSTER_TTL_MS) return rosterCache.value;

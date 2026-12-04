@@ -11,7 +11,7 @@ import { MOMENTUM } from "@/lib/season/momentum";
 import { POINT_RULES, SEASON_LENGTH_EPOCHS } from "@/lib/season/points";
 import { ROSTER_SIZE } from "@/lib/season/fantasy";
 import { MATCH_RULES } from "@/lib/match/topics";
-import { ADAPOLIS_WALLET_URL } from "@/lib/site/social";
+import { ADAPOLIS_WALLET_URL, TESSERA_URL } from "@/lib/site/social";
 
 export const metadata = {
   title: "Methodology — ADApolis",
@@ -104,6 +104,7 @@ const CONTENTS = [
   ["game", "The game"],
   ["champion-cards", "DRep All-Star NFTs"],
   ["cards", "Trading cards"],
+  ["card-art", "Card art"],
   ["card-abilities", "Card abilities"],
   ["find-my-drep", "DRep Match-maker"],
   ["stated-positions", "Stated positions (AI)"],
@@ -590,10 +591,11 @@ export default function MethodologyPage() {
                 trend.
               </>,
               <>
-                <strong>Art, bio and links</strong> come from the DRep&apos;s
-                CIP-119 metadata. A DRep can <A href="/drep">claim their card</A>{" "}
-                by signing with their DRep key (CIP-95) and replace the art, bio
-                and links. Stats can&apos;t be edited.
+                <strong>Bio and links</strong> come from the DRep&apos;s CIP-119
+                metadata. A DRep can <A href="/drep">claim their card</A>{" "}
+                by signing with their DRep key (CIP-95) and replace their
+                picture, bio and links. Stats can&apos;t be edited. Card art is
+                explained <A href="#card-art">below</A>.
               </>,
               <>
                 <strong>Quote:</strong> the card back prints a complete quote of
@@ -609,6 +611,103 @@ export default function MethodologyPage() {
               </>,
             ]}
           />
+        </Section>
+
+        <Section id="card-art" n={next()} title="Card art">
+          <P>
+            Card art is rendered by our partner{" "}
+            <A href={TESSERA_URL}>TesseraArt.com</A>, which provides algorithmic
+            renderings of on-chain data for ADApolis. Every DRep&apos;s art is a
+            tile mosaic drawn from their public governance record, and it is
+            redrawn from each season&apos;s final numbers, so no two seasons
+            look the same.
+          </P>
+          <P>
+            <strong>It is not AI-generated art.</strong> There is no image model,
+            no prompt and no training data. It&apos;s paint by numbers: a fixed
+            set of rules decides the colour of every tile from the DRep&apos;s
+            numbers. The same record always gives the same picture, and anyone
+            can check one against the{" "}
+            <A href="https://github.com/SoulTrainAI/adapolis/tree/main/src/lib/art">open-source code</A>.
+            It uses only public, on-chain data: no photos, no likeness and no one
+            else&apos;s artwork.
+          </P>
+          <P>What stays the same every season, so a DRep&apos;s art is recognisable:</P>
+          <Bullets
+            items={[
+              <>
+                <strong>Grid</strong>: one of Tessera&apos;s tilings, from the
+                family of the DRep&apos;s party. The Architects get engineered
+                tilings (octagons, dodecagons, snub square); Treasury Hawks get
+                masonry (bricks, basketweave, herringbone); Rocketeers get arrows,
+                kites and triangles; The Swarm gets tilings that never repeat and
+                have no centre (Penrose, the Hat, Spectre); Gardeners get florets
+                and sacred geometry; Wildcards get a mix. Which one within the
+                family comes from the DRep ID.
+              </>,
+              <>
+                <strong>Pattern</strong>: rings, spiral, petals, waves, burst,
+                cells, diamond or ripple, plus a twist, both from the DRep ID.
+              </>,
+            ]}
+          />
+          <P>What each season&apos;s numbers change:</P>
+          <Bullets
+            items={[
+              <>
+                <strong>Party mix → colours.</strong> Each party has its own
+                colours (Architects blue, Hawks gold, Rocketeers green, Swarm
+                violet, Gardeners coral, Wildcards aqua). Tiles are shared out in
+                exact proportion to how often the DRep&apos;s votes match each
+                platform: 55% Hawks means 55% of the coloured tiles are gold.
+              </>,
+              <>
+                <strong>Participation → symmetry.</strong> 98% or more earns the
+                grid&apos;s best kaleidoscope; then spin, mirror, and none below
+                50%. Missed votes also leave some tiles empty (never more than a
+                quarter).
+              </>,
+              <>
+                <strong>Power</strong> (ADA delegated) sets the size of the
+                pattern; <strong>Charisma</strong> (delegators) the number of
+                arms; <strong>GovScore</strong> how vivid the colours are;{" "}
+                <strong>career votes</strong> how fine the tiles are;{" "}
+                <strong>early votes</strong> add white sparks;{" "}
+                <strong>rationales</strong> add bevelled tiles; Veterans get a
+                frame; and each season turns the grid to a new angle.
+              </>,
+              <>
+                <strong>All-Stars</strong> get metallic tiles (Gold, Silver,
+                Bronze) or rainbow jewel tiles (Holographic), and a holographic
+                shimmer on the card border.
+              </>,
+            ]}
+          />
+          <P>
+            <strong>Every input is an NFT trait</strong>, so sorting a collection
+            by any one lines up cards whose art looks alike: art_palette (lead
+            party), art_grid, art_pattern, art_symmetry, art_finish, art_arms,
+            art_tiles, art_turn_deg, and art_mix_architects, art_mix_hawks,
+            art_mix_rocketeers, art_mix_swarm, art_mix_gardeners and
+            art_mix_wildcards (0–100). Full list on{" "}
+            <A href="/stats-and-traits#nft">Stats and traits</A>.
+          </P>
+          <P>
+            <strong>A DRep&apos;s own picture</strong> can replace the art only
+            if they sign in with their DRep key and attest that it is their own
+            work (or that they hold the rights). ADApolis can remove it at any
+            time; removals are logged publicly. Those cards carry the trait
+            art_source = DRep artwork.
+          </P>
+          <P>
+            Rendering runs automatically at every season&apos;s end on our own
+            server, in about a tenth of a second per card, with no AI and no paid
+            services.
+          </P>
+          <P>
+            <strong>Make your own original tile art for free at{" "}
+            <A href={TESSERA_URL}>TesseraArt.com</A>.</strong>
+          </P>
         </Section>
 
         <Section id="card-abilities" n={next()} title="Card abilities">

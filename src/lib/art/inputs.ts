@@ -31,15 +31,26 @@ export function partyMix(scores: Scores | null): Partial<Record<Affiliation, num
   return out;
 }
 
-export function artInputFor(card: CardSummary, scores: Scores | null): ArtInput {
-  const s = card.season;
-  const seasonSeen = s.votes + s.missed;
+/** A finished season's own numbers, for the art frozen on that season's minted card. */
+export interface FinishedSeason {
+  window: number;
+  votes: number;
+  missed: number;
+  early: number;
+  /** All-Star edition, or null for a Season Card */
+  edition: 'gold' | 'silver' | 'bronze' | 'holo' | null;
+}
+
+/** Art for the live card (current season), or for a finished season's minted card when `season` is given. */
+export function artInputFor(card: CardSummary, scores: Scores | null, season?: FinishedSeason): ArtInput {
+  const s = season ?? { window: card.season.window, votes: card.season.votes, missed: card.season.missed, early: card.season.early };
+  const seen = s.votes + s.missed;
   return {
     drepId: card.drep_id,
     season: s.window,
     lead: card.party ?? 'independent',
     mix: partyMix(scores),
-    participation: seasonSeen > 0 ? s.votes / seasonSeen : card.participation ?? 0,
+    participation: seen > 0 ? s.votes / seen : card.participation ?? 0,
     careerVotes: card.lifetime.votes,
     ada: card.ada,
     delegators: card.delegators,
@@ -47,6 +58,7 @@ export function artInputFor(card: CardSummary, scores: Scores | null): ArtInput 
     rationaleRate: card.lifetime.rationale_rate,
     early: s.early,
     veteran: card.archetype?.id === 'veteran' || card.abilities.some((a) => a.id === 'veteran'),
-    tier: artTier(card.rank),
+    // Minted cards: the All-Star edition decides the finish. Live cards: the scoreboard foil.
+    tier: season ? season.edition ?? 'common' : artTier(card.rank),
   };
 }
