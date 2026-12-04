@@ -632,6 +632,15 @@ export default function MethodologyPage() {
             It uses only public, on-chain data: no photos, no likeness and no one
             else&apos;s artwork.
           </P>
+          <P>
+            <strong>Viewable in the Tessera Viewer.</strong> Each card&apos;s art is
+            a genuine Tessera recipe, carried in its NFT metadata (art_recipe).
+            Paste a card&apos;s metadata into the{" "}
+            <A href={`${TESSERA_URL}/viewer`}>Tessera Viewer</A>, the same
+            viewer stored on-chain in the Tessera Codex, and it redraws the art
+            exactly, offline, without ADApolis or TesseraArt.com. Every DRep
+            profile has a &ldquo;View it in the Tessera Viewer&rdquo; link.
+          </P>
           <P>What stays the same every season, so a DRep&apos;s art is recognisable:</P>
           <Bullets
             items={[
@@ -689,7 +698,7 @@ export default function MethodologyPage() {
             party), art_grid, art_pattern, art_symmetry, art_finish, art_arms,
             art_tiles, art_turn_deg, and art_mix_architects, art_mix_hawks,
             art_mix_rocketeers, art_mix_swarm, art_mix_gardeners and
-            art_mix_wildcards (0–100). Full list on{" "}
+            art_mix_wildcards (0–100), plus art_recipe. Full list on{" "}
             <A href="/stats-and-traits#nft">Stats and traits</A>.
           </P>
           <P>

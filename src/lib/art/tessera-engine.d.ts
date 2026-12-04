@@ -33,6 +33,23 @@ export type TesseraContext = unknown;
 
 export const GRIDS: Record<string, TesseraGridInfo>;
 
+/** Tessera's own recipe decoder (as the Viewer and Codex use it): grid plus tile colours with finish suffixes. */
+export function decodeRecipe(r: TesseraRecipe): { grid: TesseraGrid; colors: Array<string | null> };
+
+/** A Tessera piece in the canonical on-chain recipe format (v1, still image). */
+export interface TesseraRecipe {
+  v: 1;
+  g: string;
+  n: number;
+  a: '1:1' | '4:5' | '9:16' | '16:9';
+  r?: number;
+  bg: string;
+  pal: string[];
+  t: number;
+  c: string;
+  x?: string;
+}
+
 export function getGrid(type: string, n: number, aspect: '1:1' | '4:5' | '9:16' | '16:9', withSyms: boolean, rot: number): TesseraGrid;
 
 /**

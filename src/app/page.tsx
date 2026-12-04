@@ -284,7 +284,8 @@ export default async function Home() {
           ))}
         </div>
         <p className="mt-4 text-center text-sm text-slate-400">
-          Not AI-generated art: it&apos;s paint by numbers, with a fixed rule for every tile, from public data only. Examples shown.
+          Not AI-generated art: it&apos;s paint by numbers, with a fixed rule for every tile, from public data only. Each card&apos;s
+          art is a real Tessera recipe that the on-chain Tessera Viewer redraws exactly. Examples shown.
         </p>
         <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
           <Link href="/methodology#card-art" className="inline-flex items-center gap-1 font-semibold text-brand-lilac hover:text-white">

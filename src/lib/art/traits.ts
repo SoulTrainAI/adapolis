@@ -6,7 +6,7 @@
 
 import { AFFILIATIONS, partyInfo } from '@/lib/parties/platforms';
 import type { CardSummary } from '@/lib/cards/types';
-import type { DrepArt } from './drep-art';
+import { recipeString, type DrepArt } from './drep-art';
 
 export const ART_ALGORITHM = 'ADApolis × TesseraArt v1';
 
@@ -23,7 +23,9 @@ export function artTraits(card: Pick<CardSummary, 'card_art' | 'party'>, art: Dr
     art_finish: art.traits.finish,
     art_arms: art.traits.arms,
     art_tiles: art.traits.tiles,
-    art_turn_deg: art.recipe.rot,
+    art_turn_deg: art.recipe.r ?? 0,
+    // The Tessera recipe: paste it (or the NFT's metadata) into the Tessera Viewer to redraw the art exactly. Chunked to 64-byte strings at mint (CIP-25).
+    art_recipe: recipeString(art.recipe),
   };
   // One trait per party, 0–100, so "most Swarm" or "pure Hawks" art sorts together.
   for (const id of AFFILIATIONS) out[`art_mix_${(partyInfo(id)?.short ?? id).toLowerCase()}`] = Math.round((share.get(id) ?? 0) * 100);

@@ -715,4 +715,4 @@ function decodeRecipe(r) {
   return { grid: g, colors: frameList[0], frames: frameList, delay: r.d || 250 };
 }
 
-export { GRIDS, getGrid, drawArt };
+export { GRIDS, getGrid, drawArt, decodeRecipe };

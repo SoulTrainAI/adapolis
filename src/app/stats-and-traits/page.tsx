@@ -55,6 +55,7 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['art_arms', 'Arms in the pattern, from Charisma (delegators).'],
   ['art_tiles', 'Number of tiles, from career votes.'],
   ['art_turn_deg', 'The season’s turn of the grid, in degrees.'],
+  ['art_recipe', 'The art as a Tessera recipe (split into 64-byte pieces on-chain). Paste the metadata into the Tessera Viewer, also stored on-chain in the Tessera Codex, to redraw it exactly.'],
   ['art_mix_architects … art_mix_wildcards', 'Share of each party’s colour in the art (0–100), from how often the DRep’s votes match each platform.'],
 ];
 

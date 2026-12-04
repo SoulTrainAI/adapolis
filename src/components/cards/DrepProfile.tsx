@@ -16,6 +16,7 @@ import { TradingCard, activeSeasons, cardName } from './TradingCard';
 import { placeholderCard, useCardDetail, useCards, useJourney } from './useCards';
 import { formatAda } from './TradingCard';
 import { TIPS } from '@/lib/site/glossary';
+import { TESSERA_URL } from '@/lib/site/social';
 
 const ICONS: Record<string, LucideIcon> = {
   scholar: BookOpen,
@@ -221,15 +222,30 @@ export function DrepProfile({ drepId }: { drepId: string }) {
             <Section title="Card traits">
               <p className="text-sm text-slate-400">What this card carries as collectible metadata. Season editions freeze these at the end of each season.</p>
               <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-8 sm:grid-cols-2 [&>*]:min-w-0">
-                {Object.entries(detail.metadata).map(([k, v]) => (
+                {Object.entries(detail.metadata)
+                  .filter(([k]) => k !== 'art_recipe')
+                  .map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-3 border-b border-slate-800 py-1 text-sm">
                     <dt className="text-slate-500">{k.replace(/_/g, ' ')}</dt>
                     <dd className="truncate text-right text-slate-200" title={String(v)}>
                       {String(v)}
                     </dd>
                   </div>
-                ))}
+                  ))}
               </dl>
+              {typeof detail.metadata.art_recipe === 'string' && (
+                <p className="text-sm text-slate-400">
+                  The art&apos;s full Tessera recipe is part of the metadata.{' '}
+                  <a
+                    href={`${TESSERA_URL}/viewer#r=${btoa(detail.metadata.art_recipe).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-violet-300 hover:text-violet-200"
+                  >
+                    View it in the Tessera Viewer ↗
+                  </a>
+                </p>
+              )}
             </Section>
           </>
         )}

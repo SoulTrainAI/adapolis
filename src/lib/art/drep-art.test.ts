@@ -26,7 +26,7 @@ describe('makeDrepArt', () => {
 
   it('keeps the grid family of the lead party and changes with the season', () => {
     const a = makeDrepArt(base);
-    expect(PARTY_ART.guardians.grids).toContain(a.recipe.type);
+    expect(PARTY_ART.guardians.grids).toContain(a.recipe.g);
     expect(makeDrepArt({ ...base, season: 4 }).colors).not.toEqual(a.colors);
   });
 
@@ -92,5 +92,50 @@ describe('artTraits', () => {
   it('marks attested DRep art and adds no generated-art traits', async () => {
     const { artTraits } = await import('./traits');
     expect(Object.keys(artTraits({ card_art: 'https://x/a.png', party: 'guardians' }, null))).toEqual(['art_source']);
+  });
+});
+
+describe('Tessera recipe', () => {
+  const variety: ArtInput[] = [
+    base,
+    { ...base, tier: 'gold', participation: 1, lead: 'roadmap', mix: { roadmap: 0.5, growth: 0.2 }, careerVotes: 170, delegators: 2400, ada: 3e8 },
+    { ...base, tier: 'holo', lead: 'decentralists', mix: { decentralists: 0.4, commons: 0.2, guardians: 0.1 }, careerVotes: 170 },
+    { ...base, drepId: 'drep1-other', lead: 'commons', mix: { commons: 0.4 }, participation: 0.3, veteran: false, early: 0 },
+  ];
+
+  it('decodes with Tessera’s own decoder to exactly the same tiles', async () => {
+    const { decodeRecipe } = await import('./tessera-engine');
+    for (const input of variety) {
+      const art = makeDrepArt(input);
+      const d = decodeRecipe(JSON.parse(JSON.stringify(art.recipe)));
+      expect(d.grid.cells.length).toBe(art.grid.cells.length);
+      expect(d.colors).toEqual(art.colors);
+    }
+  });
+
+  it('fits Tessera’s recipe rules (canonical key order, size, palette)', async () => {
+    const { recipeString } = await import('./drep-art');
+    for (const input of variety) {
+      const r = makeDrepArt(input).recipe;
+      const s = recipeString(r);
+      expect(Object.keys(JSON.parse(s))).toEqual(['v', 'g', 'n', 'a', ...(r.r ? ['r'] : []), 'bg', 'pal', 't', 'c', ...(r.x ? ['x'] : [])]);
+      expect(s.length).toBeLessThanOrEqual(12000);
+      expect(r.pal.length).toBeLessThanOrEqual(512);
+    }
+  });
+
+  it('renders pixel for pixel the same as the Tessera Viewer would', async () => {
+    const { decodeRecipe, drawArt } = await import('./tessera-engine');
+    const { renderArtPng } = await import('./render');
+    const { createCanvas } = await import('@napi-rs/canvas');
+    for (const input of variety) {
+      const art = makeDrepArt(input);
+      // The Viewer's paint(): k = px / max(W, H), seam 1.2 / k, no outlines.
+      const d = decodeRecipe(JSON.parse(JSON.stringify(art.recipe)));
+      const k = 600 / Math.max(d.grid.W, d.grid.H);
+      const cv = createCanvas(Math.round(d.grid.W * k), Math.round(d.grid.H * k));
+      drawArt(cv.getContext('2d'), k, cv.width / 2, cv.height / 2, { grid: d.grid, colors: d.colors, paper: art.recipe.bg, seam: 1.2 / k, lines: false });
+      expect(renderArtPng(art, 600).equals(cv.toBuffer('image/png'))).toBe(true);
+    }
   });
 });

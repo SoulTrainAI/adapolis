@@ -339,7 +339,12 @@ export default function AboutPage() {
             sets the grid and colours, and each season&apos;s participation, delegators, GovScore and votes reshape it, so every season&apos;s
             card is different. It is <B>not AI-generated</B>: it&apos;s paint by numbers, a fixed rule for every tile, using public data
             only. Every input is an NFT trait, so collectors can sort by grid, pattern, symmetry or party colours. A DRep can use their own
-            picture instead only by attesting that it is their own work. See{" "}
+            picture instead only by attesting that it is their own work. Every card&apos;s art is a real Tessera recipe in its NFT
+            metadata, so the{" "}
+            <a href={`${TESSERA_URL}/viewer`} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
+              Tessera Viewer
+            </a>{" "}
+            (also stored on-chain in the Tessera Codex) can redraw it exactly, even offline. See{" "}
             <Link href="/methodology#card-art" className="text-blue-400 hover:text-blue-300">
               how the art works
             </Link>

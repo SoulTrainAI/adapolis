@@ -13,7 +13,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { GRIDS, getGrid, type TesseraGrid } from './tessera-engine';
+import { GRIDS, getGrid, type TesseraGrid, type TesseraRecipe } from './tessera-engine';
 import type { Affiliation } from '@/lib/parties/platforms';
 
 export type ArtTier = 'common' | 'gold' | 'silver' | 'bronze' | 'holo';
@@ -83,8 +83,8 @@ export interface DrepArt {
   paper: string;
   /** Card and NFT traits */
   traits: { grid: string; motif: string; symmetry: string; finish: string; tiles: number; arms: number; mix: Array<{ party: Affiliation; share: number }> };
-  /** Everything needed to redraw the piece */
-  recipe: { v: 1; engine: 'tessera'; type: string; n: number; rot: number; aspect: '1:1'; motif: string; sym: string | null };
+  /** The piece as a Tessera recipe: the Tessera Viewer (and the on-chain Tessera Codex) redraws it exactly. */
+  recipe: TesseraRecipe;
 }
 
 export function makeDrepArt(input: ArtInput): DrepArt {
@@ -215,7 +215,8 @@ export function makeDrepArt(input: ArtInput): DrepArt {
       if (band === 'accent') {
         if (tier.accent === 'holo') {
           const c = cells[ci];
-          colors[ci] = hsl((Math.atan2(c.cy, c.cx) / (Math.PI * 2) + c.cx / 1400 + 1.5) % 1, 0.85, 0.62);
+          // 36 hues keep the recipe's palette small.
+          colors[ci] = hsl(Math.round(((Math.atan2(c.cy, c.cx) / (Math.PI * 2) + c.cx / 1400 + 1.5) % 1) * 36) / 36, 0.85, 0.62);
         } else if (tier.accent) colors[ci] = tier.accent[Math.min(3, Math.floor(t * 4))];
       } else {
         // Alternate light and dark inside a band so the motif reads as stripes, not a blur.
@@ -257,6 +258,51 @@ export function makeDrepArt(input: ArtInput): DrepArt {
       arms,
       mix: shares.map(([party, share]) => ({ party, share: Math.round(share * 100) / 100 })),
     },
-    recipe: { v: 1, engine: 'tessera', type, n, rot, aspect: '1:1', motif, sym: sym ? `${sym.kind}${sym.kind === 'mirror' ? '' : sym.d}` : null },
+    recipe: toRecipe(type, n, rot, mix('#05070c', PARTY_ART[lead].shades[0], 0.28), finished),
   };
+}
+
+// Tessera's own encoding (the Studio's encodeRecipe/recipeString): palette, run lists in base 36, finishes 1 shadow 2 jewel 3 metal.
+const rle = (idx: number[]) => {
+  const runs: string[] = [];
+  for (let i = 0; i < idx.length; ) {
+    let j = i;
+    while (j < idx.length && idx[j] === idx[i]) j++;
+    runs.push(idx[i].toString(36) + (j - i > 1 ? '*' + (j - i).toString(36) : ''));
+    i = j;
+  }
+  return runs.join('.');
+};
+const FIN_NUM: Record<string, number> = { s: 1, j: 2, m: 3 };
+
+function toRecipe(type: string, n: number, rot: number, paper: string, colors: Array<string | null>): TesseraRecipe {
+  const pal: string[] = [];
+  const at = new Map<string, number>();
+  const idx = colors.map((c) => {
+    if (!c) return 0;
+    const base = c.slice(0, 7);
+    let k = at.get(base);
+    if (k === undefined) {
+      pal.push(base);
+      k = pal.length;
+      at.set(base, k);
+    }
+    return k;
+  });
+  const fin = colors.map((c) => (c && c.length > 7 ? FIN_NUM[c[7]] ?? 0 : 0));
+  // Key order is part of the format: Tessera checks recipes against this exact layout.
+  return Object.assign(
+    { v: 1 as const, g: type, n, a: '1:1' as const },
+    rot ? { r: rot } : {},
+    { bg: paper, pal, t: colors.length, c: rle(idx) },
+    fin.some(Boolean) ? { x: rle(fin) } : {}
+  );
+}
+
+/** The recipe as the exact string Tessera stores on-chain and the Viewer reads. */
+export const recipeString = (r: TesseraRecipe): string => JSON.stringify(r);
+
+/** Open a piece in the Tessera Viewer (the recipe rides in the link; nothing is sent to a server). */
+export function viewerUrl(r: TesseraRecipe, base = 'https://tesseraart.com/viewer'): string {
+  return `${base}#r=${Buffer.from(recipeString(r)).toString('base64url')}`;
 }

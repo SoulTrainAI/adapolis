@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { getCards } from '@/lib/cards/data';
 import { getDrepParty } from '@/lib/parties/data';
 import { artInputFor } from '@/lib/art/inputs';
-import { makeDrepArt } from '@/lib/art/drep-art';
+import { makeDrepArt, viewerUrl } from '@/lib/art/drep-art';
 import { renderArtPng } from '@/lib/art/render';
 import { artTraits } from '@/lib/art/traits';
 
@@ -26,7 +26,7 @@ export async function GET(request: Request, { params }: { params: { drepId: stri
   if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: cache });
   try {
     const art = makeDrepArt(input);
-    if (url.searchParams.get('format') === 'json') return Response.json({ drep_id: card.drep_id, season: input.season, nft_traits: artTraits({ card_art: null, party: card.party }, art), recipe: art.recipe }, { headers: cache });
+    if (url.searchParams.get('format') === 'json') return Response.json({ drep_id: card.drep_id, season: input.season, nft_traits: artTraits({ card_art: null, party: card.party }, art), tessera_recipe: art.recipe, viewer_url: viewerUrl(art.recipe) }, { headers: cache });
     return new Response(new Uint8Array(renderArtPng(art, px)), { headers: { ...cache, 'Content-Type': 'image/png' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
