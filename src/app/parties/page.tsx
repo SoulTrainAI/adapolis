@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Parties — ADApolis',
-  description: 'Five Cardano governance platforms: Roadmap, Treasury Guardians, Growth, Decentralists and Commons. See which DReps vote with each, and exactly how they are placed.',
+  description: 'Five Cardano governance platforms: The Architects, Treasury Hawks, Rocketeers, The Swarm and Gardeners. See which DReps vote with each, and exactly how they are placed.',
 };
 
 const PURPOSE_LABEL: Record<string, string> = {
@@ -93,7 +93,7 @@ export default async function PartiesPage() {
           <h1 className="text-4xl font-bold">Parties</h1>
           <p className="max-w-3xl text-slate-300">
             Cardano has no official parties, so ADApolis describes five platforms that match how DReps actually vote. Every DRep is placed in the one their
-            votes agree with most, or stays Independent when none fits clearly. DReps can declare a different party by signing with their DRep key. Parties are
+            votes agree with most, or stays a Wildcard when none fits clearly. DReps can declare a different party by signing with their DRep key. Parties are
             for information, card traits and matching only: they never affect points, Draft Cost or prizes.
           </p>
         </header>
@@ -118,7 +118,7 @@ export default async function PartiesPage() {
               <span className="text-white">A DRep joins the best-fitting party</span> only with at least {MIN_SCORABLE} comparable votes, at least {MIN_PARTY_VOTES} on
               that platform, at least {Math.round(MIN_AGREEMENT * 100)}% agreement, and a clear lead: parties are ranked by the Wilson lower bound of their agreement
               rate (the same confidence measure as GovScore) and the winner must lead the next by {Math.round(MIN_MARGIN * 100)} points. Otherwise they&apos;re
-              Independent.
+              Wildcards.
             </li>
             <li><span className="text-white">A declared party always shows</span>, with the vote-based placement next to it, so anyone can compare what a DRep says with how they vote.</li>
           </ol>

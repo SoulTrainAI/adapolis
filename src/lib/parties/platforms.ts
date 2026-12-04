@@ -50,8 +50,8 @@ export const LARGE_ADA = 5_000_000;
 export const PARTIES: Party[] = [
   {
     id: 'roadmap',
-    name: 'Roadmap Party',
-    short: 'Roadmap',
+    name: 'The Architects',
+    short: 'Architects',
     tagline: 'Keep building the core protocol with the teams that built it.',
     color: 'sky',
     yes: ['Core development and research (scaling, post-quantum security)', 'Hard forks and protocol upgrades', 'Budgets from the founding entities and Intersect'],
@@ -60,8 +60,8 @@ export const PARTIES: Party[] = [
   },
   {
     id: 'guardians',
-    name: 'Treasury Guardians',
-    short: 'Guardians',
+    name: 'Treasury Hawks',
+    short: 'Hawks',
     tagline: 'Spend the treasury like it is your own money.',
     color: 'amber',
     yes: ['Small and mid-size requests with milestones, escrow, oversight or open bidding, from anyone'],
@@ -70,8 +70,8 @@ export const PARTIES: Party[] = [
   },
   {
     id: 'growth',
-    name: 'Growth Party',
-    short: 'Growth',
+    name: 'Rocketeers',
+    short: 'Rocketeers',
     tagline: 'Adoption is the emergency.',
     color: 'emerald',
     yes: ['DeFi, stablecoins and integrations', 'Business development, marketing and events'],
@@ -80,8 +80,8 @@ export const PARTIES: Party[] = [
   },
   {
     id: 'decentralists',
-    name: 'Decentralists',
-    short: 'Decentralists',
+    name: 'The Swarm',
+    short: 'Swarm',
     tagline: 'Spread power away from any single center.',
     color: 'violet',
     yes: ['Settings that help small stake pools', 'Community-run public goods'],
@@ -90,8 +90,8 @@ export const PARTIES: Party[] = [
   },
   {
     id: 'commons',
-    name: 'Commons',
-    short: 'Commons',
+    name: 'Gardeners',
+    short: 'Gardeners',
     tagline: 'Fund the public goods everyone uses.',
     color: 'rose',
     yes: ['Open-source tooling, education, community hubs and small grants', 'Governance tools and operations'],
@@ -100,7 +100,7 @@ export const PARTIES: Party[] = [
   },
 ];
 
-export const INDEPENDENT = { id: 'independent' as const, name: 'Independent', short: 'Independent', tagline: 'No single platform fits their votes.', color: 'slate' };
+export const INDEPENDENT = { id: 'independent' as const, name: 'Wildcards', short: 'Wildcards', tagline: 'No single platform fits their votes.', color: 'cyan' };
 
 export const AFFILIATIONS: Affiliation[] = [...PARTIES.map((p) => p.id), 'independent'];
 
