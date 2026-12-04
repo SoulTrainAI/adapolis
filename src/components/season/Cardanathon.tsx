@@ -77,12 +77,7 @@ export function Cardanathon({ race }: { race: Race }) {
     [race, until]
   );
 
-  // Replay the season once on arrival, unless the visitor prefers less motion.
-  useEffect(() => {
-    if (reduce || until <= race.starts_at + DAY_S) return;
-    setT(race.starts_at);
-    setPlaying(true);
-  }, [reduce, race.starts_at, until]);
+  // Opens on today's standings (a DRep's feedback: an automatic replay read as stale data). Replay is one press away.
 
   const step = useCallback(
     (now: number) => {
@@ -211,11 +206,11 @@ export function Cardanathon({ race }: { race: Race }) {
             if (t >= until) setT(race.starts_at);
             setPlaying((p) => !p);
           }}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600 text-white hover:bg-violet-500"
-          aria-label={playing ? 'Pause' : 'Play the season'}
-          title={playing ? 'Pause' : 'Replay the season'}
+          className="flex h-9 items-center gap-2 rounded-full bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
+          aria-label={playing ? 'Pause' : 'Replay the season'}
         >
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {playing ? 'Pause' : t >= until ? 'Replay the season' : 'Play'}
         </button>
         <button
           type="button"
