@@ -335,8 +335,9 @@ export function DraftBoard() {
                         className={`min-h-[44px] w-full py-2 text-sm font-semibold disabled:opacity-40 ${
                           isPicked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-violet-600 text-white hover:bg-violet-500'
                         }`}
+                        title={!isPicked && !fits(d.drep_id) ? overBudget.replace('{n}', String(costOf(d.drep_id))) : undefined}
                       >
-                        {isPicked ? 'Remove' : 'Pick'}
+                        {isPicked ? 'Remove' : `Pick · ${costOf(d.drep_id)} ★`}
                       </button>
                     }
                   />
@@ -368,7 +369,6 @@ export function DraftBoard() {
                       {d.drafted_by > 0 && ` · drafted by ${d.drafted_by} team${d.drafted_by === 1 ? '' : 's'}`}
                     </p>
                   </div>
-                  <CostStars n={costOf(d.drep_id)} className="text-xs" />
                   <button
                     type="button"
                     disabled={locked || (!isPicked && (full || !fits(d.drep_id)))}
@@ -376,8 +376,9 @@ export function DraftBoard() {
                     className={`rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-40 ${
                       isPicked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-violet-600 text-white hover:bg-violet-500'
                     }`}
+                    title={!isPicked && !fits(d.drep_id) ? overBudget.replace('{n}', String(costOf(d.drep_id))) : undefined}
                   >
-                    {isPicked ? 'Remove' : 'Pick'}
+                    {isPicked ? 'Remove' : `Pick · ${costOf(d.drep_id)} ★`}
                   </button>
                 </li>
               );
