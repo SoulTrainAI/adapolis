@@ -1,16 +1,18 @@
 /**
  * Season-end snapshots (docs/GAME.md 2.2–2.4), run by the cron once a season
  * has ended. Records, once and publicly:
- *  - the top 10 DReps by season points (DRep All-Stars) with their card stats,
- *  - a basic Season Card for every other DRep who voted that season,
+ *  - which DReps are eligible: registered for the whole season and voted at
+ *    least once (each has exactly one card),
+ *  - the top 10 eligible DReps by season points (DRep All-Stars) with their card stats,
+ *  - a basic Season Card for every other eligible DRep,
  *  - which global teams qualify for prizes (delegated since before the lock
  *    and still delegating 100+ ADA at the end; docs/GAME.md),
- *  - who may claim a copy (claims.ts): the DRep (5), each of the top 25
- *    qualifying teams (1 per pick) and the ADApolis house set (1 of every
- *    card), all within one mint window (opens 48 h after the season ends,
- *    closes 3 epochs after it ends),
- *  - the final top 10 qualifying teams (places 1–3 win Team Trophies; the
- *    top 3 DReps win DRep Trophies).
+ *  - who may claim copies (claims.ts): the DRep (5 Season Cards or 10
+ *    All-Stars), the top 10% of qualifying teams, at least 25 (1 per pick,
+ *    2 for the top 10 teams) and the ADApolis house (3 of every card), all
+ *    within one mint window (opens 48 h after the season ends, closes 3
+ *    epochs after it ends),
+ *  - the final top 10 qualifying teams (they mint doubles).
  * Idempotent: upserts, then marks the season finalized. Minting is separate
  * and not built yet.
  */
@@ -23,7 +25,8 @@ import { getLeaderboard, loadRosters } from './leaderboard';
 import { isMissingSchema, MIGRATION_HINT } from './schema';
 import type { DraftSeason } from './fantasy';
 import { mintWindow } from './mint-window';
-import { ALL_STARS, buildSeasonClaims } from './claims';
+import { ALL_STARS, buildSeasonClaims, registeredAllSeason } from './claims';
+import { fetchDRepRegistrationPeriods } from '@/lib/koios/drep-registrations';
 
 const CHUNK = 500;
 
@@ -41,9 +44,16 @@ async function upsertChunks(table: string, rows: object[], onConflict: string): 
 }
 
 async function finalizeSeason(season: DraftSeason): Promise<{ season: number; champions: number; claims: number; podium: number }> {
-  const [data, cards, rosters] = await Promise.all([getSeasonData({ window: season.grid_window, force: true }), getCards({ force: true }), loadRosters(season.season_number)]);
+  const [data, cards, rosters, periods] = await Promise.all([
+    getSeasonData({ window: season.grid_window, force: true }),
+    getCards({ force: true }),
+    loadRosters(season.season_number),
+    fetchDRepRegistrationPeriods(),
+  ]);
   const cardById = new Map(cards.cards.map((c) => [c.drep_id, c]));
-  const top = data.standings.filter((s) => s.points > 0).slice(0, ALL_STARS);
+  // Standings already hold only DReps who voted; a card also needs registration for the whole season.
+  const eligible = data.standings.filter((s) => registeredAllSeason(periods.get(s.drep_id), season.start_epoch, season.end_epoch));
+  const top = eligible.filter((s) => s.points > 0).slice(0, ALL_STARS);
   const allStars = new Set(top.map((s) => s.drep_id));
   // One hard deadline for every claim, DReps included: 3 epochs after the season ends.
   const closes = mintWindow(new Date(season.ends_at)).closes.toISOString();
@@ -57,8 +67,8 @@ async function finalizeSeason(season: DraftSeason): Promise<{ season: number; ch
     card: cardById.get(s.drep_id) ?? { drep_id: s.drep_id, name: s.profile.name, season_points: s.points },
   }));
 
-  // Every DRep who voted this season gets a card: All-Star for the top 10, basic Season Card for the rest.
-  const seasonCards = data.standings.map((s) => ({
+  // Every eligible DRep gets one card: All-Star for the top 10, basic Season Card for the rest.
+  const seasonCards = eligible.map((s) => ({
     season_number: season.season_number,
     drep_id: s.drep_id,
     season_rank: s.rank,
@@ -82,7 +92,8 @@ async function finalizeSeason(season: DraftSeason): Promise<{ season: number; ch
   const claims = buildSeasonClaims({
     season_number: season.season_number,
     closes,
-    played: seasonCards.map((c) => c.drep_id),
+    eligible: seasonCards.map((c) => c.drep_id),
+    allStars: top.map((s) => s.drep_id),
     prizeTeams: qualified.flatMap((t) => {
       const row = rosters.find((r) => r.stake_address === t.owner);
       return row ? [{ stake_address: row.stake_address, picks: row.picks }] : [];

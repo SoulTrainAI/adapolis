@@ -263,7 +263,7 @@ export default async function Home() {
           <GameTile href={SECTIONS.draft.href} icon={Swords} title="Draft Teams" body={SECTIONS.draft.blurb} accent="bg-brand-gold/20 text-brand-gold-light" />
           <GameTile href={SECTIONS.season.href} icon={CalendarDays} title="Cardanathon" body={SECTIONS.season.blurb} accent="bg-emerald-500/15 text-emerald-300" />
           <GameTile href="/leagues" icon={Medal} title="Join Leagues" body="Play your team against friends or the whole community in public and private leagues." accent="bg-brand-violet/20 text-brand-lilac" />
-          <GameTile href={SECTIONS.hallOfFame.href} icon={Trophy} title="Hall of Fame" body="Every DRep’s card, opening on last season’s top finishers and the trophy winners." accent="bg-sky-500/15 text-sky-300" />
+          <GameTile href={SECTIONS.hallOfFame.href} icon={Trophy} title="Hall of Fame" body="Every DRep’s card, opening on last season’s top finishers." accent="bg-sky-500/15 text-sky-300" />
         </div>
       </section>
 

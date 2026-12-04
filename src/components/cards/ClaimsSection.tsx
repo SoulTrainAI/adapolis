@@ -10,7 +10,7 @@ const WHY: Record<Claim['claimant_type'], string> = {
   drep: 'it is your own card (DRep copies)',
   team: 'you drafted them',
   delegator: 'you delegated to them',
-  house: 'it is the ADApolis full-set copy',
+  house: 'it is an ADApolis house copy',
 };
 
 const EDITION: Record<string, string> = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', holo: 'Holographic' };
@@ -60,8 +60,8 @@ export function ClaimsSection() {
         </ul>
       ) : (
         <p className="rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-5 text-sm text-slate-400">
-          When a season ends, its top 10 DReps become DRep All-Stars. If you drafted one or are one, your copies show up
-          here and on the Mint NFTs page. You pay only the network fee.
+          When a season ends, every eligible DRep gets a card (DRep All-Star for the top 10). If you are one, or your team
+          finished in the top 10% and drafted them, your copies show up here and on the Mint NFTs page. You pay only the network fee.
         </p>
       )}
     </section>

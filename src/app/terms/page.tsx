@@ -30,7 +30,7 @@ export default function TermsPage() {
       <ul>
         <li>The game is free to play. There are no entry fees, no paid tiers and no purchases needed to play.</li>
         <li>
-          One team per wallet per season. Prizes (DRep All-Star NFTs and DRep All-Star Season Trophies) can only be won by global teams whose
+          One team per wallet per season. Prizes (copies of DRep All-Star NFTs and Season Cards) can only be won by global teams whose
           wallet delegates its vote (to any DRep, Abstain or No Confidence) since before the season&apos;s first epoch, with at least 100 ADA
           in the stake snapshot at the season&apos;s end. Holding ADA in your own wallet is not paid to anyone and is not an entry fee.
         </li>
@@ -49,7 +49,7 @@ export default function TermsPage() {
       <h2>4. DRep All-Star NFTs and trophies</h2>
       <ul>
         <li>
-          DRep All-Star NFTs and DRep All-Star Season Trophies are digital collectibles only. They pay nothing, share no revenue or royalties,
+          DRep All-Star NFTs and Season Cards are digital collectibles only. They pay nothing, share no revenue or royalties,
           carry no votes or say over ADApolis, and come with no promise of value. Buy, keep or trade them only because you like them.
         </li>
         <li>

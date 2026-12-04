@@ -250,7 +250,7 @@ export default function AboutPage() {
           <Bullets
             items={[
               <>
-                <B>The global game</B>: everyone&apos;s main leaderboard, and the one that wins DRep All-Star Season Trophies. Teams
+                <B>The global game</B>: everyone&apos;s main leaderboard, and the one that earns card NFTs. Teams
                 opt in when they save (on by default).
               </>,
               <>
@@ -276,13 +276,9 @@ export default function AboutPage() {
           <Bullets
             items={[
               <>
-                <B>DRep All-Star Season Trophies:</B> six one-of-ones each season. The top 3 qualifying teams in the global game win a
-                Team Trophy (gold, silver, bronze) with the team name, final points and their five picks; the top 3 DReps win a DRep
-                Trophy.
-              </>,
-              <>
-                <B>DRep All-Star NFTs:</B> if your team finishes in the top 25 qualifying teams, you can mint the DRep All-Star card of
-                every DRep on it who finished in the season&apos;s top 10 (below).
+                <B>Card NFTs of your picks:</B> if your team finishes in the top 10% of qualifying teams (at least 25 teams), you can
+                mint the card of each of your 5 DReps: their DRep All-Star if they finished top 10, their Season Card otherwise. The top
+                10 teams mint 2 of each (below).
               </>,
               <>
                 <B>Free to play.</B> No ADA prizes and no paid entry. Prizes need a wallet delegated with 100+ ADA.
@@ -299,10 +295,9 @@ export default function AboutPage() {
         <section id="champion-cards" className="mb-12 space-y-4 text-slate-300 leading-relaxed scroll-mt-24">
           <H2>DRep All-Star NFTs</H2>
           <p>
-            Every DRep has a card showing real-time stats that update daily. At the end of each season, every DRep who voted gets a
+            Every DRep has a card showing real-time stats that update daily. At the end of each season, every DRep who was registered all season and voted gets a
             mintable Season Card of that season, and the top 10 DReps&apos; cards become official DRep All-Star NFTs, digital
-            collectibles that commemorate the historic victory. The top 3 winning DReps and
-            Teams can also mint the exclusive DRep All-Star Season Trophy NFT to showcase their success. A minted card is frozen as it stood
+            collectibles that commemorate the season. A minted card is frozen as it stood
             at the season&apos;s final whistle; the live card keeps evolving. <B>Season 1&apos;s DRep All-Stars are the Genesis set.</B> The
             Preseason produces test cards so you can see how it works; they are never minted.
           </p>
@@ -311,19 +306,16 @@ export default function AboutPage() {
           <Bullets
             items={[
               <>
-                <B>The DRep:</B> 5 copies of their own card, to keep, gift or sell. Top-10 DReps get their DRep All-Star card;
-                every other DRep who voted that season gets a basic Season Card: that season&apos;s stats, no edition, no foil.
+                <B>The DRep:</B> up to 5 copies of their Season Card, or up to 10 of their DRep All-Star card if they finished top 10,
+                to keep, gift or sell. A DRep needs to be registered for the whole season and vote at least once. One card a season,
+                never both.
               </>,
               <>
-                <B>Each of the top 25 qualifying teams:</B> 1 card of each of their 5 picks (the All-Star card for a top-10 DRep, the
-                Season Card otherwise).
+                <B>The top 10% of qualifying teams (at least 25):</B> 1 card of each of their 5 picks; the top 10 teams get 2 of each.
               </>,
               <>
-                <B>The ADApolis full set:</B> the ADApolis wallet mints 1 of every card each season, an archive of the whole set.
-              </>,
-              <>
-                <B>Team Test Mint.</B> The first pressing of each card is minted by the ADApolis team to ensure quality. Test Pressing
-                cards may be used or distributed for promotion or other business needs at the team&apos;s discretion.
+                <B>ADApolis:</B> up to 3 of every card each season, so a complete set reaches the market. The first is checked for
+                quality before claims open; they may be used for promotion or sold. These rules are set once and won&apos;t change.
               </>,
               <>
                 <B>Mint during the window, or never.</B> The mint window opens 48 hours after the season ends and closes 3 epochs (about
@@ -368,21 +360,16 @@ export default function AboutPage() {
           <Bullets
             items={[
               <>
-                <B>DRep All-Star cards:</B> the top 10 DReps (Gold, Silver, Bronze, then 7 Holographic). Each has up to 31 copies: 5 for
-                the DRep, 1 for each of up to 25 qualifying teams that drafted them, and 1 for the ADApolis full set.
+                <B>DRep All-Star cards:</B> the top 10 eligible DReps (Gold, Silver, Bronze, then 7 Holographic): up to 10 copies for the
+                DRep and 3 for ADApolis, plus 2 for each top-10 team and 1 for each other top-10% team that drafted them.
               </>,
               <>
-                <B>Season Cards:</B> one for every other DRep who voted that season, with the same copies (5 for the DRep, 1 for each top-25
-                team that drafted them, 1 for the full set). Same set and collection as the All-Stars, marked by a Card Type trait; All-Star supply stays as listed below.
+                <B>Season Cards:</B> one for every other eligible DRep: up to 5 for the DRep and 3 for ADApolis, plus the same team
+                copies. Same set and collection as the All-Stars, marked by a Card Type trait.
               </>,
               <>
-                <B>DRep All-Star Season Trophies:</B> 6 one-of-ones: Gold, Silver and Bronze Team Trophies for the top 3 qualifying teams,
-                and DRep Trophies for the top 3 DReps.
-              </>,
-              <>
-                <B>DRep All-Stars: at most 191 a season</B> (50 DRep copies, up to 125 team copies, 10 full-set copies, 6 trophies), plus
-                one Team Test Mint pressing of each of the 10 cards. Season Cards are uncapped: 5 per DRep who voted, plus team and
-                full-set copies, usually far fewer because unclaimed copies are never minted. The Preseason mints none.
+                <B>Supply:</B> with about 150 eligible DReps and 100 qualifying teams, at most about 1,400 cards a season, usually far
+                fewer because unclaimed copies are never minted. The Preseason mints none.
               </>,
             ]}
           />

@@ -146,7 +146,7 @@ export function LeaderboardView({
         <p className="text-slate-300">
           Team points are the sum of each drafted DRep&apos;s season points. Season points come only from
           voting, explaining votes and voting on time, never from how a DRep votes.
-          {data.scope.kind === 'global' && ' Only teams in the global game appear here; the top 3 win DRep All-Star Season Trophy NFTs.'}
+          {data.scope.kind === 'global' && ' Only teams in the global game appear here; the top 10% of prize-eligible teams earn card copies, and the top 10 earn doubles.'}
         </p>
         <p className="text-sm text-slate-400">
           {statusText} · {teams.length} team{teams.length === 1 ? '' : 's'}

@@ -1,8 +1,7 @@
 /**
  * The Hall of Fame: the last finished season's top 10 DReps (with the card as
- * it looked at the final whistle) and the six trophy winners. DRep Trophies
- * are the season's top 3 DReps (ranks 1–3 of season_champions); Team Trophies
- * are the top 3 prize-eligible global teams (season_podium places 1–3).
+ * it looked at the final whistle) and its top prize-eligible global teams
+ * (season_podium places 1–10, who mint doubles).
  * Server-only; reads the public season-end snapshots.
  */
 

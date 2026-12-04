@@ -428,7 +428,7 @@ export default function MethodologyPage() {
               </>,
               <>
                 <strong>Leaderboards:</strong> the global game (opt in when you
-                save; on by default) decides DRep All-Star Season Trophies. Public leagues and
+                save; on by default) decides who earns card copies. Public leagues and
                 invite-only private leagues have their own leaderboards; one team
                 can be in the global game and any number of leagues. Ties share a
                 rank; the team that drafted first is listed first.
@@ -442,10 +442,9 @@ export default function MethodologyPage() {
                 from qualifying two wallets.
               </>,
               <>
-                <strong>Rewards:</strong> the top 3 qualifying global teams win a
-                one-of-one DRep All-Star Season Trophy NFT (the top 3 DReps win a
-                DRep Trophy); each of the top 25 qualifying teams can mint one
-                card of each of their 5 picks: the DRep All-Star card for a
+                <strong>Rewards:</strong> the top 10% of qualifying global teams
+                (at least 25) can mint one card of each of their 5 picks, and
+                the top 10 teams mint two of each: the DRep All-Star card for a
                 top-10 DRep, the basic Season Card otherwise (next section).
               </>,
             ]}
@@ -492,11 +491,14 @@ export default function MethodologyPage() {
           <Bullets
             items={[
               <>
-                <strong>Copies:</strong> the DRep gets 5 of their own card (All-Star
-                or Season Card); each of the top 25 qualifying teams gets 1 card
-                of each of their 5 picks; the ADApolis wallet mints 1 of every
-                card as the season&apos;s full set. A DRep needs at least one vote
-                that season to have a card.
+                <strong>Copies:</strong> a DRep has one card a season if they were
+                registered for the whole season and voted at least once. They can
+                mint up to 5 of their Season Card, or up to 10 if they finished top
+                10 (All-Star). The top 10% of qualifying teams (at least 25) get 1
+                card of each of their 5 picks, the top 10 teams 2 of each. The
+                ADApolis wallet can mint up to 3 of every card, so a full set
+                reaches the market each season; they may be used for promotion or
+                sold. These rules are set once and won&apos;t change.
               </>,
               <>
                 <strong>Mint window:</strong> opens 48 hours after the season
@@ -506,10 +508,9 @@ export default function MethodologyPage() {
                 fixed forever and each copy is numbered.
               </>,
               <>
-                <strong>Team Test Mint:</strong> the first pressing of each card
-                is minted by the ADApolis team to ensure quality. Test Pressing
-                cards may be used or distributed for promotion or other business
-                needs at the team&apos;s discretion.
+                <strong>Quality check:</strong> the first of the ADApolis
+                wallet&apos;s copies of each card is minted first, so the team can
+                check it before claims open.
               </>,
               <>
                 <strong>Snapshots:</strong> prize eligibility and claims are
@@ -519,8 +520,7 @@ export default function MethodologyPage() {
               </>,
               <>
                 <strong>On the card:</strong> the card front and back image;
-                metadata (CIP-25) with card type (DRep All-Star, Season Card or
-                Trophy), season, edition, season rank, season points,
+                metadata (CIP-25) with card type (DRep All-Star or Season Card), season, edition, season rank, season points,
                 GovScore, Power, Stamina, XP, Charisma, abilities, set
                 (&ldquo;Genesis&rdquo; for Season 1), copy number and supply.
               </>,
@@ -542,16 +542,12 @@ export default function MethodologyPage() {
                 the ADApolis project wallet. Marketplaces honour it voluntarily.
               </>,
               <>
-                <strong>Supply per season:</strong> at most 185 DRep All-Star
-                cards (50 DRep copies, up to 125 team copies, 10 full-set
-                copies), 6 DRep All-Star Season Trophies and 10 Team Test Mint
-                pressings: 201 in all. Season Cards: 5 per DRep who voted, plus team and full-set copies, usually far
-                fewer because unclaimed copies are never minted.
-              </>,
-              <>
-                <strong>DRep All-Star Season Trophies</strong> are one-of-one NFTs: Team Trophies
-                (top 3 qualifying global teams, with the team name, final points
-                and five picks) and DRep Trophies (top 3 DReps).
+                <strong>Supply per card:</strong> a Season Card has at most 5
+                DRep copies plus 3 house copies; an All-Star at most 10 plus 3;
+                both plus the team copies of the teams that drafted them. With
+                about 150 eligible DReps and 100 qualifying teams, that&apos;s at
+                most about 1,400 cards a season, usually far fewer because
+                unclaimed copies are never minted.
               </>,
             ]}
           />

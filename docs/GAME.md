@@ -38,7 +38,7 @@ bonus for delegating to any DRep: where someone delegates is personal.
 - Season 1 results form the **Genesis set** of Champion Cards.
 - **Preseason (Jason, 2026-11-23): epochs 672–677 (5 Dec – 4 Jan) are season 0,**
   fully playable (draft, leagues, swaps, leaderboard, end-of-season snapshots) so
-  everything can be tested for real. Its Champion Cards and Trophies are shown as
+  everything can be tested for real. Its Champion Cards are shown as
   tests and never minted. Season 1 starts 4 Jan with the alpha launch.
 
 ### 1.4 Joining — Decided
@@ -108,7 +108,7 @@ retired DRep stay on the team.
 Three ways to compete, all with the same one team per wallet per season:
 
 - **Global game**: the main leaderboard and the only one that wins NFTs
-  (Season Trophies). Teams opt in when they save their team (on by default).
+  (card copies). Teams opt in when they save their team (on by default).
 - **Public leagues**: anyone can browse and join.
 - **Private leagues**: join by invite link only.
 
@@ -166,7 +166,7 @@ Season-end trading cards that preserve a DRep's season, minted on Cardano.
 
 ### 2.2 Who gets enshrined — Decided (2026-11-22)
 
-The **top 10 DReps by season points** each season.
+The **top 10 eligible DReps by season points** each season (eligibility: 2.3).
 
 | Season rank | Edition |
 |---|---|
@@ -175,26 +175,34 @@ The **top 10 DReps by season points** each season.
 | #3 | Bronze |
 | #4–10 | Holo |
 
-### 2.3 Who gets a copy — Decided (2026-11-22; widened 2026-11-28)
+### 2.3 Who gets a copy — Final (Jason, 2026-12-04), built (migration 030)
 
-Every DRep who voted at least once in a season has a card for it (Jason,
-2026-11-28): the **DRep All-Star** card (top 10, with edition) or a basic
-**Season Card** (that season's stats; no edition, no foil, no All-Star
-traits). Each season is one set and one collection (one minting policy):
-All-Stars, Season Cards and trophies together, told apart by a Card Type trait
-(Jason, 2026-11-28; was two policies). All-Star supply is unchanged. Built:
-`src/lib/season/claims.ts`, migration 026.
+Set once and meant never to change. Goals: a real incentive for DReps, a reason
+for anyone holding ADA to play, and enough supply that collectors can complete
+each season's set. Built: `src/lib/season/claims.ts`, `finalize.ts`.
 
-- **The DRep: 5 copies** of their own card (to keep, gift or sell; this is how
-  DReps can earn, through the market, not from ADApolis).
-- **Each of the top 25 prize-eligible global teams: 1 card per pick** (the
-  slot's current DRep, or the one it replaced if only they voted): the All-Star
-  card for a top-10 DRep, the Season Card otherwise. Up to 5 per team.
-- **The ADApolis house wallet: 1 of every card**, the season's full set, kept
-  as an archive (Jason, 2026-11-28). Recorded automatically at the season's end; the mint
-  transaction is prepared for Jason to sign (mainnet signing stays manual).
-- ~~Every wallet delegating to them~~: dropped 2026-11-23. It rewarded
-  delegating to particular DReps (against 1.2) and was easy to farm.
+- **Eligible DReps:** registered for the whole season (one registration
+  covering every epoch, checked on-chain at the end) and voted at least once.
+  No ADA minimum: self-delegation would get round it, and it would shut out
+  the small DReps ADApolis favours.
+- **One card per eligible DRep per season, never both:** the **DRep All-Star**
+  card (top 10, with edition) or a basic **Season Card** (that season's stats).
+  Each season is one set and one collection (one minting policy), told apart by
+  a Card Type trait.
+- **The DRep: up to 5 of their Season Card, or up to 10 of their All-Star**
+  (to keep, gift or sell; DReps earn through the market, never from ADApolis).
+- **Teams: the top 10% of prize-eligible global teams, at least 25 (all of
+  them if fewer): 1 card per pick**, the card that DRep earned (the slot's
+  current DRep, or the one it replaced if only they voted). **The top 10 teams
+  mint 2 of each.** A percentage rather than a fixed count, so supply grows by
+  itself if the game takes off and stays scarce if it doesn't.
+- **The ADApolis house wallet: up to 3 of every card.** The first is the
+  quality-check pressing (was the separate Team Test Mint). They seed the
+  market with a complete set every season and may be used for promotion or
+  sold; the cap is the promise (Jason, 2026-12-04). Publish the house wallet
+  address so anyone can check its holdings.
+- ~~Every wallet delegating to them~~: dropped 2026-11-23 (rewarded delegating
+  to particular DReps and was easy to farm).
 - **One mint window for everyone, DReps included** (opens 48 h after the
   season ends, closes 3 epochs after). Unclaimed copies are never minted; then
   **supply is fixed forever.** Each copy is numbered ("3 of 12").
@@ -202,7 +210,7 @@ All-Stars, Season Cards and trophies together, told apart by a Card Type trait
 ### 2.3a Prize eligibility — Decided (2026-11-23), built (migration 016)
 
 Anyone can play for fun. Only global teams whose wallet qualifies compete for
-Season Trophies and Champion Card copies:
+Champion Card copies:
 - delegates its vote (any DRep, Abstain or No Confidence; never which one)
   since before the season's first epoch (checked by the cron after the lock), and
 - has at least 100 ADA in Cardano's stake snapshot at the season's end.
@@ -210,18 +218,11 @@ Snapshots mean the same ADA can't qualify two wallets, so fake wallets cost
 real idle capital. Undelegated players are shown how to delegate.
 Lawyer question: a minimum holding isn't an entry fee, but confirm.
 
-### 2.4 Game winners — Decided (2026-11-22)
+### 2.4 Game winners — Decided (Jason, 2026-12-04; trophies dropped)
 
-Season Trophies are one-of-one NFTs (gold, silver, bronze), six a season
-(Jason, 2026-11-23):
-- **Team Trophies:** the top 3 prize-eligible teams in the **global game**, with
-  the team name, final points and their five picks.
-- **DRep Trophies:** the top 3 DReps by season points, with their name, rank
-  and season points.
-
-Top 10 global teams get a "Finalist" badge on their player profile (not an
-NFT). Trophies are given by ADApolis; players never pay or stake anything to
-compete for them.
+No trophies: winning teams mint more cards instead (2.3), and the top 3 DReps
+are marked by their Gold, Silver and Bronze All-Star editions. Nobody pays or
+stakes anything to compete.
 
 ### 2.5 What's on a card — Proposed
 
@@ -307,32 +308,23 @@ improve your prize" legal risk.
 No packs, paid or random. The house full set (2.3) is an archive, not stock
 for sale. 2.8 stands: no paid packs.
 
-### 2.9b Every NFT in a season — Decided summary
+### 2.9b Every NFT in a season — Final summary (2026-12-04)
 
-| NFT | Who gets it | Max per season |
+| NFT | Who can mint | Max per card |
 |---|---|---|
-| DRep All-Star, Gold (#1 DRep) | DRep 5 + up to 25 teams + house 1 | 31 |
-| DRep All-Star, Silver (#2) | DRep 5 + up to 25 teams + house 1 | 31 |
-| DRep All-Star, Bronze (#3) | DRep 5 + up to 25 teams + house 1 | 31 |
-| DRep All-Star, Holo (#4–10, 7 DReps) | each: DRep 5 + up to 25 teams + house 1 | 217 |
-| Season Card (every other DRep who voted) | each: DRep 5 + top-25 teams that drafted them + house 1 | uncapped (same collection, Card Type = Season Card) |
-| Team Trophy, Gold / Silver / Bronze | top 3 prize-eligible global teams | 3 (one-of-one each) |
-| DRep Trophy, Gold / Silver / Bronze | top 3 DReps | 3 (one-of-one each) |
-| **All-Star total** | | **191** (see below) |
+| DRep All-Star, Gold / Silver / Bronze / Holo (top 10 eligible DReps) | DRep 10 + teams that drafted them (2 each for the top 10 teams, 1 for the rest of the top 10%) + house 3 | 13 + team copies |
+| Season Card (every other eligible DRep) | DRep 5 + teams that drafted them (same rule) + house 3 | 8 + team copies |
 
-- **All-Star maximum is 191, not the sum of the rows:** 50 DRep copies (10 × 5)
-  + at most 125 team copies (25 teams × 5 picks) + 10 house copies + 6
-  trophies, plus 10 Team Test Mint pressings. Team copies are shared between
-  All-Stars and Season Cards: each top-25 team mints at most 5 cards in all.
-- Season Cards: 5 per DRep who voted, plus team and house copies. Real supply
-  is far lower because unclaimed copies are never minted.
-- Unclaimed when the mint window closes: never minted.
-- Not NFTs: the Finalist badge (top 10 teams) and the live cards on the site.
-- Preseason (season 0): no NFTs; its cards are test-only.
+- Team copies per season: (paid teams + 10) × 5 at most. With 25 paid teams
+  that's 175; with 2,000 prize-eligible teams (200 paid), 1,050.
+- Example, about 150 eligible DReps and 100 prize-eligible teams: at most 800
+  DRep copies (140 × 5 + 10 × 10), 175 team copies and 450 house copies.
+  Real supply is lower because unclaimed copies are never minted.
+- Not NFTs: the live cards on the site. Preseason (season 0): no NFTs.
 - Delegators get nothing for delegating; claimers pay their own mint fee; 5%
   CIP-27 royalty on resales to the ADApolis wallet.
 
-**All ADApolis cards and trophies are collectibles only, not financial
+**All ADApolis cards are collectibles only, not financial
 instruments:** no yield, no revenue share, no governance rights, no promise of
 value, and nothing ADApolis does is aimed at their price. This is stated on
 About, Methodology, Collection and every claim.

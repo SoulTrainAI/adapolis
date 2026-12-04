@@ -1,19 +1,28 @@
 /**
- * Who may mint which season card (docs/GAME.md 2.3, Jason 2026-11-28). Pure,
- * so finalize.ts and the tests share it.
+ * Who may mint which season card (docs/GAME.md 2.3, final rules Jason 2026-12-04).
+ * Pure, so finalize.ts and the tests share it. Set once, meant never to change.
  *
- *  - Every DRep who voted at least once that season has a card: a DRep
- *    All-Star card if they finished top 10, otherwise a basic Season Card.
- *  - The DRep may mint 5 of their own card.
- *  - Each of the top 25 prize-eligible global teams may mint 1 card per pick
- *    (the slot's current DRep, or the DRep it replaced if only they played).
- *  - The ADApolis house wallet mints 1 of every card: the full-set archive.
+ *  - An eligible DRep (registered for the whole season and voted at least once)
+ *    has one card that season: a DRep All-Star if they finished top 10, otherwise
+ *    a Season Card. Never both.
+ *  - The DRep may mint up to 5 of their Season Card, or up to 10 of their All-Star.
+ *  - The top 10% of prize-eligible global teams (at least 25 teams) may each mint
+ *    1 card per pick (the slot's current DRep, or the DRep it replaced if only they
+ *    played); the top 10 teams mint 2 of each.
+ *  - The ADApolis house wallet may mint up to 3 of every card (the first is the
+ *    quality-check pressing). Capped and disclosed; they may be sold.
  */
 
-export const DREP_COPIES = 5;
+export const SEASON_CARD_COPIES = 5;
+export const ALL_STAR_COPIES = 10;
 export const ALL_STARS = 10;
-export const PRIZE_TEAMS = 25;
-/** claimant for the house copy of every card. */
+/** Share of prize-eligible teams that earn copies, with a floor for small seasons. */
+export const PRIZE_TEAM_SHARE = 0.1;
+export const PRIZE_TEAMS_MIN = 25;
+/** The top teams by final rank mint doubles. */
+export const DOUBLE_TEAMS = 10;
+export const HOUSE_COPIES = 3;
+/** claimant for the house copies of every card. */
 export const HOUSE_CLAIMANT = 'adapolis';
 
 export type ClaimantType = 'drep' | 'team' | 'delegator' | 'house';
@@ -30,28 +39,41 @@ export interface SeasonClaim {
 export interface ClaimInputs {
   season_number: number;
   closes: string;
-  /** DReps that voted this season (each has a card). */
-  played: string[];
-  /** Top prize-eligible teams in order; only the first PRIZE_TEAMS count. */
+  /** Eligible DReps (each has a card). */
+  eligible: string[];
+  /** The top 10 eligible DReps by season points (All-Stars). */
+  allStars: string[];
+  /** Every prize-eligible global team, best first. */
   prizeTeams: Array<{ stake_address: string; picks: Array<{ drep_id: string; swapped_from?: string | null }> }>;
+}
+
+/** How many teams earn copies: 10% of prize-eligible teams, at least 25 (or all of them if fewer). */
+export function prizeTeamCount(qualified: number): number {
+  return Math.min(qualified, Math.max(PRIZE_TEAMS_MIN, Math.ceil(qualified * PRIZE_TEAM_SHARE)));
 }
 
 export function buildSeasonClaims(input: ClaimInputs): SeasonClaim[] {
   const base = { season_number: input.season_number, claim_closes_at: input.closes };
-  const played = new Set(input.played);
+  const eligible = new Set(input.eligible);
+  const allStars = new Set(input.allStars);
   const claims: SeasonClaim[] = [];
-  for (const drep_id of input.played) {
-    claims.push({ ...base, drep_id, claimant: drep_id, claimant_type: 'drep', copies: DREP_COPIES });
-    claims.push({ ...base, drep_id, claimant: HOUSE_CLAIMANT, claimant_type: 'house', copies: 1 });
+  for (const drep_id of input.eligible) {
+    claims.push({ ...base, drep_id, claimant: drep_id, claimant_type: 'drep', copies: allStars.has(drep_id) ? ALL_STAR_COPIES : SEASON_CARD_COPIES });
+    claims.push({ ...base, drep_id, claimant: HOUSE_CLAIMANT, claimant_type: 'house', copies: HOUSE_COPIES });
   }
-  for (const team of input.prizeTeams.slice(0, PRIZE_TEAMS)) {
+  input.prizeTeams.slice(0, prizeTeamCount(input.prizeTeams.length)).forEach((team, place) => {
     const got = new Set<string>();
     for (const pick of team.picks) {
-      const drep = played.has(pick.drep_id) ? pick.drep_id : pick.swapped_from && played.has(pick.swapped_from) ? pick.swapped_from : null;
+      const drep = eligible.has(pick.drep_id) ? pick.drep_id : pick.swapped_from && eligible.has(pick.swapped_from) ? pick.swapped_from : null;
       if (!drep || got.has(drep)) continue;
       got.add(drep);
-      claims.push({ ...base, drep_id: drep, claimant: team.stake_address, claimant_type: 'team', copies: 1 });
+      claims.push({ ...base, drep_id: drep, claimant: team.stake_address, claimant_type: 'team', copies: place < DOUBLE_TEAMS ? 2 : 1 });
     }
-  }
+  });
   return claims;
+}
+
+/** Registered for the whole season: one registration period covering every epoch from start to end. */
+export function registeredAllSeason(periods: Array<{ from: number; to: number | null }> | undefined, startEpoch: number, endEpoch: number): boolean {
+  return (periods ?? []).some((p) => p.from <= startEpoch && (p.to === null || p.to > endEpoch));
 }

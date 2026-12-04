@@ -57,9 +57,8 @@ export function CollectionView() {
         <p className="text-sm uppercase tracking-wider text-violet-300">My Collection</p>
         <h1 className="font-display text-4xl font-bold">Your cards</h1>
         <p className="max-w-3xl text-slate-300">
-          Every DRep has a card showing real-time stats that update daily. At the end of each season, the top 10 DReps&apos; cards become
-          mintable as official DRep All-Star NFTs, digital collectibles that commemorate the historic victory. The top 3 winning DReps
-          and Teams can also mint the exclusive DRep All-Star Season Trophy NFT to showcase their success.
+          Every DRep has a card showing real-time stats that update daily. At the end of each season, every eligible DRep&apos;s card becomes
+          mintable: DRep All-Star NFTs for the top 10, Season Cards for everyone else. Digital collectibles that commemorate each season.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button

@@ -8,7 +8,6 @@ import { getHallOfFame, type HallOfFame } from '@/lib/season/hall-of-fame';
 import { seasonLabel } from '@/lib/season/points';
 import { SeasonTabs } from '@/components/season/SeasonTabs';
 import { HallOfFameView } from '@/components/hall/HallOfFameView';
-import { TrophyGallery } from '@/components/hall/TrophyGallery';
 import { ScoreboardClient } from '@/components/scoreboard/ScoreboardClient';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +40,6 @@ export default async function HallOfFamePage() {
         </header>
         {hall && <HallOfFameView hall={hall} seasonName={name} trophiesOnly />}
         <ScoreboardClient initialEpoch={0} initialSort="last_points" />
-        {hall && <TrophyGallery season={hall.season_number} />}
       </div>
     </div>
   );

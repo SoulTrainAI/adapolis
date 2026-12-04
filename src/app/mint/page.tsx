@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Gem } from 'lucide-react';
 import { MintView } from '@/components/mint/MintView';
-import { TrophyGallery } from '@/components/hall/TrophyGallery';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 const RULES: Array<[string, string]> = [
-  ['Who wins', 'At each season’s end the top 10 DReps become DRep All-Stars, and every other DRep who voted gets a Season Card. Each DRep can mint 5 copies of their own card, and each of the top 25 prize-eligible teams mints 1 card of each of their 5 picks. The top 3 DReps and top 3 teams win a one-of-one DRep All-Star Season Trophy.'],
-  ['Seasonal Sets', 'Each season is one set and one collection: the 10 DRep All-Stars (Gold, Silver, Bronze and 7 Holographic), a Season Card for every other DRep who voted, and the 6 Season Trophies. Every NFT carries a Card Type trait (DRep All-Star, Season Card or Trophy), so marketplaces can filter the set. Season 1 is the Genesis set. The ADApolis wallet keeps one of every card as a full-set archive.'],
+  ['Who wins', 'At each season’s end, every DRep who was registered all season and voted at least once gets one card: a DRep All-Star for the top 10, a Season Card for everyone else. DReps can mint up to 5 of their Season Card or up to 10 of their All-Star. The top 10% of prize-eligible teams (at least 25) mint 1 card of each of their 5 picks, and the top 10 teams mint 2 of each.'],
+  ['Seasonal Sets', 'Each season is one set and one collection: the 10 DRep All-Stars (Gold, Silver, Bronze and 7 Holographic) and a Season Card for every other eligible DRep. Every NFT carries a Card Type trait (DRep All-Star or Season Card), so marketplaces can filter the set. Season 1 is the Genesis set. The ADApolis wallet can mint up to 3 of every card, so a complete set is always on the market.'],
   ['When', 'The mint window opens 48 hours after the season ends (so the ADApolis team can test-mint and check every card) and closes 3 epochs (about 15 days) after the season ends. Unclaimed copies are never minted, so supply is fixed forever.'],
   ['Cost', 'You pay only the Cardano network fee and the minimum ADA that travels with the NFT (about 1.5–2 ADA, most of which stays with it). ADApolis charges nothing.'],
   ['Team Test Mint', 'The first pressing of each card is minted by the ADApolis team to ensure quality. Test Pressing cards may be used or distributed for promotion or other business needs at the team’s discretion.'],
@@ -30,7 +29,6 @@ export default function MintPage() {
           <p className="max-w-3xl text-slate-300">Won a DRep All-Star or a trophy? Claim it here while the mint window is open.</p>
         </header>
         <MintView />
-        <TrophyGallery />
         <section className="space-y-3">
           <h2 className="text-xl font-bold">How minting works</h2>
           <dl className="grid gap-3 md:grid-cols-2">

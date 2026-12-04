@@ -116,7 +116,7 @@ export interface RosterPick {
 export interface Roster {
   roster_id: string;
   team_name: string | null;
-  /** Competes in the global game (Season Trophies). */
+  /** Competes in the global game (card NFT copies). */
   in_global: boolean;
   /** The one free replacement for a retired DRep has been used. */
   swap_used: boolean;

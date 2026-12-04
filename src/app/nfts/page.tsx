@@ -4,7 +4,7 @@ import { Images } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'The Official Collection — ADApolis',
-  description: 'Every DRep All-Star card and DRep All-Star Season Trophy ever minted.',
+  description: 'Every DRep All-Star card and Season Card ever minted.',
 };
 
 /** Set once the Season 1 policy exists; until then the page explains when the collection starts. */
@@ -18,9 +18,8 @@ export default function NftsPage() {
           <Images className="h-9 w-9 text-brand-gold" aria-hidden /> The Official Collection
         </h1>
         <p className="text-slate-300">
-          Every DRep has a card showing real-time stats that update daily. At the end of each season, the top 10 DReps’ cards become
-          mintable as official DRep All-Star NFTs, digital collectibles that commemorate the historic victory. The top 3 winning DReps and
-          Teams can also mint the exclusive DRep All-Star Season Trophy NFT to showcase their success.
+          Every DRep has a card showing real-time stats that update daily. At the end of each season, every eligible DRep’s card becomes
+          mintable: DRep All-Star NFTs for the top 10, Season Cards for everyone else. Digital collectibles that commemorate each season.
         </p>
         {WAYUP_COLLECTION_URL ? (
           <a

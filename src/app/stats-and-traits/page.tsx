@@ -45,9 +45,9 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['party', 'The DRep’s party at the season’s end: declared by the DRep, else placed by their votes. Never affects points.'],
   ['rookie', 'Yes if their first votes were in the last two seasons.'],
   ['draft_cost_stars', 'Draft Cost in stars (1–5) at the season’s end.'],
-  ['trophy, medal, place', 'Trophies only: DRep or Team Trophy, Gold / Silver / Bronze, and 1st–3rd.'],
-  ['winner, team, epochs', 'Trophies only: who won, the five DReps a winning team drafted, and the season’s epochs.'],
-  ['edition', 'Trophies only: always 1 of 1.'],
+  ['art_grid, art_motif, art_symmetry, art_finish', 'The Tessera card art’s traits, drawn from the DRep’s season (generated art only).'],
+  ['art_mix', 'Share of each party’s colour in the art, from how often their votes match each platform.'],
+  ['art_recipe', 'Everything needed to redraw the art in the Tessera Viewer.'],
 ];
 
 const GROUP_TITLE: Record<StatGroup, string> = { Scores: 'Scores', Game: 'The game', Backing: 'Backing', Record: 'Voting record' };
@@ -228,7 +228,7 @@ export default async function StatsAndTraitsPage() {
           </p>
         </Section>
 
-        <Section id="nft" title="NFT traits" intro="The traits a minted DRep All-Star card or Season Trophy carries in its on-chain metadata, frozen at the season’s end.">
+        <Section id="nft" title="NFT traits" intro="The traits a minted DRep All-Star card or Season Card carries in its on-chain metadata, frozen at the season’s end.">
           <dl className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-900/60">
             {NFT_TRAITS.map(([key, meaning]) => (
               <div key={key} className="grid gap-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">

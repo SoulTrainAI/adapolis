@@ -1,6 +1,6 @@
 /**
  * Prize eligibility (docs/GAME.md). Anyone can play; to compete for Champion
- * Cards and Season Trophies a wallet must:
+ * Card copies a wallet must:
  *  - delegate its vote (to any DRep, or Abstain / No Confidence) since before
  *    the season's roster-lock epoch, and
  *  - have at least 100 ADA counted in Cardano's per-epoch stake snapshot at
@@ -69,7 +69,7 @@ export function describeEligibility(d: Delegation, lockEpoch: number, currentEpo
   const eligible_now = d.drep !== null && before && (enough || pending);
   let message: string;
   if (!d.drep) {
-    message = `Playing for fun. To compete for Champion Cards and Season Trophies in ${seasonName}, delegate your wallet's vote with at least ${MIN_PRIZE_ADA} ADA before epoch ${lockEpoch}. Any DRep counts, or Abstain.`;
+    message = `Playing for fun. To earn card NFTs in ${seasonName}, delegate your wallet's vote with at least ${MIN_PRIZE_ADA} ADA before epoch ${lockEpoch}. Any DRep counts, or Abstain.`;
   } else if (!before) {
     message = `Playing for fun in ${seasonName}: your delegation started in epoch ${d.since_epoch}, after the roster lock (epoch ${lockEpoch}). You'll be eligible next season.`;
   } else if (pending) {

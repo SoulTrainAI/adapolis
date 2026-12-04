@@ -22,7 +22,7 @@ const WHY: Record<Claim['claimant_type'], string> = {
   drep: 'Your own card',
   team: 'You drafted them',
   delegator: 'Earlier season reward',
-  house: 'ADApolis full set',
+  house: 'ADApolis house copies',
 };
 
 type State = 'test' | 'upcoming' | 'open' | 'closed' | 'claimed';

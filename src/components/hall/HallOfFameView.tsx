@@ -18,7 +18,7 @@ export function HallOfFameView({
   hall: HallOfFame;
   seasonName: string;
   compact?: boolean;
-  /** Just the trophy winners; the page's card grid already shows the top 10. */
+  /** Just the podium; the page's card grid already shows the top 10. */
   trophiesOnly?: boolean;
 }) {
   const cards = hall.champions.map((c) => ({ ...c, card: c.card ?? placeholderCard({ drep_id: c.drep_id, name: null, image: null }) }));
@@ -29,7 +29,7 @@ export function HallOfFameView({
         <section className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
             <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-white">
-              <Crown className="h-5 w-5 text-amber-300" aria-hidden /> DRep All-Star {seasonName} Trophies: DReps
+              <Crown className="h-5 w-5 text-amber-300" aria-hidden /> {seasonName} podium: DReps
             </h2>
             <ol className="space-y-2">
               {podium.map((c, i) => (
@@ -46,7 +46,7 @@ export function HallOfFameView({
           </div>
           <div className="rounded-2xl border border-violet-500/30 bg-violet-500/5 p-4">
             <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-white">
-              <Crown className="h-5 w-5 text-violet-300" aria-hidden /> DRep All-Star {seasonName} Trophies: Teams
+              <Crown className="h-5 w-5 text-violet-300" aria-hidden /> {seasonName} top teams (mint doubles)
             </h2>
             {hall.teams.length === 0 ? (
               <p className="text-sm text-slate-400">No prize-eligible teams finished this season.</p>
