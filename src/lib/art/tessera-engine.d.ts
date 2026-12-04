@@ -15,8 +15,8 @@ export interface TesseraCell {
   /** Centre, in a 1000-unit-wide frame centred on 0,0 */
   cx: number;
   cy: number;
-  /** Polygon points */
-  p: Array<[number, number]>;
+  /** Polygon corners, flat: x0, y0, x1, y1, … */
+  p: number[];
 }
 
 export interface TesseraGrid {
