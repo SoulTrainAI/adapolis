@@ -35,6 +35,7 @@ export function AdminPanel() {
   const [leagues, setLeagues] = useState<Json[]>([]);
   const [drepId, setDrepId] = useState('');
   const [profile, setProfile] = useState<Json | null | undefined>(undefined);
+  const [cardArt, setCardArt] = useState<Json | null>(null);
   const [note, setNote] = useState('');
   const [edit, setEdit] = useState({ image: '', bio: '' });
   const [log, setLog] = useState<Json[]>([]);
@@ -150,7 +151,7 @@ export function AdminPanel() {
       </Card>
 
       <Card title="DRep profiles">
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { const r = await api(`?view=profile&q=${encodeURIComponent(drepId.trim())}`); const p = (r.profile as Json | null) ?? null; setProfile(p); setEdit({ image: String(p?.image ?? ''), bio: String(p?.bio ?? '') }); setNote(String(p?.moderation_note ?? '')); }, 'Profile loaded.'); }}>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { const r = await api(`?view=profile&q=${encodeURIComponent(drepId.trim())}`); const p = (r.profile as Json | null) ?? null; setProfile(p); setCardArt((r.card_art as Json | null) ?? null); setEdit({ image: String(p?.image ?? ''), bio: String(p?.bio ?? '') }); setNote(String(p?.moderation_note ?? '')); }, 'Profile loaded.'); }}>
           <input className={input} value={drepId} onChange={(e) => setDrepId(e.target.value)} placeholder="drep1…" />
           <button className={`${btn} bg-slate-700`} disabled={busy}><Search className="h-4 w-4" /></button>
         </form>
@@ -170,6 +171,27 @@ export function AdminPanel() {
                   </button>
                 );
               })}
+            </div>
+            <div className="space-y-2 rounded-xl border border-slate-800 p-3">
+              <p className="font-semibold">Card art</p>
+              {cardArt ? (
+                <>
+                  <p className="break-all text-slate-300">
+                    Own art attested {String(cardArt.attested_at).slice(0, 10)}: <a href={String(cardArt.image_url)} target="_blank" className="text-violet-300">{String(cardArt.image_url).slice(0, 60)} ↗</a>
+                    {cardArt.withdrawn === true && <span className="text-slate-500"> (withdrawn by the DRep)</span>}
+                  </p>
+                  <button
+                    className={`${btn} ${cardArt.removed === true ? 'bg-emerald-800' : 'bg-rose-800'}`}
+                    disabled={busy}
+                    onClick={() => void run(async () => { await api('', { action: 'moderate_card_art', drep_id: drepId.trim(), removed: cardArt.removed !== true, note }); setCardArt({ ...cardArt, removed: cardArt.removed !== true }); }, cardArt.removed === true ? 'Card art restored.' : 'Card art removed: cards now use generated art.')}
+                  >
+                    {cardArt.removed === true ? 'Restore their art on cards' : 'Remove their art from cards'}
+                  </button>
+                  <p className="text-xs text-slate-500">Removing keeps their avatar elsewhere on the site; use the note above for the reason. Logged publicly.</p>
+                </>
+              ) : (
+                <p className="text-slate-400">Generated Tessera art (no attested art of their own).</p>
+              )}
             </div>
             {(profile === null || profile.edited_by_admin === true) && (
               <div className="space-y-2 rounded-xl border border-slate-800 p-3">

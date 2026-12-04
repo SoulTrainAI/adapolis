@@ -22,6 +22,8 @@ interface Me {
   drepId: string | null;
   override?: Profile | null;
   onchain?: { image: string | null; bio: string | null; links: Link[] } | null;
+  cardArt?: { image_url: string; withdrawn: boolean; removed: boolean; removed_note: string | null } | null;
+  artStatement?: string;
 }
 
 interface Cip95Api {
@@ -43,6 +45,8 @@ export function DrepStudio() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [image, setImage] = useState('');
+  // Own art on cards only with an attestation; otherwise cards use generated Tessera art.
+  const [useOwnArt, setUseOwnArt] = useState(false);
   const [bio, setBio] = useState('');
   const [links, setLinks] = useState<Link[]>([]);
   const [allowTags, setAllowTags] = useState<boolean | null>(null);
@@ -56,7 +60,10 @@ export function DrepStudio() {
     if (body.drepId) {
       const o = body.override;
       const c = body.onchain;
-      setImage(o?.image ?? c?.image ?? '');
+      const shown = o?.image ?? c?.image ?? '';
+      setImage(shown);
+      const a = body.cardArt;
+      setUseOwnArt(Boolean(a && !a.withdrawn && a.image_url === shown));
       setBio(o?.bio ?? c?.bio ?? '');
       setLinks(o?.links ?? c?.links ?? []);
       fetch('/api/drep/mentions')
@@ -129,6 +136,14 @@ export function DrepStudio() {
     try {
       const res = await fetch('/api/drep/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) throw new Error(await errorText(res));
+      const wasOn = Boolean(me.cardArt && !me.cardArt.withdrawn);
+      if (!reset && useOwnArt && image.trim()) {
+        const art = await fetch('/api/drep/card-art', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: image.trim(), attest: true }) });
+        if (!art.ok) throw new Error(await errorText(art));
+      } else if (wasOn) {
+        const art = await fetch('/api/drep/card-art', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        if (!art.ok) throw new Error(await errorText(art));
+      }
       setNotice(reset ? 'Back to your on-chain profile.' : 'Saved. Your card updates across ADApolis within a minute.');
       await load();
     } catch (e) {
@@ -144,7 +159,11 @@ export function DrepStudio() {
   }
 
   const card = me?.drepId ? cards.get(me.drepId) : undefined;
-  const preview = useMemo(() => (card ? { ...card, image: image.trim() || null } : undefined), [card, image]);
+  const removed = me?.cardArt?.removed === true;
+  const preview = useMemo(
+    () => (card ? { ...card, image: image.trim() || null, card_art: useOwnArt && !removed && image.trim() ? image.trim() : null } : undefined),
+    [card, image, useOwnArt, removed]
+  );
 
   if (!me) {
     return (
@@ -205,12 +224,41 @@ export function DrepStudio() {
           <span className="text-sm font-semibold text-white">Card art</span>
           <input
             value={image}
-            onChange={(e) => setImage(e.target.value)}
+            onChange={(e) => {
+              setImage(e.target.value);
+              setUseOwnArt(false);
+            }}
             placeholder="https://… or ipfs://… link to a square-ish picture"
             className="w-full border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
           />
-          <span className="text-xs text-slate-500">Use art you own or have the right to use: cards may later be minted as collectibles.</span>
+          <span className="text-xs text-slate-500">Shown as your profile picture across ADApolis.</span>
         </label>
+
+        <div className="space-y-2 border border-slate-800 bg-slate-900/60 p-3">
+          <p className="text-sm font-semibold text-white">Art on your cards</p>
+          <p className="text-xs text-slate-400">
+            By default your cards carry Tessera art generated from your on-chain record: your party mix, participation, delegators and more, redrawn every
+            season. You can put your own picture on them instead, but only art that is yours: cards can be minted as NFTs.
+          </p>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={useOwnArt}
+              disabled={!image.trim() || removed}
+              onChange={(e) => setUseOwnArt(e.target.checked)}
+              className="mt-1 h-4 w-4 accent-violet-500"
+            />
+            <span className="text-sm text-slate-200">
+              Use my picture on my cards. {me.artStatement ?? ''}
+            </span>
+          </label>
+          {removed && (
+            <p className="text-xs text-rose-300">
+              ADApolis removed your picture from your cards{me.cardArt?.removed_note ? `: ${me.cardArt.removed_note}` : ''}. They use generated art; contact us in #drep-verify on Discord to review.
+            </p>
+          )}
+          <p className="text-xs text-slate-500">Applies when you save. Changing your picture later needs a fresh confirmation.</p>
+        </div>
 
         <label className="block space-y-1">
           <span className="text-sm font-semibold text-white">Bio</span>

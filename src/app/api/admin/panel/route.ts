@@ -6,10 +6,12 @@ import { audienceWallets, sendAnnouncement, type Audience } from '@/lib/notifica
 import { runOverviews } from '@/lib/overview/generate';
 import { openReports, resolveReport } from '@/lib/overview/data';
 import { isSameOriginJson } from '@/lib/auth/same-origin';
+import { getCardArt } from '@/lib/art/card-art';
 import {
   editUnclaimedProfile,
   logAction,
   getProfileRow,
+  moderateCardArt,
   moderateProfile,
   recentActions,
   renameLeague,
@@ -33,7 +35,7 @@ export async function GET(request: Request) {
   try {
     if (view === 'teams') return NextResponse.json({ teams: q.length >= 2 ? await searchTeams(q) : [] });
     if (view === 'leagues') return NextResponse.json({ leagues: q.length >= 2 ? await searchLeagues(q) : [] });
-    if (view === 'profile') return NextResponse.json({ profile: await getProfileRow(q) });
+    if (view === 'profile') return NextResponse.json({ profile: await getProfileRow(q), card_art: (await getCardArt(true)).get(q) ?? null });
     if (view === 'log') return NextResponse.json({ log: await recentActions() });
     if (view === 'reports') return NextResponse.json({ reports: await openReports() });
     if (view === 'audience') {
@@ -57,6 +59,7 @@ const Body = z.discriminatedUnion('action', [
     hide_bio: z.boolean().optional(),
     note: z.string().max(300),
   }),
+  z.object({ action: z.literal('moderate_card_art'), drep_id: z.string(), removed: z.boolean(), note: z.string().max(300) }),
   z.object({ action: z.literal('edit_unclaimed_profile'), drep_id: z.string(), profile: z.unknown() }),
   z.object({ action: z.literal('run_job'), job: z.enum(['full', 'votes']) }),
   z.object({ action: z.literal('test_notification') }),
@@ -83,6 +86,7 @@ export async function POST(request: Request) {
     if (b.action === 'rename_team') await renameTeam(admin, b.roster_id, b.name?.trim() || null, b.reason);
     else if (b.action === 'rename_league') await renameLeague(admin, b.league_id, b.name.trim(), b.reason);
     else if (b.action === 'moderate_profile') await moderateProfile(admin, b.drep_id, { hide_image: b.hide_image, hide_bio: b.hide_bio, note: b.note });
+    else if (b.action === 'moderate_card_art') await moderateCardArt(admin, b.drep_id, { removed: b.removed, note: b.note });
     else if (b.action === 'edit_unclaimed_profile') await editUnclaimedProfile(admin, b.drep_id, b.profile);
     else if (b.action === 'generate_overview') {
       await logAction(admin, 'generate_overview', b.drep_id, {});
