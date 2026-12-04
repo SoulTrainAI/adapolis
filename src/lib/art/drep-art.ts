@@ -4,10 +4,11 @@
  * give the same piece, so nothing needs storing and a minted card can be redrawn from
  * its recipe.
  *
- * Stable across seasons (the DRep's identity): grid within their lead party's family,
- * signature motif and twist, all from the DRep ID.
- * Re-drawn each season from that season's numbers: party mix → share of each party's
- * colour; participation → symmetry and how complete the piece is; power → motif size;
+ * Stable across seasons (the DRep's identity): palette, grid, signature motif and twist,
+ * all from the DRep ID.
+ * Re-drawn each season from the DRep's numbers: Yes / No / Abstain split → share of the
+ * palette's main, contrast and muted colours; participation → symmetry and how complete
+ * the piece is; power → motif size;
  * delegators → arms; GovScore → saturation; career votes → tile detail; early votes →
  * jewel sparks; rationale rate → share of glossy jewel tiles (every tile is bevelled);
  * veteran → metallic frame; tier → finish.
@@ -15,18 +16,16 @@
 
 import { createHash } from 'node:crypto';
 import { GRIDS, getGrid, type TesseraGrid, type TesseraRecipe } from './tessera-engine';
-import type { Affiliation } from '@/lib/parties/platforms';
 
 export type ArtTier = 'common' | 'gold' | 'silver' | 'bronze' | 'holo';
+export type VoteBand = 'yes' | 'no' | 'abstain';
 
 export interface ArtInput {
   drepId: string;
   /** Season window number: turns the grid and shifts the motif's phase each season */
   season: number;
-  /** Lead party (declared, else placed by votes); 'independent' for SOLO */
-  lead: Affiliation;
-  /** Relative weight per party; the lead is always the largest */
-  mix: Partial<Record<Affiliation, number>>;
+  /** Career vote counts: Yes → the palette's main colour, No → its contrast, Abstain → a muted neighbour */
+  votes: Record<VoteBand, number>;
   /** This season's share of actions voted on, 0..1 */
   participation: number;
   careerVotes: number;
@@ -65,7 +64,7 @@ function saturate(c: string, k: number): string {
 }
 
 /**
- * A vivid five-step ramp, dark → light, for one party hue. Painterly hue shifting: darks lean toward
+ * A vivid five-step ramp, dark → light, for one hue. Painterly hue shifting: darks lean toward
  * blue-violet and lights toward warm yellow, which reads richer than one hue darkened and lightened.
  */
 function ramp(hue: number, sat = 0.88): [string, string, string, string, string] {
@@ -78,21 +77,38 @@ function ramp(hue: number, sat = 0.88): [string, string, string, string, string]
   return L.map((l, i) => hsl(toward(hue, i < 2 ? 255 : 55, [0.12, 0.05, 0, 0.06, 0.14][i]) / 360, S[i], l)) as [string, string, string, string, string];
 }
 
-/** Each party's look: shades dark → light, and the grid family that suits its platform. */
-export const PARTY_ART: Record<Affiliation, { shades: [string, string, string, string, string]; grids: string[] }> = {
-  // Engineered Archimedean tilings for the protocol builders. Electric blue.
-  roadmap: { shades: ramp(214, 0.9), grids: ['octagons', 'snubsquare', 'trunctri', 'dodecagons', 'mosaic', 'kagome'] },
-  // Masonry, like a vault wall, for the careful spenders. Gold.
-  guardians: { shades: ramp(40, 0.95), grids: ['square', 'bricks', 'basket', 'herring', 'rows', 'cairo'] },
-  // Arrows and kites: motion. Emerald to lime.
-  growth: { shades: ramp(148, 0.8), grids: ['arrows', 'kites', 'tri', 'prism', 'rhombille'] },
-  // Tilings that never repeat and have no centre. Violet.
-  decentralists: { shades: ramp(272, 0.85), grids: ['penrose', 'rhombs', 'hat', 'spectre'] },
-  // Flowers and sacred geometry for the public-goods gardeners. Coral.
-  commons: { shades: ramp(352, 0.9), grids: ['florets', 'flower', 'hexagram', 'hex', 'octagram'] },
-  // A mix of families. Aqua.
-  independent: { shades: ramp(182, 0.85), grids: ['snubhex', 'kagome', 'cairo', 'kites', 'penrose', 'florets'] },
-};
+/**
+ * Sixteen palettes, one per DRep for good (picked by their DRep ID). Hues are spaced to look evenly
+ * different rather than evenly spaced on the wheel: greens, which the eye lumps together, get fewer
+ * and softer slots, so no colour family crowds the set.
+ */
+export const PALETTES: Array<{ name: string; hue: number; sat: number }> = [
+  { name: 'Ruby', hue: 350, sat: 0.85 },
+  { name: 'Coral', hue: 10, sat: 0.9 },
+  { name: 'Amber', hue: 30, sat: 0.95 },
+  { name: 'Gold', hue: 45, sat: 0.95 },
+  { name: 'Moss', hue: 85, sat: 0.6 },
+  { name: 'Emerald', hue: 140, sat: 0.72 },
+  { name: 'Teal', hue: 168, sat: 0.8 },
+  { name: 'Aqua', hue: 186, sat: 0.85 },
+  { name: 'Sky', hue: 202, sat: 0.85 },
+  { name: 'Cobalt', hue: 218, sat: 0.9 },
+  { name: 'Indigo', hue: 236, sat: 0.8 },
+  { name: 'Violet', hue: 256, sat: 0.8 },
+  { name: 'Amethyst', hue: 276, sat: 0.8 },
+  { name: 'Orchid', hue: 296, sat: 0.75 },
+  { name: 'Magenta', hue: 316, sat: 0.85 },
+  { name: 'Rose', hue: 334, sat: 0.8 },
+];
+
+/** The palette's three colour ramps: main (its own), contrast (the palette opposite) and muted (a neighbour, desaturated). */
+function voteRamps(k: number): Record<VoteBand, [string, string, string, string, string]> {
+  const main = PALETTES[k], contrast = PALETTES[(k + 8) % 16], near = PALETTES[(k + 2) % 16];
+  return { yes: ramp(main.hue, main.sat), no: ramp(contrast.hue, contrast.sat), abstain: ramp(near.hue, near.sat * 0.5) };
+}
+
+/** Grids that can hold a kaleidoscope (so a perfect season can earn one); each DRep keeps one for good. */
+const KALEIDO_GRIDS = Object.keys(GRIDS).filter((t) => Object.keys(getGrid(t, GRIDS[t].def, '1:1', true, 0).syms ?? {}).some((x) => x.startsWith('kaleido')));
 
 const TIER_ART: Record<ArtTier, { finish: 's' | 'm' | 'j'; accent: string[] | 'holo' | null }> = {
   common: { finish: 's', accent: null },
@@ -110,7 +126,7 @@ export interface DrepArt {
   colors: Array<string | null>;
   paper: string;
   /** Card and NFT traits */
-  traits: { grid: string; motif: string; symmetry: string; finish: string; tiles: number; arms: number; mix: Array<{ party: Affiliation; share: number }> };
+  traits: { palette: string; grid: string; motif: string; symmetry: string; finish: string; tiles: number; arms: number; mix: Record<VoteBand, number> };
   /** The piece as a Tessera recipe: the Tessera Viewer (and the on-chain Tessera Codex) redraws it exactly. */
   recipe: TesseraRecipe;
 }
@@ -131,32 +147,18 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
   const u = (b: number) => b / 255;
   const p = Math.max(0, Math.min(1, input.participation));
 
-  // Party shares, biggest first; the lead always on top.
-  const entries = (Object.entries(input.mix) as Array<[Affiliation, number]>).filter(([, v]) => v > 0);
-  if (!entries.some(([k]) => k === input.lead)) entries.push([input.lead, 1]);
-  const top = Math.max(...entries.map(([, v]) => v));
-  const weighted = entries.map(([k, v]): [Affiliation, number] => [k, k === input.lead ? Math.max(v, top * 1.05) : v]);
-  const sum = weighted.reduce((a, [, v]) => a + v, 0);
-  const shares = weighted
-    .map(([k, v]): [Affiliation, number] => [k, v / sum])
-    .filter(([k, s]) => k === input.lead || s >= 0.06)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4);
-  const shareSum = shares.reduce((a, [, s]) => a + s, 0);
-  shares.forEach((s) => (s[1] /= shareSum));
-  const lead = input.lead;
+  // Palette and grid: the DRep's own, from their ID, the same every season whatever their numbers.
+  const paletteIndex = id[24] % PALETTES.length;
+  const ramps = voteRamps(paletteIndex);
+  const type = KALEIDO_GRIDS[id.readUInt16BE(0) % KALEIDO_GRIDS.length];
 
-  // Grid: the DRep's own pick from the lead party's family, the same every season whatever their numbers.
-  // It's the first grid (from the DRep ID's starting point) that can hold a kaleidoscope, so a perfect season can earn one.
-  const fam = PARTY_ART[lead].grids;
-  let type = fam[id[0] % fam.length];
-  for (let k = 0; k < fam.length; k++) {
-    const t = fam[(id[0] + k) % fam.length];
-    if (Object.keys(getGrid(t, GRIDS[t].def, '1:1', true, 0).syms ?? {}).some((x) => x.startsWith('kaleido'))) {
-      type = t;
-      break;
-    }
-  }
+  // Vote shares, biggest first. Main colour always shows (a DRep with no votes yet is all main colour); slivers under 6% are dropped.
+  const total = input.votes.yes + input.votes.no + input.votes.abstain;
+  const raw: Array<[VoteBand, number]> = total > 0 ? (['yes', 'no', 'abstain'] as const).map((k) => [k, input.votes[k] / total]) : [['yes', 1]];
+  const shares = raw.filter(([k, v]) => k === 'yes' || v >= 0.06).sort((a, b) => b[1] - a[1]);
+  const shareSum = shares.reduce((a, [, v]) => a + v, 0) || 1;
+  shares.forEach((v) => (v[1] /= shareSum));
+
   const G = GRIDS[type];
   const xp = Math.min(1, input.careerVotes / 160);
   const n = Math.max(G.min, Math.min(G.max, maxN, Math.round(G.def * (0.75 + 0.9 * xp))));
@@ -224,7 +226,7 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
     }
   };
 
-  // Rank the tiles along the motif, then deal them out by exact share: 55% HODL = 55% gold tiles.
+  // Rank the tiles along the motif, then deal them out by exact share: 60% Yes votes = 60% main-colour tiles.
   const cells = grid.cells;
   const ord = cells.map((c, i): [number, number] => [field(c.cx, c.cy), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
   const rank = new Int32Array(cells.length);
@@ -238,9 +240,9 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
   // GovScore → how saturated the colours are (never grey: even a low score stays colourful).
   const vib = 0.72 + 0.28 * Math.min(1, (input.govscore ?? 50) / 90);
   const colors: Array<string | null> = new Array(cells.length).fill(null);
-  const bands: Array<[Affiliation | 'accent', number]> = [];
+  const bands: Array<[VoteBand | 'accent', number]> = [];
   if (accentShare) bands.push(['accent', accentShare]);
-  for (const [party, s] of shares) bands.push([party, s * (1 - accentShare)]);
+  for (const [band, s] of shares) bands.push([band, s * (1 - accentShare)]);
   let at = 0;
   for (const [band, s] of bands) {
     const count = Math.round(paintedN * s);
@@ -257,7 +259,7 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
         // Alternate light and dark inside a band so the motif reads as stripes, not a blur.
         // The ramp's darkest step is a rich colour, not black, so the full range keeps contrast and stays bright.
         const stripe = Math.floor(t * 6) % 2;
-        colors[ci] = saturate(PARTY_ART[band].shades[Math.min(4, Math.floor(t * 3) + (stripe ? 2 : 0))], vib);
+        colors[ci] = saturate(ramps[band][Math.min(4, Math.floor(t * 3) + (stripe ? 2 : 0))], vib);
       }
     });
     at += count;
@@ -278,7 +280,7 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
   });
   if (input.veteran) {
     cells.forEach((c, i) => {
-      if (Math.max(Math.abs(c.cx), Math.abs(c.cy)) > 500 - grid.cellSize * 0.55) finished[i] = PARTY_ART[lead].shades[1] + 'm';
+      if (Math.max(Math.abs(c.cx), Math.abs(c.cy)) > 500 - grid.cellSize * 0.55) finished[i] = ramps.yes[1] + 'm';
     });
   }
 
@@ -286,17 +288,18 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
   return {
     grid,
     colors: finished,
-    paper: mix('#05070c', PARTY_ART[lead].shades[0], 0.45),
+    paper: mix('#05070c', ramps.yes[0], 0.45),
     traits: {
+      palette: PALETTES[paletteIndex].name,
       grid: G.name,
       motif: motif[0].toUpperCase() + motif.slice(1),
       symmetry: symLabel,
       finish: { s: 'Shadow', m: 'Metallic', j: 'Jewel' }[tier.finish],
       tiles: cells.length,
       arms,
-      mix: shares.map(([party, share]) => ({ party, share: Math.round(share * 100) / 100 })),
+      mix: { yes: 0, no: 0, abstain: 0, ...Object.fromEntries(shares.map(([k, v]) => [k, Math.round(v * 100) / 100])) },
     },
-    recipe: toRecipe(type, n, rot, mix('#05070c', PARTY_ART[lead].shades[0], 0.45), finished),
+    recipe: toRecipe(type, n, rot, mix('#05070c', ramps.yes[0], 0.45), finished),
   };
 }
 

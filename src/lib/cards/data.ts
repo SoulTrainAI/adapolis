@@ -15,12 +15,9 @@ import { approvedArt, getCardArt } from '@/lib/art/card-art';
 import { artTraits } from '@/lib/art/traits';
 import { makeDrepArt } from '@/lib/art/drep-art';
 import { artInputFor } from '@/lib/art/inputs';
-import type { Scores } from '@/lib/parties/infer';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { draftSeason } from '@/lib/season/fantasy';
 import { computeCards, type CardComputation } from './compute';
-import { getDrepParty, getPartyRosterCached } from '@/lib/parties/data';
-import { partyInfo, type Affiliation } from '@/lib/parties/platforms';
 import { tierFor, type CardDetail, type CardsPayload, type CardSummary } from './types';
 import { draftCost, pointsPerStar } from '@/lib/season/draft-cost';
 import { loadMomentum } from '@/lib/season/momentum-data';
@@ -187,12 +184,7 @@ async function getLoaded(force = false): Promise<Loaded> {
 }
 
 export async function getCards(options: { force?: boolean; retired?: boolean } = {}): Promise<CardsPayload> {
-  const [data, overrides, parties, art] = await Promise.all([
-    getLoaded(options.force),
-    getOverrides(),
-    getPartyRosterCached().catch(() => new Map<string, { party: Affiliation; declared: boolean }>()),
-    getCardArt(),
-  ]);
+  const [data, overrides, art] = await Promise.all([getLoaded(options.force), getOverrides(), getCardArt()]);
   const all = Array.from(data.summaries.values());
   const registered = all.filter((c) => c.registered);
   const perStar = pointsPerStar(registered.map((c) => c.projection));
@@ -208,7 +200,7 @@ export async function getCards(options: { force?: boolean; retired?: boolean } =
         ...shownProfile,
         card_art: approvedArt(art.get(c.drep_id), shownProfile.image),
         draft_cost: draftCost(c.projection, perStar),
-        party: parties.get(c.drep_id)?.party ?? null,
+        vote_mix: data.tallies.get(c.drep_id) ?? { yes: 0, no: 0, abstain: 0 },
       };
     }),
   };
@@ -231,7 +223,6 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
     rationale_pct: s.lifetime.rationale_rate === null ? 0 : Math.round(s.lifetime.rationale_rate * 100),
     archetype: s.archetype?.label ?? 'None',
     class: s.drep_class?.label ?? 'None',
-    party: partyInfo(s.party)?.name ?? 'Unplaced',
     abilities: s.abilities.map((a) => a.label).join(', ') || 'None',
     rookie: s.rookie ? 'Yes' : 'No',
     // Draft Cost at the moment the card is frozen (season end), 1–5 gold stars.
@@ -241,7 +232,7 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
 }
 
 export async function getCardDetail(drepId: string): Promise<CardDetail | null> {
-  const [data, override, art, party] = await Promise.all([getLoaded(), getOverride(drepId), getCardArt(), getDrepParty(drepId).catch(() => null)]);
+  const [data, override, art] = await Promise.all([getLoaded(), getOverride(drepId), getCardArt()]);
   const base = data.summaries.get(drepId);
   if (!base) return null;
   const perStar = pointsPerStar(Array.from(data.summaries.values()).filter((c) => c.registered).map((c) => c.projection));
@@ -250,7 +241,7 @@ export async function getCardDetail(drepId: string): Promise<CardDetail | null> 
     ...shownProfile,
     card_art: approvedArt(art.get(drepId), shownProfile.image),
     draft_cost: draftCost(base.projection, perStar),
-    party: party?.party ?? null,
+    vote_mix: data.tallies.get(drepId) ?? { yes: 0, no: 0, abstain: 0 },
   };
   const profile = applyOverride({ image: null, ...(data.profiles.get(drepId) ?? { bio: null, quote: null, links: [] }) }, override);
   // A bio the DRep wrote here replaces the on-chain quote too.
@@ -263,14 +254,14 @@ export async function getCardDetail(drepId: string): Promise<CardDetail | null> 
     quote_by: own ? 'drep' : 'adapolis',
     links: uniqueLinks(profile.links),
     votes: data.tallies.get(drepId) ?? { yes: 0, no: 0, abstain: 0 },
-    metadata: { ...cardMetadata(summary, summary.season.label), ...artTraitsSafe(summary, party?.scores ?? null) },
+    metadata: { ...cardMetadata(summary, summary.season.label), ...artTraitsSafe(summary) },
   };
 }
 
 /** Art traits for a card; never lets a drawing error break the profile page. */
-function artTraitsSafe(card: CardSummary, scores: Scores | null): Record<string, string | number> {
+function artTraitsSafe(card: CardSummary): Record<string, string | number> {
   try {
-    return artTraits(card, card.card_art ? null : makeDrepArt(artInputFor(card, scores)));
+    return artTraits(card, card.card_art ? null : makeDrepArt(artInputFor(card)));
   } catch (error) {
     console.error(JSON.stringify({ event: 'art_traits_failed', drep_id: card.drep_id, error: error instanceof Error ? error.message : String(error) }));
     return {};

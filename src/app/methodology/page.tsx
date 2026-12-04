@@ -641,14 +641,18 @@ export default function MethodologyPage() {
           <Bullets
             items={[
               <>
-                <strong>Grid</strong>: one of Tessera&apos;s tilings, from the
-                family of the DRep&apos;s party. The DYOR Party gets engineered
-                tilings (octagons, dodecagons, snub square); the HODL Party gets
-                masonry (bricks, basketweave, herringbone); the YOLO Party gets
-                arrows, kites and triangles; the ANON Party gets tilings that never
-                repeat and have no centre (Penrose, the Hat, Spectre); the FARM
-                Party gets florets and sacred geometry; SOLO DReps get a mix. Which one within the
-                family comes from the DRep ID.
+                <strong>Palette</strong>: one of 16 hand-tuned palettes (Ruby,
+                Coral, Amber, Gold, Moss, Emerald, Teal, Aqua, Sky, Cobalt,
+                Indigo, Violet, Amethyst, Orchid, Magenta, Rose), picked by the
+                DRep ID. They are spaced to look evenly different to the eye, so
+                no colour family crowds the set. Each palette is a vivid
+                five-step ramp, shifted cooler in the darks and warmer in the
+                lights like a painter&apos;s palette.
+              </>,
+              <>
+                <strong>Grid</strong>: one of the Tessera tilings that can form
+                a kaleidoscope (from squares and hexagons to snub tilings,
+                florets, Penrose and the Hat), picked by the DRep ID.
               </>,
               <>
                 <strong>Pattern</strong>: rings, spiral, petals, waves, burst,
@@ -660,12 +664,12 @@ export default function MethodologyPage() {
           <Bullets
             items={[
               <>
-                <strong>Party mix → colours.</strong> Each party has its own
-                vivid five-step palette (DYOR electric blue, HODL gold, YOLO
-                emerald, ANON violet, FARM coral, SOLO aqua), shifted cooler in the darks and warmer in the lights like
-                a painter&apos;s palette. Tiles are shared out in
-                exact proportion to how often the DRep&apos;s votes match each
-                platform: 55% HODL means 55% of the coloured tiles are gold.
+                <strong>Votes → colours.</strong> Tiles are shared out in exact
+                proportion to the DRep&apos;s career Yes, No and Abstain votes:
+                Yes in the palette&apos;s main colour, No in its contrast (the
+                palette opposite it) and Abstain in a muted neighbour. A DRep
+                who votes No 40% of the time has 40% contrast tiles. Which way
+                anyone votes is never scored; it only sets the colours.
               </>,
               <>
                 <strong>Participation → symmetry.</strong> 98% or more earns the
@@ -693,11 +697,10 @@ export default function MethodologyPage() {
           />
           <P>
             <strong>Every input is an NFT trait</strong>, so sorting a collection
-            by any one lines up cards whose art looks alike: art_palette (lead
-            party), art_grid, art_pattern, art_symmetry, art_finish, art_arms,
-            art_tiles, art_turn_deg, and art_mix_dyor, art_mix_hodl,
-            art_mix_yolo, art_mix_anon, art_mix_farm and art_mix_solo
-            (0–100), plus art_recipe. Full list on{" "}
+            by any one lines up cards whose art looks alike: art_palette,
+            art_grid, art_pattern, art_symmetry, art_finish, art_arms,
+            art_tiles, art_turn_deg, and art_yes, art_no and art_abstain
+            (share of tiles, 0–100), plus art_recipe. Full list on{" "}
             <A href="/stats-and-traits#nft">Stats and traits</A>.
           </P>
           <P>

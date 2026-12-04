@@ -1,22 +1,20 @@
 /**
  * The card art as NFT traits. Every input that shapes the art is its own trait,
- * so sorting a collection by any one (grid, pattern, symmetry, palette, a party's
+ * so sorting a collection by any one (palette, grid, pattern, symmetry, a colour's
  * share) lines up cards whose art looks alike.
  */
 
-import { AFFILIATIONS, partyInfo } from '@/lib/parties/platforms';
 import type { CardSummary } from '@/lib/cards/types';
 import { recipeString, type DrepArt } from './drep-art';
 
 export const ART_ALGORITHM = 'ADApolis × TesseraArt v1';
 
-export function artTraits(card: Pick<CardSummary, 'card_art' | 'party'>, art: DrepArt | null): Record<string, string | number> {
+export function artTraits(card: Pick<CardSummary, 'card_art'>, art: DrepArt | null): Record<string, string | number> {
   if (card.card_art || !art) return { art_source: 'DRep artwork (attested as their own)' };
-  const share = new Map(art.traits.mix.map((m) => [m.party, m.share]));
   const out: Record<string, string | number> = {
     art_source: 'TesseraArt algorithmic rendering (not AI)',
     art_algorithm: ART_ALGORITHM,
-    art_palette: partyInfo(art.traits.mix[0]?.party ?? card.party ?? 'independent')?.name ?? 'SOLO',
+    art_palette: art.traits.palette,
     art_grid: art.traits.grid,
     art_pattern: art.traits.motif,
     art_symmetry: art.traits.symmetry,
@@ -27,7 +25,9 @@ export function artTraits(card: Pick<CardSummary, 'card_art' | 'party'>, art: Dr
     // The Tessera recipe: paste it (or the NFT's metadata) into the Tessera Viewer to redraw the art exactly. Chunked to 64-byte strings at mint (CIP-25).
     art_recipe: recipeString(art.recipe),
   };
-  // One trait per party, 0–100, so "most ANON" or "pure HODL" art sorts together.
-  for (const id of AFFILIATIONS) out[`art_mix_${(partyInfo(id)?.short ?? id).toLowerCase()}`] = Math.round((share.get(id) ?? 0) * 100);
+  // Share of tiles, 0–100, in the palette's main (Yes), contrast (No) and muted (Abstain) colours.
+  out.art_yes = Math.round(art.traits.mix.yes * 100);
+  out.art_no = Math.round(art.traits.mix.no * 100);
+  out.art_abstain = Math.round(art.traits.mix.abstain * 100);
   return out;
 }

@@ -251,19 +251,21 @@ stakes anything to compete.
   season end from that season's own numbers (finalize.ts), so sorting by one
   groups similar art: art_source, art_algorithm, art_palette, art_grid,
   art_pattern, art_symmetry, art_finish, art_arms, art_tiles, art_turn_deg,
-  art_mix_<party> (0–100) for all six parties, and art_recipe.
-- **Stays the same every season (identity):** the grid, picked from the lead
-  party's family, plus the signature motif and twist, both from the DRep ID.
-  Grid families: DYOR Party (engineered tilings), HODL Party (masonry),
-  YOLO Party (arrows, kites), ANON Party (never-repeating), FARM Party
-  (florets, sacred geometry), SOLO (mixed). Party names: Jason, 2026-12-04.
-- **Redrawn from each season's final numbers:** party mix → exact share of each
-  party's colour; participation → symmetry (98%+ earns the grid's best
+  art_yes, art_no, art_abstain (share of tiles, 0–100), and art_recipe.
+- **Stays the same every season (identity), all from the DRep ID:** one of 16
+  hand-tuned palettes (`PALETTES`, spaced to look evenly different, greens
+  fewer and softer), one of the 20 Tessera grids that can form a kaleidoscope,
+  and the signature motif and twist. Parties were retired and colours moved
+  off them (Jason, 2026-12-04): most DReps sat in one or two parties, so most
+  cards came out cyan or blue.
+- **Redrawn from each season's final numbers:** career Yes / No / Abstain votes
+  → exact share of the palette's main colour, its contrast (the palette
+  opposite) and a muted neighbour (never scored, colours only); participation → symmetry (98%+ earns the grid's best
   kaleidoscope) and how complete the piece is (at most a quarter left empty);
   Power → motif size; Charisma → arms; GovScore → saturation; career votes → tile
   detail; early votes → white jewel sparks; rationale rate → share of glossy
   jewel tiles (every tile is bevelled); Veteran → metallic frame; season →
-  grid turn and phase. Palettes are vivid five-step ramps per party with
+  grid turn and phase. Palettes are vivid five-step ramps with
   painterly hue shifting (Jason, 2026-12-04: brighter, more texture). A recipe
   over Tessera's size limit steps the grid down until it fits.
 - **All-Stars (top 10):** metallic tiles for Gold, Silver and Bronze, jewel

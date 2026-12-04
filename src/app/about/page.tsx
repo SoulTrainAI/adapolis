@@ -330,10 +330,10 @@ export default function AboutPage() {
             <a href={TESSERA_URL} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
               TesseraArt.com
             </a>
-            , which provides algorithmic renderings of on-chain data for ADApolis. Each DRep&apos;s art is a tile mosaic: their party
-            sets the grid and colours, and each season&apos;s participation, delegators, GovScore and votes reshape it, so every season&apos;s
-            card is different. It is <B>not AI-generated</B>: it&apos;s paint by numbers, a fixed rule for every tile, using public data
-            only. Every input is an NFT trait, so collectors can sort by grid, pattern, symmetry or party colours. A DRep can use their own
+            , which provides algorithmic renderings of on-chain data for ADApolis. Each DRep&apos;s art is a tile mosaic: their DRep ID
+            fixes their palette and grid, their Yes, No and Abstain votes set the colour mix, and each season&apos;s participation,
+            delegators and GovScore reshape it, so every season&apos;s card is different. It is <B>not AI-generated</B>: it&apos;s paint by numbers, a fixed rule for every tile, using public data
+            only. Every input is an NFT trait, so collectors can sort by palette, grid, pattern, symmetry or colour mix. A DRep can use their own
             picture instead only by attesting that it is their own work. Every card&apos;s art is a real Tessera recipe in its NFT
             metadata, so the{" "}
             <a href={`${TESSERA_URL}/viewer`} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">

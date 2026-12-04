@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { makeDrepArt, PARTY_ART, type ArtInput } from './drep-art';
-import { partyMix } from './inputs';
+import { makeDrepArt, PALETTES, type ArtInput } from './drep-art';
 import { approvedArt } from './card-art';
 
 const base: ArtInput = {
   drepId: 'drep1' + 'q'.repeat(50),
   season: 3,
-  lead: 'guardians',
-  mix: { guardians: 0.2, commons: 0.08, decentralists: 0.05 },
+  votes: { yes: 90, no: 50, abstain: 15 },
   participation: 0.93,
   careerVotes: 155,
   ada: 197_500,
@@ -29,16 +27,29 @@ describe('makeDrepArt', () => {
     expect(new Set(grids).size).toBe(1);
   });
 
-  it('keeps the grid family of the lead party and changes with the season', () => {
+  it('keeps the DRep’s palette and grid whatever their votes, and changes with the season', () => {
     const a = makeDrepArt(base);
-    expect(PARTY_ART.guardians.grids).toContain(a.recipe.g);
+    const b = makeDrepArt({ ...base, votes: { yes: 10, no: 140, abstain: 0 }, participation: 0.5, govscore: 20 });
+    expect([b.traits.palette, b.recipe.g]).toEqual([a.traits.palette, a.recipe.g]);
+    expect(PALETTES.map((p) => p.name)).toContain(a.traits.palette);
     expect(makeDrepArt({ ...base, season: 4 }).colors).not.toEqual(a.colors);
   });
 
-  it('gives the lead party the biggest share of colour', () => {
+  it('spreads palettes and grids evenly across DReps', () => {
+    const arts = Array.from({ length: 192 }, (_, i) => makeDrepArt({ ...base, drepId: `drep1test${i}`, careerVotes: 0 }));
+    const palettes = new Map<string, number>();
+    for (const a of arts) palettes.set(a.traits.palette, (palettes.get(a.traits.palette) ?? 0) + 1);
+    expect(palettes.size).toBe(16);
+    expect(Math.max(...Array.from(palettes.values()))).toBeLessThan(26);
+    expect(new Set(arts.map((a) => a.recipe.g)).size).toBeGreaterThan(15);
+  });
+
+  it('shares colour out by Yes / No / Abstain votes', () => {
     const a = makeDrepArt(base);
-    expect(a.traits.mix[0].party).toBe('guardians');
-    expect(a.traits.mix.reduce((s, m) => s + m.share, 0)).toBeCloseTo(1, 1);
+    expect(a.traits.mix.yes).toBeCloseTo(90 / 155, 1);
+    expect(a.traits.mix.no).toBeCloseTo(50 / 155, 1);
+    expect(a.traits.mix.yes + a.traits.mix.no + a.traits.mix.abstain).toBeCloseTo(1, 1);
+    expect(makeDrepArt({ ...base, votes: { yes: 0, no: 0, abstain: 0 } }).traits.mix).toEqual({ yes: 1, no: 0, abstain: 0 });
   });
 
   it('earns a kaleidoscope for a perfect season and none below 50%', () => {
@@ -67,20 +78,6 @@ describe('makeDrepArt', () => {
   });
 });
 
-describe('partyMix', () => {
-  it('ignores thin and weak matches', () => {
-    const mix = partyMix({
-      roadmap: { agree: 1, total: 2 },
-      guardians: { agree: 40, total: 50 },
-      growth: { agree: 10, total: 40 },
-      decentralists: { agree: 30, total: 50 },
-      commons: { agree: 0, total: 0 },
-    });
-    expect(Object.keys(mix).sort()).toEqual(['decentralists', 'guardians']);
-    expect(mix.guardians!).toBeGreaterThan(mix.decentralists!);
-  });
-});
-
 describe('approvedArt', () => {
   const row = { drep_id: 'd', image_url: 'https://x/a.png', attested_at: '', withdrawn: false, removed: false, removed_note: null };
   it('uses only the exact attested picture, never after removal or withdrawal', () => {
@@ -95,26 +92,26 @@ describe('approvedArt', () => {
 describe('artTraits', () => {
   it('turns every art input into a sortable NFT trait', async () => {
     const { artTraits } = await import('./traits');
-    const t = artTraits({ card_art: null, party: 'guardians' }, makeDrepArt(base));
-    for (const k of ['art_source', 'art_palette', 'art_grid', 'art_pattern', 'art_symmetry', 'art_finish', 'art_arms', 'art_tiles', 'art_turn_deg']) expect(t).toHaveProperty(k);
-    expect(t.art_palette).toBe('HODL Party');
-    const mix = Object.entries(t).filter(([k]) => k.startsWith('art_mix_'));
-    expect(mix).toHaveLength(6);
-    expect(mix.reduce((s, [, v]) => s + Number(v), 0)).toBeGreaterThanOrEqual(98);
+    const art = makeDrepArt(base);
+    const t = artTraits({ card_art: null }, art);
+    for (const k of ['art_source', 'art_palette', 'art_grid', 'art_pattern', 'art_symmetry', 'art_finish', 'art_arms', 'art_tiles', 'art_turn_deg', 'art_yes', 'art_no', 'art_abstain']) expect(t).toHaveProperty(k);
+    expect(t.art_palette).toBe(art.traits.palette);
+    expect(Number(t.art_yes) + Number(t.art_no) + Number(t.art_abstain)).toBeGreaterThanOrEqual(98);
+    expect(Object.keys(t).some((k) => k.startsWith('art_mix_'))).toBe(false);
   });
 
   it('marks attested DRep art and adds no generated-art traits', async () => {
     const { artTraits } = await import('./traits');
-    expect(Object.keys(artTraits({ card_art: 'https://x/a.png', party: 'guardians' }, null))).toEqual(['art_source']);
+    expect(Object.keys(artTraits({ card_art: 'https://x/a.png' }, null))).toEqual(['art_source']);
   });
 });
 
 describe('Tessera recipe', () => {
   const variety: ArtInput[] = [
     base,
-    { ...base, tier: 'gold', participation: 1, lead: 'roadmap', mix: { roadmap: 0.5, growth: 0.2 }, careerVotes: 170, delegators: 2400, ada: 3e8 },
-    { ...base, tier: 'holo', lead: 'decentralists', mix: { decentralists: 0.4, commons: 0.2, guardians: 0.1 }, careerVotes: 400, rationaleRate: 1, early: 24 },
-    { ...base, drepId: 'drep1-other', lead: 'commons', mix: { commons: 0.4 }, participation: 0.3, veteran: false, early: 0 },
+    { ...base, tier: 'gold', participation: 1, votes: { yes: 120, no: 30, abstain: 20 }, careerVotes: 170, delegators: 2400, ada: 3e8 },
+    { ...base, tier: 'holo', votes: { yes: 60, no: 90, abstain: 40 }, careerVotes: 400, rationaleRate: 1, early: 24 },
+    { ...base, drepId: 'drep1-other', votes: { yes: 5, no: 0, abstain: 0 }, participation: 0.3, veteran: false, early: 0 },
   ];
 
   it('decodes with Tessera’s own decoder to exactly the same tiles', async () => {

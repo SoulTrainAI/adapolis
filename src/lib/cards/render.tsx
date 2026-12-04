@@ -12,7 +12,6 @@ import sharp from 'sharp';
 import { hashDRepId } from '@/lib/utils/avatar';
 import { SITE_URL } from '@/lib/site/social';
 import { tierFor, type CardSummary } from './types';
-import { getDrepParty } from '@/lib/parties/data';
 import { artInputFor } from '@/lib/art/inputs';
 import { drepArtPng } from '@/lib/art/render';
 
@@ -128,8 +127,7 @@ export async function cardArtDataUri(card: CardSummary): Promise<{ src: string; 
   const own = card.card_art ? await artDataUri(card.card_art) : null;
   if (own) return { src: own, own: true };
   try {
-    const party = await getDrepParty(card.drep_id).catch(() => null);
-    const png = drepArtPng(artInputFor(card, party?.scores ?? null), 660);
+    const png = drepArtPng(artInputFor(card), 660);
     return { src: `data:image/png;base64,${png.toString('base64')}`, own: false };
   } catch (error) {
     console.error(JSON.stringify({ event: 'drep_art_failed', drep_id: card.drep_id, error: error instanceof Error ? error.message : String(error) }));

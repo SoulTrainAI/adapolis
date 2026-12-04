@@ -20,8 +20,6 @@
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { delegationOf, eligibleAtEnd, eligibleAtLock } from './eligibility';
 import { cardMetadata, getCards } from '@/lib/cards/data';
-import { getPartyScores } from '@/lib/parties/data';
-import type { Scores } from '@/lib/parties/infer';
 import { makeDrepArt } from '@/lib/art/drep-art';
 import { artInputFor } from '@/lib/art/inputs';
 import { artTraits } from '@/lib/art/traits';
@@ -50,12 +48,11 @@ async function upsertChunks(table: string, rows: object[], onConflict: string): 
 }
 
 async function finalizeSeason(season: DraftSeason): Promise<{ season: number; champions: number; claims: number; podium: number }> {
-  const [data, cards, rosters, periods, scores] = await Promise.all([
+  const [data, cards, rosters, periods] = await Promise.all([
     getSeasonData({ window: season.grid_window, force: true }),
     getCards({ force: true }),
     loadRosters(season.season_number),
     fetchDRepRegistrationPeriods(),
-    getPartyScores().catch(() => new Map<string, Scores>()),
   ]);
   const cardById = new Map(cards.cards.map((c) => [c.drep_id, c]));
   // Standings already hold only DReps who voted; a card also needs registration for the whole season.
@@ -77,7 +74,7 @@ async function finalizeSeason(season: DraftSeason): Promise<{ season: number; ch
       early: s.events.filter((e) => e.kind === 'early').length,
       edition,
     };
-    const art = card.card_art ? null : makeDrepArt(artInputFor(card, scores.get(s.drep_id) ?? null, finished));
+    const art = card.card_art ? null : makeDrepArt(artInputFor(card, finished));
     return { ...card, metadata: { ...cardMetadata(card, label), season_points: s.points, ...artTraits(card, art) } };
   };
 

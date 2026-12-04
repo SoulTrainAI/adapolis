@@ -47,8 +47,8 @@ export interface CardSummary {
   form: number | null;
   /** Projected points next season: form, else average */
   projection: number | null;
-  /** Party: declared by the DRep, else placed by their votes; set by getCards. Display and traits only. */
-  party?: import('@/lib/parties/platforms').Affiliation | null;
+  /** Career Yes / No / Abstain counts; set by getCards. Shapes the card art's colours. */
+  vote_mix?: { yes: number; no: number; abstain: number };
   /** Draft Cost in stars (1–5), scaled to this season's projections; set by getCards. */
   draft_cost?: number;
   lifetime: {

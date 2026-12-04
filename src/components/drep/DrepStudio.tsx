@@ -237,7 +237,7 @@ export function DrepStudio() {
         <div className="space-y-2 border border-slate-800 bg-slate-900/60 p-3">
           <p className="text-sm font-semibold text-white">Art on your cards</p>
           <p className="text-xs text-slate-400">
-            By default your cards carry Tessera art generated from your on-chain record: your party mix, participation, delegators and more, redrawn every
+            By default your cards carry Tessera art generated from your on-chain record: your vote mix, participation, delegators and more, redrawn every
             season. You can put your own picture on them instead, but only art that is yours: cards can be minted as NFTs.
           </p>
           <label className="flex items-start gap-3">

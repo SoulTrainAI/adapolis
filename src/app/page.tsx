@@ -275,7 +275,7 @@ export default async function Home() {
             TesseraArt.com
           </a>
           , which provides algorithmic renderings of on-chain data for ADApolis. Every DRep&apos;s card carries a tile mosaic drawn from their
-          governance record: party colours, participation, delegators and more, redrawn from each season&apos;s final numbers.
+          governance record: their own palette, vote mix, participation, delegators and more, redrawn from each season&apos;s final numbers.
         </SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(['gold', 'holo', 'hawk', 'garden'] as const).map((n) => (

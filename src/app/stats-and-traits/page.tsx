@@ -42,13 +42,12 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['archetype', 'The headline badge on the card front.'],
   ['abilities', 'Every badge the DRep holds, with its tier.'],
   ['class', 'Who backs the DRep, from Whale Watcher to Rabble Rouser.'],
-  ['party', 'The DRep’s party at the season’s end: declared by the DRep, else placed by their votes. Never affects points.'],
   ['rookie', 'Yes if their first votes were in the last two seasons.'],
   ['draft_cost_stars', 'Draft Cost in stars (1–5) at the season’s end.'],
   ['art_source', 'TesseraArt algorithmic rendering (not AI), or DRep artwork the DRep attested as their own.'],
   ['art_algorithm', 'Which version of the art rules drew it, so anyone can redraw it from the other traits with the open-source code.'],
-  ['art_palette', 'The lead party, whose colours dominate: DYOR Party, HODL Party, YOLO Party, ANON Party, FARM Party or SOLO.'],
-  ['art_grid', 'The Tessera tiling, from the lead party’s family (e.g. Octagons, Bricks, Penrose).'],
+  ['art_palette', 'The DRep’s own palette, one of 16, fixed by their DRep ID (e.g. Ruby, Cobalt, Orchid).'],
+  ['art_grid', 'The Tessera tiling, fixed by the DRep ID (e.g. Octagons, Florets, Penrose).'],
   ['art_pattern', 'The DRep’s signature pattern: Rings, Spiral, Petals, Waves, Burst, Cells, Diamond or Ripple.'],
   ['art_symmetry', 'Kaleido ×n, Spin ×n, Mirror or None, earned by the season’s participation.'],
   ['art_finish', 'Metallic (Gold, Silver, Bronze All-Stars), Jewel (Holographic All-Stars) or Shadow.'],
@@ -56,7 +55,7 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['art_tiles', 'Number of tiles, from career votes.'],
   ['art_turn_deg', 'The season’s turn of the grid, in degrees.'],
   ['art_recipe', 'The art as a Tessera recipe (split into 64-byte pieces on-chain). Paste the metadata into the Tessera Viewer, also stored on-chain in the Tessera Codex, to redraw it exactly.'],
-  ['art_mix_dyor … art_mix_solo', 'Share of each party’s colour in the art (0–100), from how often the DRep’s votes match each platform.'],
+  ['art_yes, art_no, art_abstain', 'Share of tiles (0–100) in the palette’s main, contrast and muted colours, from the DRep’s career Yes, No and Abstain votes.'],
 ];
 
 const GROUP_TITLE: Record<StatGroup, string> = { Scores: 'Scores', Game: 'The game', Backing: 'Backing', Record: 'Voting record' };
