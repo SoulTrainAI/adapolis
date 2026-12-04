@@ -47,7 +47,7 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['draft_cost_stars', 'Draft Cost in stars (1–5) at the season’s end.'],
   ['art_source', 'TesseraArt algorithmic rendering (not AI), or DRep artwork the DRep attested as their own.'],
   ['art_algorithm', 'Which version of the art rules drew it, so anyone can redraw it from the other traits with the open-source code.'],
-  ['art_palette', 'The lead party, whose colours dominate: The Architects, Treasury Hawks, Rocketeers, The Swarm, Gardeners or Wildcards.'],
+  ['art_palette', 'The lead party, whose colours dominate: DYOR Party, HODL Party, YOLO Party, ANON Party, FARM Party or SOLO.'],
   ['art_grid', 'The Tessera tiling, from the lead party’s family (e.g. Octagons, Bricks, Penrose).'],
   ['art_pattern', 'The DRep’s signature pattern: Rings, Spiral, Petals, Waves, Burst, Cells, Diamond or Ripple.'],
   ['art_symmetry', 'Kaleido ×n, Spin ×n, Mirror or None, earned by the season’s participation.'],
@@ -56,7 +56,7 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['art_tiles', 'Number of tiles, from career votes.'],
   ['art_turn_deg', 'The season’s turn of the grid, in degrees.'],
   ['art_recipe', 'The art as a Tessera recipe (split into 64-byte pieces on-chain). Paste the metadata into the Tessera Viewer, also stored on-chain in the Tessera Codex, to redraw it exactly.'],
-  ['art_mix_architects … art_mix_wildcards', 'Share of each party’s colour in the art (0–100), from how often the DRep’s votes match each platform.'],
+  ['art_mix_dyor … art_mix_solo', 'Share of each party’s colour in the art (0–100), from how often the DRep’s votes match each platform.'],
 ];
 
 const GROUP_TITLE: Record<StatGroup, string> = { Scores: 'Scores', Game: 'The game', Backing: 'Backing', Record: 'Voting record' };

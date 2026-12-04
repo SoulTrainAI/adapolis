@@ -2,7 +2,7 @@
  * Places a DRep in the party whose platform their votes agree with most.
  * Abstains don't count. Parties are ranked by the Wilson lower bound of their
  * agreement rate (as GovScore is), so more evidence beats a perfect rate on a
- * handful of votes. A DRep stays a Wildcard (independent) unless the evidence is clear.
+ * handful of votes. A DRep stays SOLO (independent) unless the evidence is clear.
  */
 
 import { wilsonLowerBound } from '@/lib/scoring/confidence';

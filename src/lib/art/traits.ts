@@ -16,7 +16,7 @@ export function artTraits(card: Pick<CardSummary, 'card_art' | 'party'>, art: Dr
   const out: Record<string, string | number> = {
     art_source: 'TesseraArt algorithmic rendering (not AI)',
     art_algorithm: ART_ALGORITHM,
-    art_palette: partyInfo(art.traits.mix[0]?.party ?? card.party ?? 'independent')?.name ?? 'Wildcards',
+    art_palette: partyInfo(art.traits.mix[0]?.party ?? card.party ?? 'independent')?.name ?? 'SOLO',
     art_grid: art.traits.grid,
     art_pattern: art.traits.motif,
     art_symmetry: art.traits.symmetry,
@@ -27,7 +27,7 @@ export function artTraits(card: Pick<CardSummary, 'card_art' | 'party'>, art: Dr
     // The Tessera recipe: paste it (or the NFT's metadata) into the Tessera Viewer to redraw the art exactly. Chunked to 64-byte strings at mint (CIP-25).
     art_recipe: recipeString(art.recipe),
   };
-  // One trait per party, 0–100, so "most Swarm" or "pure Hawks" art sorts together.
+  // One trait per party, 0–100, so "most ANON" or "pure HODL" art sorts together.
   for (const id of AFFILIATIONS) out[`art_mix_${(partyInfo(id)?.short ?? id).toLowerCase()}`] = Math.round((share.get(id) ?? 0) * 100);
   return out;
 }

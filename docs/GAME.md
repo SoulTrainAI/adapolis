@@ -254,9 +254,9 @@ stakes anything to compete.
   art_mix_<party> (0–100) for all six parties, and art_recipe.
 - **Stays the same every season (identity):** the grid, picked from the lead
   party's family, plus the signature motif and twist, both from the DRep ID.
-  Grid families: The Architects (engineered tilings), Treasury Hawks (masonry),
-  Rocketeers (arrows, kites), The Swarm (never-repeating), Gardeners (florets,
-  sacred geometry), Wildcards (mixed).
+  Grid families: DYOR Party (engineered tilings), HODL Party (masonry),
+  YOLO Party (arrows, kites), ANON Party (never-repeating), FARM Party
+  (florets, sacred geometry), SOLO (mixed). Party names: Jason, 2026-12-04.
 - **Redrawn from each season's final numbers:** party mix → exact share of each
   party's colour; participation → symmetry (98%+ earns the grid's best
   kaleidoscope) and how complete the piece is (at most a quarter left empty);

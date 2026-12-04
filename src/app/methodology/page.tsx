@@ -642,12 +642,12 @@ export default function MethodologyPage() {
             items={[
               <>
                 <strong>Grid</strong>: one of Tessera&apos;s tilings, from the
-                family of the DRep&apos;s party. The Architects get engineered
-                tilings (octagons, dodecagons, snub square); Treasury Hawks get
-                masonry (bricks, basketweave, herringbone); Rocketeers get arrows,
-                kites and triangles; The Swarm gets tilings that never repeat and
-                have no centre (Penrose, the Hat, Spectre); Gardeners get florets
-                and sacred geometry; Wildcards get a mix. Which one within the
+                family of the DRep&apos;s party. The DYOR Party gets engineered
+                tilings (octagons, dodecagons, snub square); the HODL Party gets
+                masonry (bricks, basketweave, herringbone); the YOLO Party gets
+                arrows, kites and triangles; the ANON Party gets tilings that never
+                repeat and have no centre (Penrose, the Hat, Spectre); the FARM
+                Party gets florets and sacred geometry; SOLO DReps get a mix. Which one within the
                 family comes from the DRep ID.
               </>,
               <>
@@ -661,12 +661,11 @@ export default function MethodologyPage() {
             items={[
               <>
                 <strong>Party mix → colours.</strong> Each party has its own
-                vivid five-step palette (Architects electric blue, Hawks gold,
-                Rocketeers emerald, Swarm violet, Gardeners coral, Wildcards
-                aqua), shifted cooler in the darks and warmer in the lights like
+                vivid five-step palette (DYOR electric blue, HODL gold, YOLO
+                emerald, ANON violet, FARM coral, SOLO aqua), shifted cooler in the darks and warmer in the lights like
                 a painter&apos;s palette. Tiles are shared out in
                 exact proportion to how often the DRep&apos;s votes match each
-                platform: 55% Hawks means 55% of the coloured tiles are gold.
+                platform: 55% HODL means 55% of the coloured tiles are gold.
               </>,
               <>
                 <strong>Participation → symmetry.</strong> 98% or more earns the
@@ -696,9 +695,9 @@ export default function MethodologyPage() {
             <strong>Every input is an NFT trait</strong>, so sorting a collection
             by any one lines up cards whose art looks alike: art_palette (lead
             party), art_grid, art_pattern, art_symmetry, art_finish, art_arms,
-            art_tiles, art_turn_deg, and art_mix_architects, art_mix_hawks,
-            art_mix_rocketeers, art_mix_swarm, art_mix_gardeners and
-            art_mix_wildcards (0–100), plus art_recipe. Full list on{" "}
+            art_tiles, art_turn_deg, and art_mix_dyor, art_mix_hodl,
+            art_mix_yolo, art_mix_anon, art_mix_farm and art_mix_solo
+            (0–100), plus art_recipe. Full list on{" "}
             <A href="/stats-and-traits#nft">Stats and traits</A>.
           </P>
           <P>

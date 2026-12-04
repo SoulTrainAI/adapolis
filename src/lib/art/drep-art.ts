@@ -23,7 +23,7 @@ export interface ArtInput {
   drepId: string;
   /** Season window number: turns the grid and shifts the motif's phase each season */
   season: number;
-  /** Lead party (declared, else placed by votes); 'independent' for Wildcards */
+  /** Lead party (declared, else placed by votes); 'independent' for SOLO */
   lead: Affiliation;
   /** Relative weight per party; the lead is always the largest */
   mix: Partial<Record<Affiliation, number>>;
@@ -224,7 +224,7 @@ function composeArt(input: ArtInput, maxN: number): DrepArt {
     }
   };
 
-  // Rank the tiles along the motif, then deal them out by exact share: 55% Hawks = 55% gold tiles.
+  // Rank the tiles along the motif, then deal them out by exact share: 55% HODL = 55% gold tiles.
   const cells = grid.cells;
   const ord = cells.map((c, i): [number, number] => [field(c.cx, c.cy), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
   const rank = new Int32Array(cells.length);

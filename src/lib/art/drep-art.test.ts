@@ -97,7 +97,7 @@ describe('artTraits', () => {
     const { artTraits } = await import('./traits');
     const t = artTraits({ card_art: null, party: 'guardians' }, makeDrepArt(base));
     for (const k of ['art_source', 'art_palette', 'art_grid', 'art_pattern', 'art_symmetry', 'art_finish', 'art_arms', 'art_tiles', 'art_turn_deg']) expect(t).toHaveProperty(k);
-    expect(t.art_palette).toBe('Treasury Hawks');
+    expect(t.art_palette).toBe('HODL Party');
     const mix = Object.entries(t).filter(([k]) => k.startsWith('art_mix_'));
     expect(mix).toHaveLength(6);
     expect(mix.reduce((s, [, v]) => s + Number(v), 0)).toBeGreaterThanOrEqual(98);
