@@ -260,9 +260,12 @@ stakes anything to compete.
 - **Redrawn from each season's final numbers:** party mix → exact share of each
   party's colour; participation → symmetry (98%+ earns the grid's best
   kaleidoscope) and how complete the piece is (at most a quarter left empty);
-  Power → motif size; Charisma → arms; GovScore → vibrancy; career votes → tile
-  detail; early votes → white sparks; rationale rate → bevelled tiles;
-  Veteran → frame; season → grid turn and phase.
+  Power → motif size; Charisma → arms; GovScore → saturation; career votes → tile
+  detail; early votes → white jewel sparks; rationale rate → share of glossy
+  jewel tiles (every tile is bevelled); Veteran → metallic frame; season →
+  grid turn and phase. Palettes are vivid five-step ramps per party with
+  painterly hue shifting (Jason, 2026-12-04: brighter, more texture). A recipe
+  over Tessera's size limit steps the grid down until it fits.
 - **All-Stars (top 10):** metallic tiles for Gold, Silver and Bronze, jewel
   rainbow tiles for Holographic, and a holographic shimmer on the card border
   (animated on the site, frozen on PNGs).

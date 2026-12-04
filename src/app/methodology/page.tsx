@@ -665,8 +665,10 @@ export default function MethodologyPage() {
             items={[
               <>
                 <strong>Party mix → colours.</strong> Each party has its own
-                colours (Architects blue, Hawks gold, Rocketeers green, Swarm
-                violet, Gardeners coral, Wildcards aqua). Tiles are shared out in
+                vivid five-step palette (Architects electric blue, Hawks gold,
+                Rocketeers emerald, Swarm violet, Gardeners coral, Wildcards
+                aqua), shifted cooler in the darks and warmer in the lights like
+                a painter&apos;s palette. Tiles are shared out in
                 exact proportion to how often the DRep&apos;s votes match each
                 platform: 55% Hawks means 55% of the coloured tiles are gold.
               </>,
@@ -679,11 +681,13 @@ export default function MethodologyPage() {
               <>
                 <strong>Power</strong> (ADA delegated) sets the size of the
                 pattern; <strong>Charisma</strong> (delegators) the number of
-                arms; <strong>GovScore</strong> how vivid the colours are;{" "}
-                <strong>career votes</strong> how fine the tiles are;{" "}
-                <strong>early votes</strong> add white sparks;{" "}
-                <strong>rationales</strong> add bevelled tiles; Veterans get a
-                frame; and each season turns the grid to a new angle.
+                arms; <strong>GovScore</strong> how saturated the colours are;{" "}
+                <strong>career votes</strong> how fine the tiles are; every tile
+                is bevelled, <strong>rationales</strong> add glossy jewel tiles
+                (the more votes explained, the more gloss) and{" "}
+                <strong>early votes</strong> add sparkling white jewels; Veterans
+                get a metallic frame; and each season turns the grid to a new
+                angle.
               </>,
               <>
                 <strong>All-Stars</strong> get metallic tiles (Gold, Silver,

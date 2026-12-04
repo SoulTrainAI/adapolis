@@ -46,10 +46,19 @@ describe('makeDrepArt', () => {
     expect(a.colors.filter((c) => c === null).length / a.colors.length).toBeLessThanOrEqual(0.26);
   });
 
-  it('puts metallic tiles on gold All-Stars and jewel tiles on holo', () => {
+  it('puts metallic tiles on gold All-Stars and rainbow jewels on holo', () => {
     expect(makeDrepArt({ ...base, tier: 'gold' }).colors.some((c) => c?.endsWith('m'))).toBe(true);
     expect(makeDrepArt({ ...base, tier: 'holo' }).colors.some((c) => c?.endsWith('j'))).toBe(true);
-    expect(makeDrepArt({ ...base, veteran: false }).colors.some((c) => c?.endsWith('m') || c?.endsWith('j'))).toBe(false);
+    expect(makeDrepArt({ ...base, veteran: false }).colors.some((c) => c?.endsWith('m'))).toBe(false);
+  });
+
+  it('textures every tile: bevels, plus jewels for rationales and sparks only', () => {
+    const plain = makeDrepArt({ ...base, veteran: false, rationaleRate: 0, early: 0 }).colors.filter(Boolean);
+    expect(plain.every((c) => c!.endsWith('s'))).toBe(true);
+    const explained = makeDrepArt({ ...base, veteran: false, rationaleRate: 1, early: 0 }).colors.filter(Boolean);
+    const jewels = explained.filter((c) => c!.endsWith('j')).length / explained.length;
+    expect(jewels).toBeGreaterThan(0.3);
+    expect(jewels).toBeLessThan(0.6);
   });
 });
 
@@ -99,7 +108,7 @@ describe('Tessera recipe', () => {
   const variety: ArtInput[] = [
     base,
     { ...base, tier: 'gold', participation: 1, lead: 'roadmap', mix: { roadmap: 0.5, growth: 0.2 }, careerVotes: 170, delegators: 2400, ada: 3e8 },
-    { ...base, tier: 'holo', lead: 'decentralists', mix: { decentralists: 0.4, commons: 0.2, guardians: 0.1 }, careerVotes: 170 },
+    { ...base, tier: 'holo', lead: 'decentralists', mix: { decentralists: 0.4, commons: 0.2, guardians: 0.1 }, careerVotes: 400, rationaleRate: 1, early: 24 },
     { ...base, drepId: 'drep1-other', lead: 'commons', mix: { commons: 0.4 }, participation: 0.3, veteran: false, early: 0 },
   ];
 

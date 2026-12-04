@@ -8,8 +8,9 @@
  * signature motif and twist, all from the DRep ID.
  * Re-drawn each season from that season's numbers: party mix → share of each party's
  * colour; participation → symmetry and how complete the piece is; power → motif size;
- * delegators → arms; GovScore → vibrancy; career votes → tile detail; early votes →
- * sparks; rationale rate → bevelled tiles; veteran → frame; tier → finish.
+ * delegators → arms; GovScore → saturation; career votes → tile detail; early votes →
+ * jewel sparks; rationale rate → share of glossy jewel tiles (every tile is bevelled);
+ * veteran → metallic frame; tier → finish.
  */
 
 import { createHash } from 'node:crypto';
@@ -38,31 +39,6 @@ export interface ArtInput {
   tier: ArtTier;
 }
 
-/** Each party's look: shades dark → light, and the grid family that suits its platform. */
-export const PARTY_ART: Record<Affiliation, { shades: [string, string, string, string, string]; grids: string[] }> = {
-  // Engineered Archimedean tilings for the protocol builders.
-  roadmap: { shades: ['#0a2f6e', '#1756c4', '#2f8cff', '#7cc4ff', '#c9e8ff'], grids: ['octagons', 'snubsquare', 'trunctri', 'dodecagons', 'mosaic', 'kagome'] },
-  // Masonry, like a vault wall, for the careful spenders.
-  guardians: { shades: ['#6b3500', '#b86400', '#f09a00', '#ffc83d', '#ffe9a8'], grids: ['square', 'bricks', 'basket', 'herring', 'rows', 'cairo'] },
-  // Arrows and kites: motion.
-  growth: { shades: ['#044d3a', '#0b8a5c', '#19c37d', '#7ef0a0', '#d4ff8f'], grids: ['arrows', 'kites', 'tri', 'prism', 'rhombille'] },
-  // Tilings that never repeat and have no centre.
-  decentralists: { shades: ['#2b1370', '#5b2bd1', '#9b4dff', '#d98bff', '#f6c8ff'], grids: ['penrose', 'rhombs', 'hat', 'spectre'] },
-  // Flowers and sacred geometry for the public-goods gardeners.
-  commons: { shades: ['#6e1230', '#c4304f', '#ff5f6d', '#ff9f8a', '#ffd9c7'], grids: ['florets', 'flower', 'hexagram', 'hex', 'octagram'] },
-  independent: { shades: ['#0e3a45', '#167f8a', '#22c2c9', '#8cf0ea', '#e6fffd'], grids: ['snubhex', 'kagome', 'cairo', 'kites', 'penrose', 'florets'] },
-};
-
-const TIER_ART: Record<ArtTier, { finish: 's' | 'm' | 'j'; accent: string[] | 'holo' | null }> = {
-  common: { finish: 's', accent: null },
-  gold: { finish: 'm', accent: ['#8a6010', '#d4a017', '#ffd86b', '#fff3c4'] },
-  silver: { finish: 'm', accent: ['#5d6670', '#a7b0ba', '#dde3ea', '#ffffff'] },
-  bronze: { finish: 'm', accent: ['#5c3317', '#a0582c', '#d98d55', '#f5c79e'] },
-  holo: { finish: 'j', accent: 'holo' },
-};
-
-const MOTIFS = ['rings', 'spiral', 'petals', 'waves', 'burst', 'cells', 'diamond', 'ripple'] as const;
-
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c: number[]) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const mix = (a: string, b: string, t: number) => {
@@ -77,6 +53,58 @@ function hsl(h: number, s: number, l: number): string {
   return hex([f(0) * 255, f(8) * 255, f(4) * 255]);
 }
 
+/** Scale a colour's saturation (1 = unchanged), keeping its hue and lightness. */
+function saturate(c: string, k: number): string {
+  const [r, g, b] = rgb(c).map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (d === 0) return c;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = ((h * 60 + 360) % 360) / 360;
+  return hsl(h, Math.min(1, s * k), l);
+}
+
+/**
+ * A vivid five-step ramp, dark → light, for one party hue. Painterly hue shifting: darks lean toward
+ * blue-violet and lights toward warm yellow, which reads richer than one hue darkened and lightened.
+ */
+function ramp(hue: number, sat = 0.88): [string, string, string, string, string] {
+  const L = [0.3, 0.44, 0.56, 0.68, 0.82];
+  const S = [sat * 0.92, sat, sat, sat * 0.95, sat * 0.85];
+  const toward = (h: number, target: number, amt: number) => {
+    const d = ((target - h + 540) % 360) - 180;
+    return (h + d * amt + 360) % 360;
+  };
+  return L.map((l, i) => hsl(toward(hue, i < 2 ? 255 : 55, [0.12, 0.05, 0, 0.06, 0.14][i]) / 360, S[i], l)) as [string, string, string, string, string];
+}
+
+/** Each party's look: shades dark → light, and the grid family that suits its platform. */
+export const PARTY_ART: Record<Affiliation, { shades: [string, string, string, string, string]; grids: string[] }> = {
+  // Engineered Archimedean tilings for the protocol builders. Electric blue.
+  roadmap: { shades: ramp(214, 0.9), grids: ['octagons', 'snubsquare', 'trunctri', 'dodecagons', 'mosaic', 'kagome'] },
+  // Masonry, like a vault wall, for the careful spenders. Gold.
+  guardians: { shades: ramp(40, 0.95), grids: ['square', 'bricks', 'basket', 'herring', 'rows', 'cairo'] },
+  // Arrows and kites: motion. Emerald to lime.
+  growth: { shades: ramp(148, 0.8), grids: ['arrows', 'kites', 'tri', 'prism', 'rhombille'] },
+  // Tilings that never repeat and have no centre. Violet.
+  decentralists: { shades: ramp(272, 0.85), grids: ['penrose', 'rhombs', 'hat', 'spectre'] },
+  // Flowers and sacred geometry for the public-goods gardeners. Coral.
+  commons: { shades: ramp(352, 0.9), grids: ['florets', 'flower', 'hexagram', 'hex', 'octagram'] },
+  // A mix of families. Aqua.
+  independent: { shades: ramp(182, 0.85), grids: ['snubhex', 'kagome', 'cairo', 'kites', 'penrose', 'florets'] },
+};
+
+const TIER_ART: Record<ArtTier, { finish: 's' | 'm' | 'j'; accent: string[] | 'holo' | null }> = {
+  common: { finish: 's', accent: null },
+  gold: { finish: 'm', accent: ['#8a6010', '#d4a017', '#ffd86b', '#fff3c4'] },
+  silver: { finish: 'm', accent: ['#5d6670', '#a7b0ba', '#dde3ea', '#ffffff'] },
+  bronze: { finish: 'm', accent: ['#5c3317', '#a0582c', '#d98d55', '#f5c79e'] },
+  holo: { finish: 'j', accent: 'holo' },
+};
+
+const MOTIFS = ['rings', 'spiral', 'petals', 'waves', 'burst', 'cells', 'diamond', 'ripple'] as const;
+
+
 export interface DrepArt {
   grid: TesseraGrid;
   colors: Array<string | null>;
@@ -87,7 +115,17 @@ export interface DrepArt {
   recipe: TesseraRecipe;
 }
 
+/** Tessera's on-chain recipe limit, with headroom. */
+const RECIPE_BUDGET = 11_500;
+
 export function makeDrepArt(input: ArtInput): DrepArt {
+  // Very detailed seasons (fine tiles, lots of gloss) can outgrow a recipe; step the grid down until it fits.
+  let art = composeArt(input, Infinity);
+  for (let cap = art.recipe.n - 1; recipeString(art.recipe).length > RECIPE_BUDGET && cap >= GRIDS[art.recipe.g].min; cap--) art = composeArt(input, cap);
+  return art;
+}
+
+function composeArt(input: ArtInput, maxN: number): DrepArt {
   const id = createHash('sha256').update(input.drepId).digest();
   const seasonSeed = createHash('sha256').update(`${input.drepId}|${input.season}`).digest();
   const u = (b: number) => b / 255;
@@ -124,7 +162,7 @@ export function makeDrepArt(input: ArtInput): DrepArt {
   }
   const G = GRIDS[type];
   const xp = Math.min(1, input.careerVotes / 160);
-  const n = Math.max(G.min, Math.min(G.max, Math.round(G.def * (0.75 + 0.9 * xp))));
+  const n = Math.max(G.min, Math.min(G.max, maxN, Math.round(G.def * (0.75 + 0.9 * xp))));
 
   // Each season turns the grid differently; a 90%+ season only lands on turns that keep a kaleidoscope.
   const rotStep = G.spin === 5 ? 18 : 15;
@@ -200,8 +238,8 @@ export function makeDrepArt(input: ArtInput): DrepArt {
   const tier = TIER_ART[input.tier];
   const accentShare = tier.accent ? 0.14 : 0;
   const accentN = Math.round(paintedN * accentShare);
-  const vib = 0.55 + 0.45 * Math.min(1, (input.govscore ?? 50) / 90);
-  const grey = '#7d8590';
+  // GovScore → how saturated the colours are (never grey: even a low score stays colourful).
+  const vib = 0.72 + 0.28 * Math.min(1, (input.govscore ?? 50) / 90);
   const colors: Array<string | null> = new Array(cells.length).fill(null);
   const bands: Array<[Affiliation | 'accent', number]> = [];
   if (accentShare) bands.push(['accent', accentShare]);
@@ -220,8 +258,9 @@ export function makeDrepArt(input: ArtInput): DrepArt {
         } else if (tier.accent) colors[ci] = tier.accent[Math.min(3, Math.floor(t * 4))];
       } else {
         // Alternate light and dark inside a band so the motif reads as stripes, not a blur.
+        // The ramp's darkest step is a rich colour, not black, so the full range keeps contrast and stays bright.
         const stripe = Math.floor(t * 6) % 2;
-        colors[ci] = mix(grey, PARTY_ART[band].shades[Math.min(4, Math.floor(t * 3) + (stripe ? 2 : 0))], vib);
+        colors[ci] = saturate(PARTY_ART[band].shades[Math.min(4, Math.floor(t * 3) + (stripe ? 2 : 0))], vib);
       }
     });
     at += count;
@@ -232,15 +271,17 @@ export function makeDrepArt(input: ArtInput): DrepArt {
     const orbit = ord.slice(Math.floor(paintedN * 0.35), Math.floor(paintedN * 0.65));
     for (let k = 0; k < sparks * 3 && k < orbit.length; k++) colors[orbit[(k * 7919 + id[20]) % orbit.length]] = '#ffffff';
   }
+  // Texture: every tile is bevelled (shadow); rationales add glossy jewel tiles; sparks are jewels.
   const rr = input.rationaleRate ?? 0;
   const finished = colors.map((c, i) => {
     if (!c) return c;
     if (rank[i] < accentN) return c + tier.finish;
-    return ((i * 2654435761) % 1000) / 1000 < rr ? c + 's' : c;
+    if (c === '#ffffff') return c + 'j';
+    return ((i * 2654435761) % 1000) / 1000 < rr * 0.45 ? c + 'j' : c + 's';
   });
   if (input.veteran) {
     cells.forEach((c, i) => {
-      if (Math.max(Math.abs(c.cx), Math.abs(c.cy)) > 500 - grid.cellSize * 0.55) finished[i] = PARTY_ART[lead].shades[0] + 's';
+      if (Math.max(Math.abs(c.cx), Math.abs(c.cy)) > 500 - grid.cellSize * 0.55) finished[i] = PARTY_ART[lead].shades[1] + 'm';
     });
   }
 
@@ -248,7 +289,7 @@ export function makeDrepArt(input: ArtInput): DrepArt {
   return {
     grid,
     colors: finished,
-    paper: mix('#05070c', PARTY_ART[lead].shades[0], 0.28),
+    paper: mix('#05070c', PARTY_ART[lead].shades[0], 0.45),
     traits: {
       grid: G.name,
       motif: motif[0].toUpperCase() + motif.slice(1),
@@ -258,7 +299,7 @@ export function makeDrepArt(input: ArtInput): DrepArt {
       arms,
       mix: shares.map(([party, share]) => ({ party, share: Math.round(share * 100) / 100 })),
     },
-    recipe: toRecipe(type, n, rot, mix('#05070c', PARTY_ART[lead].shades[0], 0.28), finished),
+    recipe: toRecipe(type, n, rot, mix('#05070c', PARTY_ART[lead].shades[0], 0.45), finished),
   };
 }
 
