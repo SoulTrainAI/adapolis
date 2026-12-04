@@ -15,7 +15,10 @@ export interface CardAbility {
 export interface CardSummary {
   drep_id: string;
   name: string | null;
+  /** Profile picture (on-chain, claimed or linked social avatar): avatars only, never card art. */
   image: string | null;
+  /** The DRep's picture for their card, only after they attested it's their own IP and ADApolis hasn't removed it; set by getCards. Null = generated Tessera art. */
+  card_art?: string | null;
   registered: boolean;
   do_not_list: boolean;
   /** Scoreboard rank by GovScore among registered DReps */

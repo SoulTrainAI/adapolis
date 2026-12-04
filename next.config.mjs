@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // Native renderers for card art: loaded from node_modules at runtime, never bundled.
+    serverComponentsExternalPackages: ['@napi-rs/canvas', 'sharp'],
+  },
   async redirects() {
     return [
       // The race page moved; old links, shared posts and sent notifications still land.

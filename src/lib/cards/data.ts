@@ -11,6 +11,7 @@ import { cardQuote, quoteSources } from './quote';
 import { flavorText } from './flavor';
 import { cardImage, getSocialAvatars } from '@/lib/drep-profile/social-avatars';
 import { applyOverride, getOverride, getOverrides } from '@/lib/drep-profile/overrides';
+import { approvedArt, getCardArt } from '@/lib/art/card-art';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { draftSeason } from '@/lib/season/fantasy';
 import { computeCards, type CardComputation } from './compute';
@@ -182,7 +183,12 @@ async function getLoaded(force = false): Promise<Loaded> {
 }
 
 export async function getCards(options: { force?: boolean; retired?: boolean } = {}): Promise<CardsPayload> {
-  const [data, overrides, parties] = await Promise.all([getLoaded(options.force), getOverrides(), getPartyRosterCached().catch(() => new Map<string, { party: Affiliation; declared: boolean }>())]);
+  const [data, overrides, parties, art] = await Promise.all([
+    getLoaded(options.force),
+    getOverrides(),
+    getPartyRosterCached().catch(() => new Map<string, { party: Affiliation; declared: boolean }>()),
+    getCardArt(),
+  ]);
   const all = Array.from(data.summaries.values());
   const registered = all.filter((c) => c.registered);
   const perStar = pointsPerStar(registered.map((c) => c.projection));
@@ -192,7 +198,15 @@ export async function getCards(options: { force?: boolean; retired?: boolean } =
     computed_at: data.computedAt,
     current_epoch: data.currentEpoch,
     current_window: data.currentWindow,
-    cards: shown.map((c) => ({ ...applyOverride(c, overrides.get(c.drep_id)), draft_cost: draftCost(c.projection, perStar), party: parties.get(c.drep_id)?.party ?? null })),
+    cards: shown.map((c) => {
+      const shownProfile = applyOverride(c, overrides.get(c.drep_id));
+      return {
+        ...shownProfile,
+        card_art: approvedArt(art.get(c.drep_id), shownProfile.image),
+        draft_cost: draftCost(c.projection, perStar),
+        party: parties.get(c.drep_id)?.party ?? null,
+      };
+    }),
   };
 }
 
@@ -223,11 +237,12 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
 }
 
 export async function getCardDetail(drepId: string): Promise<CardDetail | null> {
-  const [data, override] = await Promise.all([getLoaded(), getOverride(drepId)]);
+  const [data, override, art] = await Promise.all([getLoaded(), getOverride(drepId), getCardArt()]);
   const base = data.summaries.get(drepId);
   if (!base) return null;
   const perStar = pointsPerStar(Array.from(data.summaries.values()).filter((c) => c.registered).map((c) => c.projection));
-  const summary = { ...applyOverride(base, override), draft_cost: draftCost(base.projection, perStar) };
+  const shownProfile = applyOverride(base, override);
+  const summary = { ...shownProfile, card_art: approvedArt(art.get(drepId), shownProfile.image), draft_cost: draftCost(base.projection, perStar) };
   const profile = applyOverride({ image: null, ...(data.profiles.get(drepId) ?? { bio: null, quote: null, links: [] }) }, override);
   // A bio the DRep wrote here replaces the on-chain quote too.
   const own = override?.bio ? cardQuote([override.bio]) : profile.quote;

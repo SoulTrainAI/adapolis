@@ -12,6 +12,11 @@ import sharp from 'sharp';
 import { hashDRepId } from '@/lib/utils/avatar';
 import { SITE_URL } from '@/lib/site/social';
 import { tierFor, type CardSummary } from './types';
+import { getDrepParty } from '@/lib/parties/data';
+import { artInputFor } from '@/lib/art/inputs';
+import { drepArtPng } from '@/lib/art/render';
+
+const ALL_STAR_TIERS = new Set(['Legend', 'Silver', 'Bronze', 'Holographic']);
 
 const W = 500;
 const H = 700;
@@ -118,8 +123,22 @@ function formatAda(ada: number): string {
 
 const plate = { background: 'rgba(255,255,255,0.10)', borderTop: '1px solid rgba(255,255,255,0.22)', borderBottom: '1px solid rgba(0,0,0,0.35)' };
 
+/** The DRep's attested picture if approved, else their generated Tessera art (drawn in-process, no network). */
+export async function cardArtDataUri(card: CardSummary): Promise<{ src: string; own: boolean } | null> {
+  const own = card.card_art ? await artDataUri(card.card_art) : null;
+  if (own) return { src: own, own: true };
+  try {
+    const party = await getDrepParty(card.drep_id).catch(() => null);
+    const png = drepArtPng(artInputFor(card, party?.scores ?? null), 660);
+    return { src: `data:image/png;base64,${png.toString('base64')}`, own: false };
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'drep_art_failed', drep_id: card.drep_id, error: error instanceof Error ? error.message : String(error) }));
+    return null;
+  }
+}
+
 export async function renderCardImage(card: CardSummary): Promise<ImageResponse> {
-  const [{ fonts: f, mark: m }, art] = await Promise.all([assets(), artDataUri(card.image)]);
+  const [{ fonts: f, mark: m }, art] = await Promise.all([assets(), cardArtDataUri(card)]);
   const tier = tierFor(card.rank);
   const [c1, c2, c3, accent] = FRAMES[tier.label] ?? FRAMES.Common;
   const h = hashDRepId(card.drep_id);
@@ -139,7 +158,23 @@ export async function renderCardImage(card: CardSummary): Promise<ImageResponse>
 
   return new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: 'flex', padding: 17, background: `linear-gradient(135deg, ${c1}, ${c2} 55%, ${c3})`, fontFamily: 'Space Grotesk' }}>
+      <div style={{ width: W, height: H, display: 'flex', position: 'relative', padding: 17, background: `linear-gradient(135deg, ${c1}, ${c2} 55%, ${c3})`, fontFamily: 'Space Grotesk' }}>
+        {/* All-Stars (top 10): a frozen frame of the site's holographic shimmer on the border. */}
+        {ALL_STAR_TIERS.has(tier.label) && (
+          <div
+            style={{
+              display: 'flex',
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: W,
+              height: H,
+              opacity: tier.label === 'Holographic' ? 0.6 : 0.3,
+              background:
+                'linear-gradient(115deg, rgba(255,255,255,0) 8%, rgba(255,80,220,0.9) 20%, rgba(80,220,255,0.9) 32%, rgba(255,250,140,0.9) 44%, rgba(120,255,190,0.9) 56%, rgba(170,120,255,0.9) 68%, rgba(255,255,255,0) 80%, rgba(255,80,220,0.7) 92%, rgba(80,220,255,0.7) 100%)',
+            }}
+          />
+        )}
         <div
           style={{
             display: 'flex',
@@ -161,7 +196,7 @@ export async function renderCardImage(card: CardSummary): Promise<ImageResponse>
           <div style={{ display: 'flex', position: 'relative', margin: '10px 15px 0', flex: 1, border: '3px solid rgba(255,255,255,0.3)', overflow: 'hidden', background: `linear-gradient(135deg, ${hslHex(hue, 85, 55)}, ${hslHex(hue2, 80, 48)})` }}>
             {art ? (
               // eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by Satori, not a page
-              <img src={art} alt="" width={460} height={330} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              <img src={art.src} alt="" width={460} height={330} style={{ width: '100%', height: '100%', objectFit: art.own ? 'contain' : 'cover' }} />
             ) : (
               <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                 <div style={{ display: 'flex', position: 'absolute', left: 40, top: 30, width: 150, height: 150, borderRadius: 999, border: '3px solid rgba(255,255,255,0.3)' }} />

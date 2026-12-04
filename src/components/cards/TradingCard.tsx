@@ -143,35 +143,54 @@ function GeneratedArt({ drepId, name }: { drepId: string; name: string }) {
   );
 }
 
+/** The DRep's own picture only if they attested it's their IP (card_art); otherwise their generated Tessera art. */
 function CardArt({ card }: { card: CardSummary }) {
-  const [failed, setFailed] = useState(false);
+  const [ownFailed, setOwnFailed] = useState(false);
+  const [genFailed, setGenFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const name = cardName(card);
+  const own = card.card_art && !ownFailed ? card.card_art : null;
   // A server-rendered image can fail before React attaches onError; catch that on mount.
   useEffect(() => {
     const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
-  }, [card.image]);
-  if (!card.image || failed) return <GeneratedArt drepId={card.drep_id} name={name} />;
+    if (img && img.complete && img.naturalWidth === 0) (own ? setOwnFailed : setGenFailed)(true);
+  }, [own]);
+  if (own) {
+    return (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element -- DRep images come from arbitrary self-chosen hosts */}
+        <img src={own} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={own}
+          alt={`${name} card art`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setOwnFailed(true)}
+          className="absolute inset-0 h-full w-full object-contain drop-shadow-2xl"
+        />
+      </>
+    );
+  }
+  // Placeholder cards (no stats yet) and any render failure fall back to the simple generated art.
+  if (genFailed || card.rank === null) return <GeneratedArt drepId={card.drep_id} name={name} />;
   return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- DRep images come from arbitrary self-chosen hosts */}
-      <img src={card.image} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={imgRef}
-        src={card.image}
-        alt={`${name} profile image`}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className="absolute inset-0 h-full w-full object-contain drop-shadow-2xl"
-      />
-    </>
+    // eslint-disable-next-line @next/next/no-img-element -- served by our own art route with long caching
+    <img
+      ref={imgRef}
+      src={`/api/cards/${card.drep_id}/art?px=600&w=${card.season.window}`}
+      alt={`${name} Tessera art`}
+      loading="lazy"
+      onError={() => setGenFailed(true)}
+      className="absolute inset-0 h-full w-full object-cover"
+    />
   );
 }
 
 /* ---------- Card shell: frame, body, square corners ---------- */
+
+const ALL_STAR_TIERS = new Set(['Legend', 'Silver', 'Bronze', 'Holographic']);
 
 /** A thick metallic frame around a lighter, tier-tinted body, like a printed card. */
 function CardShell({ tier, children, selected = false }: { tier: Tier; children: ReactNode; selected?: boolean }) {
@@ -186,6 +205,10 @@ function CardShell({ tier, children, selected = false }: { tier: Tier; children:
       >
         {/* Light catching the metal frame */}
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.55),transparent_35%,transparent_60%,rgba(255,255,255,0.3)_75%,transparent_90%)]" />
+        {/* All-Stars (top 10): a holographic shimmer runs around the frame. */}
+        {ALL_STAR_TIERS.has(tier.label) && (
+          <div className={`pointer-events-none absolute inset-0 animate-holo bg-[linear-gradient(115deg,transparent_10%,rgba(255,80,220,0.55)_22%,rgba(80,220,255,0.55)_34%,rgba(255,250,140,0.55)_46%,rgba(120,255,190,0.55)_58%,rgba(170,120,255,0.55)_70%,transparent_82%)] bg-[length:300%_100%] mix-blend-overlay motion-reduce:animate-none ${tier.label === 'Holographic' ? '' : 'opacity-60'}`} />
+        )}
         <div
           className="relative flex h-full w-full flex-col overflow-hidden"
           style={{

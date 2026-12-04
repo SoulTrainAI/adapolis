@@ -229,8 +229,36 @@ compete for them.
 - Metadata (CIP-25): season number and name, edition, season rank, season
   points, GovScore, Power, Stamina, XP, Charisma, abilities, set ("Genesis" for
   Season 1), copy number and supply.
-- Art: the DRep's own card art (their CIP-119 image or the art they set when
-  claiming their card). DReps confirm they have the right to use it.
+- Art — Decided (Jason, 2026-12-04), built: see 2.5a.
+
+### 2.5a Card art — Decided (Jason, 2026-12-04), built (needs migration 029)
+
+- **Default: generated Tessera art** (`src/lib/art/`), drawn from public data
+  only: no likeness, no one else's IP. Deterministic, so the same DRep, season
+  and stats always give the same piece; nothing is stored, and the recipe goes
+  in the NFT metadata so anyone can redraw it with the Tessera Viewer.
+  `GET /api/cards/<drep>/art` serves it (`?format=json` for traits and recipe).
+- **Stays the same every season (identity):** the grid, picked from the lead
+  party's family, plus the signature motif and twist, both from the DRep ID.
+  Grid families: The Architects (engineered tilings), Treasury Hawks (masonry),
+  Rocketeers (arrows, kites), The Swarm (never-repeating), Gardeners (florets,
+  sacred geometry), Wildcards (mixed).
+- **Redrawn from each season's final numbers:** party mix → exact share of each
+  party's colour; participation → symmetry (98%+ earns the grid's best
+  kaleidoscope) and how complete the piece is (at most a quarter left empty);
+  Power → motif size; Charisma → arms; GovScore → vibrancy; career votes → tile
+  detail; early votes → white sparks; rationale rate → bevelled tiles;
+  Veteran → frame; season → grid turn and phase.
+- **All-Stars (top 10):** metallic tiles for Gold, Silver and Bronze, jewel
+  rainbow tiles for Holographic, and a holographic shimmer on the card border
+  (animated on the site, frozen on PNGs).
+- **A DRep's own picture** goes on their cards only after they attest, signed
+  in with their DRep key, that it is their own IP (wording versioned in
+  `ART_STATEMENT_V1`). The attestation covers one exact image; changing the
+  picture needs a fresh one. ADApolis can remove it any time from the admin
+  panel (public audit log); a removal stands until ADApolis restores it. Avatars
+  elsewhere on the site are unaffected.
+- Running cost: CPU only, about 0.1 s a card, no AI and no paid services.
 
 ### 2.6 Minting — Decided
 

@@ -28,6 +28,10 @@ const config: Config = {
           "0%": { backgroundPosition: "150% 0" },
           "100%": { backgroundPosition: "-50% 0" },
         },
+        holo: {
+          "0%": { backgroundPosition: "0% 50%" },
+          "100%": { backgroundPosition: "300% 50%" },
+        },
         wiggle: {
           "0%, 100%": { transform: "rotate(0deg)" },
           "25%": { transform: "rotate(-14deg)" },
@@ -37,6 +41,7 @@ const config: Config = {
       animation: {
         shimmer: "shimmer 2.2s ease-in-out infinite",
         wiggle: "wiggle 0.5s ease-in-out 3",
+        holo: "holo 7s linear infinite",
       },
     },
   },
