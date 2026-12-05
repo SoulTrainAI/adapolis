@@ -184,11 +184,13 @@ export async function renderCardImage(card: CardSummary): Promise<ImageResponse>
             color: 'white',
           }}
         >
-          {/* Name bar */}
-          <div style={{ display: 'flex', alignItems: 'center', padding: '10px 16px', ...plate }}>
-            <div style={{ display: 'flex', fontSize: nameSize, fontWeight: 700, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>{name}</div>
+          {/* Name plate: a dark bar with a tier-coloured edge, so the name reads on every frame. */}
+          <div style={{ display: 'flex', alignItems: 'center', padding: '10px 16px 10px 12px', background: 'linear-gradient(180deg, rgba(6,8,24,0.92), rgba(14,18,42,0.86))' }}>
+            <div style={{ display: 'flex', width: 5, height: nameSize + 6, marginRight: 10, borderRadius: 3, background: `linear-gradient(180deg, ${c1}, ${c2})` }} />
+            <div style={{ display: 'flex', fontSize: nameSize, fontWeight: 700, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap', textShadow: `0 2px 0 rgba(0,0,0,0.6), 0 0 14px ${c2}88` }}>{name}</div>
             {card.rookie && <div style={{ display: 'flex', fontSize: 15, fontWeight: 700, color: '#a7f3d0', background: 'rgba(52,211,153,0.25)', padding: '0 6px' }}>RC</div>}
           </div>
+          <div style={{ display: 'flex', height: 3, background: `linear-gradient(90deg, ${c1}, ${c2}, ${c3})` }} />
 
           {/* Art */}
           <div style={{ display: 'flex', position: 'relative', margin: '10px 15px 0', flex: 1, border: '3px solid rgba(255,255,255,0.3)', overflow: 'hidden', background: `linear-gradient(135deg, ${hslHex(hue, 85, 55)}, ${hslHex(hue2, 80, 48)})` }}>

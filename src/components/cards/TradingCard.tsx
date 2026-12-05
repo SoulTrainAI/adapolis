@@ -224,6 +224,16 @@ function CardShell({ tier, children, selected = false }: { tier: Tier; children:
 }
 
 /** Raised plate for the name bar and stat boxes. */
+/** Tier edge for the name plate, matching the PNG card (render.tsx FRAMES). */
+const NAME_EDGE: Record<string, [string, string, string]> = {
+  Legend: ['#fef08a', '#f59e0b', '#fde047'],
+  Silver: ['#f1f5f9', '#94a3b8', '#e2e8f0'],
+  Bronze: ['#fdba74', '#c2410c', '#fbbf24'],
+  Holographic: ['#e879f9', '#8b5cf6', '#22d3ee'],
+  Rare: ['#7dd3fc', '#2563eb', '#38bdf8'],
+  Common: ['#e2e8f0', '#94a3b8', '#cbd5e1'],
+};
+
 const plate: CSSProperties = {
   background: 'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06))',
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 rgba(0,0,0,0.35)',
@@ -316,12 +326,21 @@ function CardFront(props: TradingCardProps) {
   const tier = tierFor(c.rank);
   const ArchIcon = c.archetype ? ABILITY_ICONS[c.archetype.id] ?? Sparkles : null;
   const holo = c.rank !== null && c.rank <= 10;
+  const edge = NAME_EDGE[tier.label] ?? NAME_EDGE.Common;
   return (
     <CardShell tier={tier} selected={props.selected}>
       <div className="group flex h-full flex-col">
-        {/* Name bar */}
-        <div className="flex items-center" style={{ ...plate, gap: cq(1.5), padding: `${cq(1.8)} ${cq(3)}` }}>
-          <p className="min-w-0 flex-1 truncate text-left font-extrabold leading-tight text-white" style={{ fontSize: nameSize(cardName(c), 5.6) }} title={cardName(c)}>
+        {/* Name plate: a dark bar with a tier-coloured edge, so the name reads on every frame. */}
+        <div
+          className="flex items-center"
+          style={{ background: 'linear-gradient(180deg, rgba(6,8,24,0.92), rgba(14,18,42,0.86))', gap: cq(1.5), padding: `${cq(1.8)} ${cq(3)} ${cq(1.8)} ${cq(2.2)}` }}
+        >
+          <span aria-hidden className="flex-shrink-0 self-stretch rounded-full" style={{ width: cq(1), background: `linear-gradient(180deg, ${edge[0]}, ${edge[1]})` }} />
+          <p
+            className="min-w-0 flex-1 truncate text-left font-extrabold leading-tight text-white"
+            style={{ fontSize: nameSize(cardName(c), 5.6), textShadow: `0 2px 0 rgba(0,0,0,0.6), 0 0 14px ${edge[1]}88` }}
+            title={cardName(c)}
+          >
             {cardName(c)}
           </p>
           {c.rookie && (
@@ -331,6 +350,7 @@ function CardFront(props: TradingCardProps) {
           )}
           <CostStars n={c.draft_cost ?? 1} className="flex-shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]" style={{ fontSize: cq(4) }} />
         </div>
+        <div aria-hidden style={{ height: cq(0.6), background: `linear-gradient(90deg, ${edge[0]}, ${edge[1]}, ${edge[2]})` }} />
 
         {/* Art window */}
         <div
