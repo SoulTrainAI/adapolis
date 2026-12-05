@@ -6,6 +6,8 @@
  */
 
 import { finalizeEndedSeasons } from '@/lib/season/finalize';
+import { settleMints } from '@/lib/mint/build';
+import { mintConfigured } from '@/lib/mint/config';
 import { recordLockEligibility } from '@/lib/season/eligibility-run';
 import { refreshSocialAvatars } from '@/lib/drep-profile/social-avatars';
 import { NextResponse } from 'next/server';
@@ -320,6 +322,16 @@ async function runPipeline(): Promise<void> {
     } catch (error) {
       demoteError();
       console.error(JSON.stringify({ event: 'cron_step_finalize_failed', error: error instanceof Error ? error.message : String(error) }));
+    }
+
+    // Testnet mints: confirm submitted ones on Preprod, lapse unsubmitted reservations.
+    if (mintConfigured()) {
+      try {
+        await step('settle_mints', () => settleMints());
+      } catch (error) {
+        demoteError();
+        console.error(JSON.stringify({ event: 'cron_step_mints_failed', error: error instanceof Error ? error.message : String(error) }));
+      }
     }
 
     // Discord feeds are opt-in: set DISCORD_FEEDS=on once the server is set up.

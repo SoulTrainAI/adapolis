@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { format, formatDistanceToNowStrict } from 'date-fns';
-import { Gem, Lock, Sparkles, Trophy, Wallet } from 'lucide-react';
+import { Gem, Lock, Sparkles, Wallet } from 'lucide-react';
+import { TestnetPanel, type MintStatus } from './TestnetPanel';
+import { useTestnetMint } from './useTestnetMint';
 import type { Claim } from '@/lib/season/champions';
 import { seasonLabel } from '@/lib/season/points';
 import { windowFromClose } from '@/lib/season/mint-window';
@@ -25,10 +27,9 @@ const WHY: Record<Claim['claimant_type'], string> = {
   house: 'ADApolis house copies',
 };
 
-type State = 'test' | 'upcoming' | 'open' | 'closed' | 'claimed';
+type State = 'upcoming' | 'open' | 'closed' | 'claimed';
 
 function stateOf(c: Claim, now: number): State {
-  if (c.season_number === 0) return 'test';
   if (c.claimed_at) return 'claimed';
   if (!c.claim_closes_at) return 'upcoming';
   const { opens, closes } = windowFromClose(new Date(c.claim_closes_at));
@@ -63,10 +64,11 @@ function Confetti() {
   );
 }
 
-/** The card-flip reveal. Plays for real mints later; plays as a preview for Preseason test cards now. */
-function Reveal({ claim, onDone }: { claim: Claim; onDone: () => void }) {
+type RevealInfo = { name: string; kicker: string; label: string; frame: string; note?: string; txUrl?: string };
+
+/** The card-flip reveal: plays after a testnet mint lands in the wallet. */
+function Reveal({ info, onDone }: { info: RevealInfo; onDone: () => void }) {
   const [flipped, setFlipped] = useState(false);
-  const edition = EDITION[claim.edition ?? 'season'];
   useEffect(() => {
     const t = setTimeout(() => setFlipped(true), 900);
     if ('vibrate' in navigator) navigator.vibrate?.([30, 60, 30]);
@@ -87,15 +89,20 @@ function Reveal({ claim, onDone }: { claim: Claim; onDone: () => void }) {
             <Gem className="h-20 w-20 animate-pulse text-violet-300" />
           </div>
           <div
-            className={`absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br p-1 ${edition.frame}`}
+            className={`absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br p-1 ${info.frame}`}
             style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           >
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl bg-slate-950/90 p-4 text-center">
               <Sparkles className="h-8 w-8 text-amber-300" />
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-300">{seasonLabel(claim.season_number)} DRep All-Star</p>
-              <p className="text-2xl font-bold text-white">{claim.name ?? `${claim.drep_id.slice(0, 12)}…`}</p>
-              <p className="text-sm font-semibold text-amber-200">{claim.edition ? `${edition.label} edition` : edition.label}</p>
-              {claim.season_number === 0 && <p className="mt-2 text-xs text-slate-400">Preseason preview. Test cards are never minted.</p>}
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-300">{info.kicker}</p>
+              <p className="text-2xl font-bold text-white">{info.name}</p>
+              <p className="text-sm font-semibold text-amber-200">{info.label}</p>
+              {info.note && <p className="mt-2 text-xs text-slate-400">{info.note}</p>}
+              {info.txUrl && (
+                <a href={info.txUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="mt-2 text-xs font-semibold text-violet-300 underline">
+                  View the transaction
+                </a>
+              )}
             </div>
           </div>
         </motion.div>
@@ -108,8 +115,35 @@ function Reveal({ claim, onDone }: { claim: Claim; onDone: () => void }) {
 export function MintView() {
   const [claims, setClaims] = useState<Claim[] | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [revealing, setRevealing] = useState<Claim | null>(null);
+  const [revealing, setRevealing] = useState<RevealInfo | null>(null);
+  const [status, setStatus] = useState<MintStatus | null>(null);
+  const testnet = useTestnetMint();
   const now = Date.now();
+  const loadStatus = () =>
+    fetch('/api/mint')
+      .then((r) => r.json() as Promise<MintStatus>)
+      .then(setStatus)
+      .catch(() => setStatus(null));
+  useEffect(() => {
+    loadStatus();
+    window.addEventListener('adapolis:auth', loadStatus);
+    return () => window.removeEventListener('adapolis:auth', loadStatus);
+  }, []);
+
+  async function mintClaim(c: Claim) {
+    const out = await testnet.mint({ kind: 'claim', drep_id: c.drep_id, season_number: c.season_number, claimant_type: c.claimant_type });
+    if (!out) return;
+    const ed = EDITION[c.edition ?? 'season'];
+    setRevealing({
+      name: c.name ?? `${c.drep_id.slice(0, 12)}…`,
+      kicker: `${seasonLabel(c.season_number)} · testnet`,
+      label: c.edition ? `${ed.label} edition` : ed.label,
+      frame: ed.frame,
+      note: 'Minted on Preprod. It shows in your wallet within a minute or two.',
+      txUrl: status ? `${status.explorer_tx}${out.tx_hash}` : undefined,
+    });
+    loadStatus();
+  }
 
   useEffect(() => {
     const load = () => {
@@ -186,15 +220,15 @@ export function MintView() {
                       {WHY[c.claimant_type]} · {c.copies} cop{c.copies === 1 ? 'y' : 'ies'}
                     </p>
                     <div className="mt-auto pt-2">
-                      {st === 'test' ? (
-                        <button onClick={() => setRevealing(c)} className="min-h-[44px] w-full rounded-lg border border-violet-500 px-3 py-2 text-sm font-semibold text-violet-200 hover:bg-violet-500/10">
-                          Preview the reveal
-                        </button>
-                      ) : st === 'open' ? (
-                        <button disabled className="min-h-[44px] w-full rounded-lg bg-amber-400 px-3 py-2 text-sm font-bold text-amber-950 opacity-60" title="Minting is being built and tested">
-                          Mint (opening soon)
-                        </button>
-                      ) : (
+                      {st === 'open' ? (
+                        <button
+                          onClick={() => mintClaim(c)}
+                          disabled={!status?.configured || !testnet.walletId || testnet.busy !== null}
+                          className="min-h-[44px] w-full rounded-lg bg-amber-400 px-3 py-2 text-sm font-bold text-amber-950 hover:bg-amber-300 disabled:opacity-50"
+                          title={!testnet.walletId ? 'Choose your Preprod wallet above first' : undefined}
+                        >
+                          Mint on testnet
+                        </button>                      ) : (
                         <p className="text-xs text-slate-500">
                           {st === 'claimed'
                             ? 'Minted'
@@ -214,11 +248,9 @@ export function MintView() {
         </ul>
       )}
 
-      <p className="flex items-center gap-2 text-xs text-slate-500">
-        <Trophy className="h-4 w-4" aria-hidden /> Trophy winners will see their DRep All-Star Season Trophy here when minting opens.
-      </p>
+      {status?.configured && signedIn && <TestnetPanel status={status} testnet={testnet} onMinted={(info) => { setRevealing(info); loadStatus(); }} />}
 
-      {revealing && <Reveal claim={revealing} onDone={() => setRevealing(null)} />}
+      {revealing && <Reveal info={revealing} onDone={() => setRevealing(null)} />}
     </div>
   );
 }

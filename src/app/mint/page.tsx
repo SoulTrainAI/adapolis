@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Mint NFTs — ADApolis',
-  description: 'Claim the DRep All-Star cards and trophies you won in the Cardanathon.',
+  description: 'Claim the DRep cards you won in the Cardanathon, and try minting on the Preprod testnet.',
 };
 
 const RULES: Array<[string, string]> = [
@@ -16,6 +16,7 @@ const RULES: Array<[string, string]> = [
   ['Cost', 'You pay only the Cardano network fee and the minimum ADA that travels with the NFT (about 1.5–2 ADA, most of which stays with it). ADApolis charges nothing.'],
   ['Team Test Mint', 'The first pressing of each card is minted by the ADApolis team to ensure quality. Test Pressing cards may be used or distributed for promotion or other business needs at the team’s discretion.'],
   ['Royalty', 'Resales carry a 5% creator royalty (CIP-27) to the ADApolis wallet, the same public wallet that takes donations and holds the house copies. Marketplaces honour it voluntarily.'],
+  ['Testnet first', 'Every mint runs on the Preprod testnet until mainnet minting is switched on. Each collection has its own policy, time-locked to close when its mint window ends, so nobody (ADApolis included) can mint more afterwards. You sign one transaction in your own wallet; ADApolis co-signs and never holds your keys or your ADA.'],
 ];
 
 export default function MintPage() {
@@ -26,7 +27,9 @@ export default function MintPage() {
           <h1 className="flex items-center gap-3 text-4xl font-bold">
             <Gem className="h-9 w-9 text-brand-gold" aria-hidden /> Mint NFTs
           </h1>
-          <p className="max-w-3xl text-slate-300">Won a DRep All-Star or a trophy? Claim it here while the mint window is open.</p>
+          <p className="max-w-3xl text-slate-300">
+            Won a DRep card? Claim it here while the mint window is open. Minting runs on the Preprod testnet for now, so you can try the whole flow with free test ADA; mainnet comes later.
+          </p>
         </header>
         <MintView />
         <section className="space-y-3">

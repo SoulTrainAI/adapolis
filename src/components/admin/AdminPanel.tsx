@@ -22,6 +22,69 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+type MintAdmin = {
+  configured: boolean;
+  policy_address?: string;
+  tada?: number;
+  royalty_address?: string;
+  sandbox_policy_id?: string;
+  policies?: Array<{ collection: string; policy_id: string; closes_at: string; royalty_tx_hash: string | null }>;
+  minted?: number;
+  pending?: number;
+  error?: string;
+};
+
+/** Testnet (Preprod) minting: the policy wallet, its test ADA, and the sandbox royalty setup. */
+function MintCard() {
+  const [info, setInfo] = useState<MintAdmin | null>(null);
+  const [msg, setMsg] = useState('');
+  const load = () =>
+    fetch('/api/admin/mint')
+      .then((r) => r.json() as Promise<MintAdmin>)
+      .then(setInfo)
+      .catch((e: Error) => setMsg(e.message));
+  useEffect(() => {
+    load();
+  }, []);
+  async function royalty() {
+    setMsg('Minting the royalty token…');
+    const res = await fetch('/api/admin/mint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'royalty' }) });
+    const body = (await res.json()) as { tx_hash?: string; error?: string };
+    setMsg(body.tx_hash ? `Royalty set: tx ${body.tx_hash}` : body.error ?? `HTTP ${res.status}`);
+    load();
+  }
+  const sandbox = info?.policies?.find((p) => p.collection === 'sandbox');
+  return (
+    <Card title="Testnet minting (Preprod)">
+      {!info ? (
+        <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+      ) : !info.configured ? (
+        <p className="text-sm text-slate-300">Off. Add MINT_POLICY_SKEY to Railway to switch it on.</p>
+      ) : (
+        <div className="space-y-2 text-sm text-slate-300">
+          {info.error && <p className="text-rose-300">{info.error}</p>}
+          <p>
+            Policy wallet <span className="break-all font-mono text-xs text-white">{info.policy_address}</span> holds <strong className="text-white">{info.tada ?? 0} tADA</strong>
+            {(info.tada ?? 0) < 3 && ' (send about 5 tADA from the faucet before setting the royalty)'}.
+          </p>
+          <p>
+            Sandbox policy <span className="break-all font-mono text-xs text-white">{info.sandbox_policy_id}</span>
+          </p>
+          <p>
+            Royalty: {sandbox?.royalty_tx_hash ? <span className="text-emerald-300">set (5% to {info.royalty_address?.slice(0, 20)}…)</span> : 'not set yet'} · {info.minted ?? 0} minted · {info.pending ?? 0} confirming
+          </p>
+          {!sandbox?.royalty_tx_hash && (
+            <button onClick={royalty} className={`${btn} bg-violet-600 text-white`}>
+              Set the sandbox royalty (5%)
+            </button>
+          )}
+          {msg && <p className="text-violet-200">{msg}</p>}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 type Recap = { day: number; days: number; final: boolean; discord: string; x: string; x_reply: string; x_next: string | null };
 
 /** The daily commentator recap, ready to copy into X (the Discord version posts itself when feeds are on). */
@@ -179,6 +242,8 @@ export function AdminPanel() {
       {status && <p className={`rounded-lg px-3 py-2 text-sm ${status.kind === 'ok' ? 'bg-emerald-950 text-emerald-200' : 'bg-rose-950 text-rose-200'}`}>{status.text}</p>}
 
       <RecapCard />
+
+      <MintCard />
 
       <Card title="Team names">
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => setTeams(((await api(`?view=teams&q=${encodeURIComponent(teamQ)}`)).teams as Json[]) ?? []), `Found teams for “${teamQ}”.`); }}>

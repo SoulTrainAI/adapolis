@@ -295,10 +295,21 @@ stakes anything to compete.
 Season-end snapshots run on the cron (`src/lib/season/finalize.ts`): champions
 with their card stats, every claim (DRep 5, drafting teams 1, delegators 1 with a
 7-day window) and the global top 10. Players see their claims on /collection;
-champions are public at /api/seasons/champions. **Minting is not built**:
-Jason asked to hold off on testnet.
+champions are public at /api/seasons/champions.
 
-### 2.7 How minting works — Proposed
+**Testnet minting is live on Preprod (Jason, 2026-12-04):** a sandbox where any
+signed-in player mints test copies of any DRep card (10 per account, policy
+time-locked to 2028-01-01), and real season claims inside their mint window
+(policy time-locked to the window's close). The server builds the transaction
+from the player's UTxOs, co-signs with `MINT_POLICY_SKEY`, and the player signs
+and submits; a serial is reserved per build (`mints`, migration 031) and lapses
+with the 15-minute deadline. CIP-25 v1 metadata carries the card and art traits;
+the 5% CIP-27 royalty token is minted once per policy from /admin, paid to the
+ADApolis wallet's testnet twin (same keys). Testnet images point at the live
+card PNG on adapolis.net; mainnet needs permanent image hosting (IPFS), a
+separate offline policy key, and Jason's signature (hard checkpoint, Gate 4).
+
+### 2.7 How minting works — Built on testnet
 
 - One minting policy per season, **time-locked** to close when the claim window
   ends, so nobody (ADApolis included) can mint more afterwards.
