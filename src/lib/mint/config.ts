@@ -36,8 +36,23 @@ export function assetName(c: Collection, serial: number): string {
   return c.id === 'sandbox' ? `${c.prefix}${String(serial).padStart(6, '0')}` : `${c.prefix}-${String(serial).padStart(5, '0')}`;
 }
 
+/** The policy key as pasted, forgiving quotes, spaces and a copied "MINT_POLICY_SKEY=" prefix. */
+function rawKey(): string {
+  return (process.env.MINT_POLICY_SKEY ?? '').trim().replace(/^MINT_POLICY_SKEY\s*=\s*/i, '').replace(/^["']|["']$/g, '').replace(/\s+/g, '').toLowerCase();
+}
+
 export function mintConfigured(): boolean {
-  return /^(5820)?[0-9a-f]{64}$/i.test((process.env.MINT_POLICY_SKEY ?? '').trim());
+  return /^(5820)?[0-9a-f]{64}$/.test(rawKey());
+}
+
+/** Why minting is off, without revealing the key: for the admin page. */
+export function mintKeyProblem(): string | null {
+  if (process.env.MINT_POLICY_SKEY === undefined) return 'MINT_POLICY_SKEY is not set on this deployment (if you just added it in Railway, check the change was deployed).';
+  const k = rawKey();
+  if (!k) return 'MINT_POLICY_SKEY is set but empty.';
+  if (!/^[0-9a-f]+$/.test(k)) return `MINT_POLICY_SKEY has characters other than hex (0-9, a-f); it is ${k.length} characters long.`;
+  if (!/^(5820)?[0-9a-f]{64}$/.test(k)) return `MINT_POLICY_SKEY should be 64 hex characters (or 68 starting 5820); it is ${k.length}.`;
+  return null;
 }
 
 let wallet: MeshWallet | null = null;
@@ -45,7 +60,7 @@ let wallet: MeshWallet | null = null;
 /** The policy key as a Mesh wallet (enterprise-style testnet address that pays for the royalty setup). */
 export async function policyWallet(): Promise<MeshWallet> {
   if (wallet) return wallet;
-  const raw = (process.env.MINT_POLICY_SKEY ?? '').trim().toLowerCase();
+  const raw = rawKey();
   if (!mintConfigured()) {
     throw new Error('Testnet minting is off: MINT_POLICY_SKEY is not set. Add the testnet policy key (64 hex characters, optionally prefixed 5820) to Railway, then redeploy.');
   }

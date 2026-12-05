@@ -4,14 +4,14 @@ import { currentAdmin } from '@/lib/admin/auth';
 import { logAction } from '@/lib/admin/actions';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { MintError, setupRoyalty } from '@/lib/mint/build';
-import { KOIOS_PREPROD, SANDBOX, houseTestnetAddress, mintConfigured, policyFor, policyWallet } from '@/lib/mint/config';
+import { KOIOS_PREPROD, SANDBOX, houseTestnetAddress, mintConfigured, mintKeyProblem, policyFor, policyWallet } from '@/lib/mint/config';
 
 export const dynamic = 'force-dynamic';
 
 /** GET → the testnet policy wallet, its balance, and each collection's policy and royalty status. */
 export async function GET() {
   if (!currentAdmin()) return NextResponse.json({ error: 'Admins only.' }, { status: 403 });
-  if (!mintConfigured()) return NextResponse.json({ configured: false });
+  if (!mintConfigured()) return NextResponse.json({ configured: false, problem: mintKeyProblem() });
   try {
     const address = await (await policyWallet()).getChangeAddress();
     const utxos = await new KoiosProvider(KOIOS_PREPROD).fetchAddressUTxOs(address).catch(() => []);

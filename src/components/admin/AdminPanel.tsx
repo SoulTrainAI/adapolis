@@ -32,6 +32,7 @@ type MintAdmin = {
   minted?: number;
   pending?: number;
   error?: string;
+  problem?: string | null;
 };
 
 /** Testnet (Preprod) minting: the policy wallet, its test ADA, and the sandbox royalty setup. */
@@ -59,7 +60,7 @@ function MintCard() {
       {!info ? (
         <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
       ) : !info.configured ? (
-        <p className="text-sm text-slate-300">Off. Add MINT_POLICY_SKEY to Railway to switch it on.</p>
+        <p className="text-sm text-slate-300">Off. {info.problem ?? 'Add MINT_POLICY_SKEY to Railway to switch it on.'}</p>
       ) : (
         <div className="space-y-2 text-sm text-slate-300">
           {info.error && <p className="text-rose-300">{info.error}</p>}
