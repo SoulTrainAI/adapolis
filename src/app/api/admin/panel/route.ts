@@ -7,6 +7,9 @@ import { runOverviews } from '@/lib/overview/generate';
 import { openReports, resolveReport } from '@/lib/overview/data';
 import { isSameOriginJson } from '@/lib/auth/same-origin';
 import { getCardArt } from '@/lib/art/card-art';
+import { getRace } from '@/lib/season/race';
+import { buildDailyRecap, lastFullDay } from '@/lib/season/recap';
+import { nextSeasonFor } from '@/lib/season/recap-data';
 import {
   editUnclaimedProfile,
   logAction,
@@ -24,7 +27,7 @@ export const dynamic = 'force-dynamic';
 
 const forbidden = () => NextResponse.json({ error: 'Admins only. Sign in with a wallet listed in ADMIN_STAKE_ADDRESSES.' }, { status: 403 });
 
-/** GET ?view=me|teams|leagues|profile|log&q=… */
+/** GET ?view=me|teams|leagues|profile|log|reports|recap&q=… (recap: &day=today for the day so far) */
 export async function GET(request: Request) {
   const admin = currentAdmin();
   const params = new URL(request.url).searchParams;
@@ -38,6 +41,14 @@ export async function GET(request: Request) {
     if (view === 'profile') return NextResponse.json({ profile: await getProfileRow(q), card_art: (await getCardArt(true)).get(q) ?? null });
     if (view === 'log') return NextResponse.json({ log: await recentActions() });
     if (view === 'reports') return NextResponse.json({ reports: await openReports() });
+    if (view === 'recap') {
+      const race = await getRace();
+      const full = lastFullDay(race, race.now);
+      const days = Math.round((race.ends_at - race.starts_at) / 86_400);
+      const day = params.get('day') === 'today' ? Math.min(full + 1, days) : full;
+      const recap = buildDailyRecap({ ...race, next: await nextSeasonFor(race).catch(() => null) }, day, race.now);
+      return NextResponse.json({ recap, full_day: full, today: Math.min(full + 1, days) });
+    }
     if (view === 'audience') {
       const kind = params.get('kind');
       const audience: Audience = kind === 'players' ? { kind: 'players' } : { kind: 'all' };

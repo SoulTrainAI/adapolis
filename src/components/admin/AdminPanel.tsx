@@ -22,6 +22,60 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+type Recap = { day: number; days: number; final: boolean; discord: string; x: string; x_reply: string; x_next: string | null };
+
+/** The daily commentator recap, ready to copy into X (the Discord version posts itself when feeds are on). */
+function RecapCard() {
+  const [which, setWhich] = useState<'full' | 'today'>('full');
+  const [recap, setRecap] = useState<Recap | null | undefined>(undefined);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState('');
+  useEffect(() => {
+    setRecap(undefined);
+    api(`?view=recap${which === 'today' ? '&day=today' : ''}`)
+      .then((r) => setRecap((r.recap as Recap | null) ?? null))
+      .catch((e: Error) => setError(e.message));
+  }, [which]);
+  const copy = (label: string, text: string) =>
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(label);
+      setTimeout(() => setCopied(''), 1500);
+    });
+  const blocks: Array<[string, string | null | undefined]> = recap
+    ? [['X post', recap.x], ['X reply (link)', recap.x_reply], ['X reply (next season)', recap.x_next], ['Discord', recap.discord]]
+    : [];
+  return (
+    <Card title="Daily recap">
+      <div className="flex flex-wrap gap-2">
+        {(['full', 'today'] as const).map((w) => (
+          <button key={w} onClick={() => setWhich(w)} aria-pressed={which === w} className={`${btn} ${which === w ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-200'}`}>
+            {w === 'full' ? 'Last full day' : 'Today so far'}
+          </button>
+        ))}
+      </div>
+      {error && <p className="text-sm text-rose-300">{error}</p>}
+      {recap === undefined && !error && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
+      {recap === null && <p className="text-sm text-slate-400">No recap yet: the race needs a full day with points.</p>}
+      {recap && <p className="text-sm text-slate-400">Day {recap.day} of {recap.days}{recap.final ? ' · full time' : ''}. The Discord version posts to #season-feed on its own when feeds are on.</p>}
+      {blocks
+        .filter((b): b is [string, string] => !!b[1])
+        .map(([label, text]) => (
+          <div key={label} className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-200">
+                {label} {label.startsWith('X') && <span className="font-normal text-slate-400">· {text.length} chars</span>}
+              </span>
+              <button onClick={() => copy(label, text)} className={`${btn} bg-slate-800 text-slate-200`}>
+                {copied === label ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+            <textarea readOnly value={text} rows={Math.min(14, text.split('\n').length + 1)} className={`${input} font-mono text-xs`} />
+          </div>
+        ))}
+    </Card>
+  );
+}
+
 const input = 'min-h-[44px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500';
 const btn = 'min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40';
 
@@ -114,6 +168,8 @@ export function AdminPanel() {
         </div>
       </header>
       {status && <p className={`rounded-lg px-3 py-2 text-sm ${status.kind === 'ok' ? 'bg-emerald-950 text-emerald-200' : 'bg-rose-950 text-rose-200'}`}>{status.text}</p>}
+
+      <RecapCard />
 
       <Card title="Team names">
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => setTeams(((await api(`?view=teams&q=${encodeURIComponent(teamQ)}`)).teams as Json[]) ?? []), `Found teams for “${teamQ}”.`); }}>
