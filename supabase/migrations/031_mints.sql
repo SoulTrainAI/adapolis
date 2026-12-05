@@ -7,6 +7,7 @@
 --
 -- network: 'preprod' only for now. Mainnet minting is a hard checkpoint.
 -- Wallet-to-claim links stay private: no public read policy.
+-- Safe to run more than once. Deletes nothing.
 
 CREATE TABLE IF NOT EXISTS mints (
   id BIGSERIAL PRIMARY KEY,
@@ -35,6 +36,8 @@ CREATE INDEX IF NOT EXISTS idx_mints_status ON mints(status) WHERE status IN ('b
 
 ALTER TABLE mints ENABLE ROW LEVEL SECURITY;
 -- No public policies: reads and writes go through the service role.
+GRANT ALL ON mints TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE mints_id_seq TO service_role;
 
 -- The royalty (CIP-27) token minted once per policy.
 CREATE TABLE IF NOT EXISTS mint_policies (
@@ -50,3 +53,5 @@ CREATE TABLE IF NOT EXISTS mint_policies (
 ALTER TABLE mint_policies ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "mint_policies_select_public" ON mint_policies;
 CREATE POLICY "mint_policies_select_public" ON mint_policies FOR SELECT USING (true);
+GRANT ALL ON mint_policies TO service_role;
+GRANT SELECT ON mint_policies TO anon, authenticated;
