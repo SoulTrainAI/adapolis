@@ -200,7 +200,7 @@ export async function runFeeds(options: { apply: boolean }): Promise<FeedReport>
         const users = Array.from(new Set(Array.from(tags.values())));
         return {
           allowed_mentions: { users },
-          embeds: [{ url: `${SITE}/cardanathon`, color: COLORS.gold, description: recap.discord.slice(0, 4000) }],
+          embeds: [{ url: `${SITE}/cardanathon`, color: COLORS.gold, description: recap.discord.slice(0, 4000), image: { url: `${SITE}/api/cardanathon/recap?day=${recap.day}&w=${race.window}` } }],
           // Mentions inside embeds don't notify, so the tags go in the message itself.
           content: users.length ? users.map((u) => `<@${u}>`).join(' ') : undefined,
         };

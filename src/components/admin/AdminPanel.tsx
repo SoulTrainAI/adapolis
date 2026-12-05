@@ -57,6 +57,15 @@ function RecapCard() {
       {recap === undefined && !error && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
       {recap === null && <p className="text-sm text-slate-400">No recap yet: the race needs a full day with points.</p>}
       {recap && <p className="text-sm text-slate-400">Day {recap.day} of {recap.days}{recap.final ? ' · full time' : ''}. The Discord version posts to #season-feed on its own when feeds are on.</p>}
+      {recap && (
+        <div className="space-y-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, shown as is */}
+          <img src={`/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap.day}`} alt={`Cardanathon recap graphic, day ${recap.day}`} className="w-full rounded-lg border border-slate-700" />
+          <a href={`/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap.day}`} download={`cardanathon-day-${recap.day}.png`} className={`${btn} inline-flex bg-violet-600 text-white`}>
+            Download graphic
+          </a>
+        </div>
+      )}
       {blocks
         .filter((b): b is [string, string] => !!b[1])
         .map(([label, text]) => (

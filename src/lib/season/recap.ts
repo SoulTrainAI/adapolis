@@ -10,6 +10,7 @@ import { DAY_S, displayName, orderAt, type RaceEntrant } from './commentary';
 
 export interface RecapRacer extends RaceEntrant {
   points: number;
+  image?: string | null;
   /** X handle when the DRep lists one and allows tags. */
   x_handle: string | null;
 }
@@ -49,6 +50,20 @@ export interface DailyRecap {
   x_next: string | null;
   /** DReps named in the recap, so callers can add their own tags. */
   drep_ids: string[];
+  /** The numbers behind the text, for the recap graphic. */
+  facts: RecapFacts;
+}
+
+export interface RecapFacts {
+  /** Unix seconds the standings are taken at. */
+  end: number;
+  /** Top 10 at `end`, with rank at the start of the day and points gained during it. */
+  standings: Array<{ drep_id: string; name: string; image: string | null; points: number; gained: number; from: number; to: number }>;
+  movers: Mover[];
+  gap: number;
+  open: string[];
+  best_haul: number;
+  next: RecapInput['next'];
 }
 
 const SITE = 'https://adapolis.net/cardanathon';
@@ -220,6 +235,23 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
     x: x.join('\n'),
     x_reply: reply.join('\n'),
     x_next: xNext,
+    facts: {
+      end,
+      standings: standing.slice(0, 10).map((r, i) => ({
+        drep_id: r.drep_id,
+        name: name(r.drep_id),
+        image: byId.get(r.drep_id)!.image ?? null,
+        points: r.points,
+        gained: dayEvents(byId.get(r.drep_id)!).reduce((sum, e) => sum + e.pts, 0),
+        from: rankBefore.get(r.drep_id) ?? standing.length,
+        to: i + 1,
+      })),
+      movers,
+      gap,
+      open,
+      best_haul: bestHaul,
+      next,
+    },
     drep_ids: Array.from(new Set([leader.drep_id, second?.drep_id, third?.drep_id, ...streaks.map((s) => s.id), ...movers.map((m) => m.drep_id)].filter((v): v is string => !!v))),
   };
 }
