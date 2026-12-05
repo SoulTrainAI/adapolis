@@ -17,7 +17,8 @@ import { COLORS, guildId, listChannels, listRoles, type Channel, type Embed } fr
 import { alreadyPosted, postOnce } from './posts';
 import { ACTION_TAGS } from './server-config';
 import { getRace } from '@/lib/season/race';
-import { buildCommentary, DAY_S } from '@/lib/season/commentary';
+import { buildDailyRecap, lastFullDay } from '@/lib/season/recap';
+import { nextSeasonFor } from '@/lib/season/recap-data';
 import { tagOptOuts } from '@/lib/drep-profile/mentions';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 
@@ -187,43 +188,24 @@ export async function runFeeds(options: { apply: boolean }): Promise<FeedReport>
     },
   });
 
-  /* ---- Cardanathon: yesterday's commentary, once a day, tagging DReps who allow it ---- */
+  /* ---- Cardanathon: the daily commentator recap, once a day, tagging DReps who allow it ---- */
   const race = await getRace().catch(() => null);
-  if (race) {
-    const until = Math.min(race.now, race.ends_at);
-    const lastFullDay = Math.floor((until - race.starts_at) / DAY_S);
-    const lines = lastFullDay >= 1 ? buildCommentary(race.racers, { starts_at: race.starts_at, until, start_epoch: race.start_epoch }).filter((c) => c.day === lastFullDay) : [];
-    if (lines.length) {
-      jobs.push({
-        key: `commentary:${race.window}:${lastFullDay}`,
-        channel: 'season-feed',
-        build: async () => {
-          const shown = lines.slice(0, 8);
-          const tags = await taggableDReps(Array.from(new Set(shown.flatMap((l) => l.drep_ids))));
-          const text = shown.map((l) => {
-            const mentions = l.drep_ids.map((id) => tags.get(id)).filter((u): u is string => !!u).map((u) => `<@${u}>`);
-            return `• ${l.text}${mentions.length ? ` ${mentions.join(' ')}` : ''}`;
-          });
-          const top = race.racers.slice(0, 5).map((r, i) => `${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${r.name ?? `${r.drep_id.slice(0, 14)}…`} · ${r.points}`);
-          const users = Array.from(new Set(Array.from(tags.values())));
-          return {
-            allowed_mentions: { users },
-            embeds: [
-              {
-                title: `🎙️ Cardanathon day ${lastFullDay} · ${race.label}`,
-                url: `${SITE}/cardanathon`,
-                color: COLORS.gold,
-                description: clip(text.join('\n'), 3500),
-                fields: [{ name: 'Standings', value: top.join('\n') || '—' }],
-                footer: { text: 'Points come from voting, explaining and voting on time, never from how DReps vote.' },
-              },
-            ],
-            // Mentions inside embeds don't notify, so the tags also go in the message itself.
-            content: users.length ? users.map((u) => `<@${u}>`).join(' ') : undefined,
-          };
-        },
-      });
-    }
+  const recap = race ? buildDailyRecap({ ...race, next: await nextSeasonFor(race).catch(() => null) }, lastFullDay(race, race.now), race.now) : null;
+  if (race && recap) {
+    jobs.push({
+      key: `commentary:${race.window}:${recap.day}`,
+      channel: 'season-feed',
+      build: async () => {
+        const tags = await taggableDReps(recap.drep_ids);
+        const users = Array.from(new Set(Array.from(tags.values())));
+        return {
+          allowed_mentions: { users },
+          embeds: [{ url: `${SITE}/cardanathon`, color: COLORS.gold, description: recap.discord.slice(0, 4000) }],
+          // Mentions inside embeds don't notify, so the tags go in the message itself.
+          content: users.length ? users.map((u) => `<@${u}>`).join(' ') : undefined,
+        };
+      },
+    });
   }
 
   const draft = await draftSeason();
