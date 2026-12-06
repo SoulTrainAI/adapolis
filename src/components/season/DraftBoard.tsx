@@ -528,7 +528,7 @@ export function DraftBoard() {
                 and save before the roster lock.
               </p>
             )}
-            {!locked && !full && !fitsOnly && !affordableOnScreen && (
+            {!locked && !full && starsLeft > 0 && !fitsOnly && !affordableOnScreen && (
               <p className="text-xs text-amber-200">
                 Nothing on screen fits your {starsLeft} ★ left. Save with {picked.length} DRep{picked.length === 1 ? '' : 's'}, or{' '}
                 <button type="button" onClick={() => { setFitsOnly(true); setShown(PAGE); }} className="font-semibold underline">
