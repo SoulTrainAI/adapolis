@@ -109,7 +109,7 @@ export function DrepProfile({ drepId }: { drepId: string }) {
             Download card
           </a>
           <a
-            href={`https://x.com/intent/tweet?${new URLSearchParams({ text: `${cardName(card)}'s DRep card on @ADApolisdotnet`, url: `https://www.adapolis.net/dreps/${drepId}` })}`}
+            href={`https://x.com/intent/tweet?${new URLSearchParams({ text: `${cardName(card)}'s DRep card on @ADApolisdotnet`, url: 'https://www.adapolis.net' })}`}
             target="_blank"
             rel="noopener noreferrer"
             className="border border-slate-700 bg-slate-900 py-2 text-center text-slate-200 hover:border-violet-500 hover:text-white"

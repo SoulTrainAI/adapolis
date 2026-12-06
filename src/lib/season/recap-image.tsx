@@ -158,7 +158,7 @@ export async function renderRecapImage(race: RecapInput & { now: number }, recap
           <div style={{ display: 'flex', alignItems: 'center', fontWeight: 700 }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by Satori, not a page */}
             <img src={mark} alt="" width={32} height={32} style={{ marginRight: 12 }} />
-            adapolis.net/cardanathon
+            adapolis.net
           </div>
           <div style={{ display: 'flex', fontSize: 18, color: '#94a3b8' }}>Points for showing up, explaining and voting early. Never for how anyone votes.</div>
         </div>

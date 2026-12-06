@@ -66,8 +66,8 @@ export interface RecapFacts {
   next: RecapInput['next'];
 }
 
-const SITE = 'https://adapolis.net/cardanathon';
-const DRAFT = 'https://adapolis.net/draft';
+// Posts always point at the home page (Jason, 2026-12-05): one simple link, and visitors land on the front door first.
+const SITE = 'https://www.adapolis.net';
 
 function pick(options: string[], seed: string): string {
   let h = 0;
@@ -196,8 +196,7 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
     d.push(
       '',
       `🏟️ **Next up: the ${next.label}** kicks off ${final ? 'now' : `right after the whistle (${utcClock(next.starts_at)})`} and runs to ${utcDate(next.ends_at)}.`,
-      `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}.`,
-      `👉 ${DRAFT}`
+      `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}.`
     );
   }
   d.push('', `📊 ${race.field} DReps on the board. Points come from showing up, explaining and voting early, never from which way anyone votes.`, `👉 ${SITE}`);
@@ -223,7 +222,7 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
         '',
         `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}.`,
         '',
-        `Get your team in 👉 ${DRAFT}`,
+        `Get your team in 👉 ${SITE}`,
       ].join('\n')
     : null;
 

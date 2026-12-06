@@ -97,7 +97,7 @@ export async function renderRaceSnapshot(race: Race): Promise<ImageResponse> {
         <div style={{ display: 'flex', alignItems: 'center', position: 'absolute', left: 44, bottom: 26, fontSize: 20, color: '#cbd5e1', fontWeight: 700 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by Satori, not a page */}
           <img src={mark} alt="" width={28} height={28} style={{ marginRight: 10 }} />
-          adapolis.net/cardanathon
+          adapolis.net
         </div>
       </div>
     ),

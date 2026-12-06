@@ -22,7 +22,7 @@ function shareOnX(text: string, handles: Array<string | null | undefined>): stri
   const body = `${text}${tags ? ` ${tags}` : ''} #Cardanathon via @ADApolisdotnet`;
   // X counts the link as 23 characters; keep the whole post under 280.
   const clipped = body.length > 250 ? `${body.slice(0, 249)}…` : body;
-  return `https://x.com/intent/tweet?${new URLSearchParams({ text: clipped, url: 'https://www.adapolis.net/season' })}`;
+  return `https://x.com/intent/tweet?${new URLSearchParams({ text: clipped, url: 'https://www.adapolis.net' })}`;
 }
 import { Dashboard, useLayout } from './Dashboard';
 import { buildCommentary, DAY_S, displayName, orderAt, SHOWN, type CommentaryLine } from '@/lib/season/commentary';

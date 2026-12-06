@@ -69,7 +69,9 @@ describe('buildDailyRecap', () => {
     expect(live.final).toBe(false);
     expect(live.x).toContain('FINAL DAY');
     expect(live.x_next).toContain('PRESEASON kicks off right after the whistle');
-    expect(live.discord).toContain('adapolis.net/draft');
+    expect(live.discord).toContain('Rosters lock');
+    expect(live.x_next).toContain('https://www.adapolis.net');
+    expect(live.discord).not.toMatch(/adapolis\.net\/\w/);
     const done = buildDailyRecap({ ...race, next }, 30, race.ends_at + 60)!;
     expect(done.final).toBe(true);
     expect(done.discord).toContain('FULL TIME');
