@@ -335,7 +335,7 @@ export function DraftBoard() {
                         className={`min-h-[44px] w-full py-2 text-sm font-semibold disabled:opacity-40 ${
                           isPicked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-violet-600 text-white hover:bg-violet-500'
                         }`}
-                        title={!isPicked && !fits(d.drep_id) ? overBudget.replace('{n}', String(costOf(d.drep_id))) : undefined}
+                        title={isPicked ? undefined : full ? 'Your team is full: remove a DRep first' : !fits(d.drep_id) ? overBudget.replace('{n}', String(costOf(d.drep_id))) : undefined}
                       >
                         {isPicked ? 'Remove' : `Pick · ${costOf(d.drep_id)} ★`}
                       </button>
@@ -376,7 +376,7 @@ export function DraftBoard() {
                     className={`rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-40 ${
                       isPicked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-violet-600 text-white hover:bg-violet-500'
                     }`}
-                    title={!isPicked && !fits(d.drep_id) ? overBudget.replace('{n}', String(costOf(d.drep_id))) : undefined}
+                    title={isPicked ? undefined : full ? 'Your team is full: remove a DRep first' : !fits(d.drep_id) ? overBudget.replace('{n}', String(costOf(d.drep_id))) : undefined}
                   >
                     {isPicked ? 'Remove' : `Pick · ${costOf(d.drep_id)} ★`}
                   </button>
@@ -464,6 +464,11 @@ export function DraftBoard() {
               <p className="rounded-lg border border-rose-700/60 bg-rose-950/40 p-2 text-xs text-rose-200">
                 This team costs {spent} stars, over the {TEAM_STAR_BUDGET}-star limit that now applies. Swap a high-cost DRep for a cheaper one
                 and save before the roster lock.
+              </p>
+            )}
+            {!locked && full && !dirty && (
+              <p className="text-xs text-slate-300">
+                One team per wallet each season. To change it, remove a DRep (×) to make room, pick another, then save.
               </p>
             )}
             {locked ? (
