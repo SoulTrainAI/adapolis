@@ -56,27 +56,50 @@ export function DraftBoard() {
   const [dropTarget, setDropTarget] = useState<'team' | 'pool' | null>(null);
   const { cards } = useCards();
 
-  const load = useCallback(() => {
-    fetch('/api/fantasy/draft')
-      .then(async (r) => {
-        const body = (await r.json()) as Response & { signed_in?: boolean; error?: string };
-        if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
-        setData(body);
-        setSignedIn(body.signed_in ?? false);
-        if (body.enabled && body.roster) {
-          setPicked(body.roster.picks.map((p) => p.drep_id));
-          setTeamName(body.roster.team_name ?? '');
-          setInGlobal(body.roster.in_global !== false);
-        }
-      })
-      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)));
-  }, []);
+  const [wanted, setWanted] = useState<number | null>(null);
+
+  const load = useCallback(
+    (season: number | null = wanted, firstLoad = false) => {
+      fetch(`/api/fantasy/draft${season !== null ? `?season=${season}` : ''}`)
+        .then(async (r) => {
+          const body = (await r.json()) as Response & { signed_in?: boolean; error?: string };
+          if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
+          // On arrival during a season's late-join day: if you already have a team for it, open the next season's draft.
+          const open = body.enabled ? body.open_seasons ?? [] : [];
+          if (firstLoad && season === null && body.enabled && open.length > 1 && body.roster && Date.parse(open[0].starts_at) <= Date.now()) {
+            setWanted(open[1].season_number);
+            return;
+          }
+          setData(body);
+          setSignedIn(body.signed_in ?? false);
+          setMessage(null);
+          if (body.enabled && body.roster) {
+            setPicked(body.roster.picks.map((p) => p.drep_id));
+            setTeamName(body.roster.team_name ?? '');
+            setInGlobal(body.roster.in_global !== false);
+          } else {
+            setPicked([]);
+            setTeamName('');
+            setInGlobal(true);
+          }
+        })
+        .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)));
+    },
+    [wanted]
+  );
 
   useEffect(() => {
-    load();
-    window.addEventListener('adapolis:auth', load);
-    return () => window.removeEventListener('adapolis:auth', load);
-  }, [load]);
+    if (wanted !== null) load(wanted);
+  }, [wanted, load]);
+
+  useEffect(() => {
+    load(null, true);
+    const onAuth = () => load();
+    window.addEventListener('adapolis:auth', onAuth);
+    return () => window.removeEventListener('adapolis:auth', onAuth);
+    // Runs once on arrival; season switches load through the effect above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pool = useMemo(() => (data?.enabled ? data.pool : []), [data]);
   const byId = useMemo(() => new Map(pool.map((d) => [d.drep_id, d])), [pool]);
@@ -212,12 +235,12 @@ export function DraftBoard() {
       const res = await fetch('/api/fantasy/roster', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ team_name: teamName, drep_ids: picked, in_global: inGlobal }),
+        body: JSON.stringify({ team_name: teamName, drep_ids: picked, in_global: inGlobal, season_number: data?.season.season_number }),
       });
       const body = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
       setMessage({ kind: 'ok', text: 'Team saved. You can change it until rosters lock.' });
-      load();
+      load(data?.season.season_number ?? null);
     } catch (e) {
       setMessage({ kind: 'error', text: e instanceof Error ? e.message : String(e) });
     } finally {
@@ -232,6 +255,27 @@ export function DraftBoard() {
           {seasonLabel(season.season_number)} · epochs {season.start_epoch}–{season.end_epoch}
         </p>
         <h1 className="text-4xl font-bold text-white">Draft your team</h1>
+        {(data.open_seasons ?? []).length > 1 && (
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Season to draft">
+            {(data.open_seasons ?? []).map((o) => {
+              const active = o.season_number === season.season_number;
+              const live = Date.parse(o.starts_at) <= now;
+              return (
+                <button
+                  key={o.season_number}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setWanted(o.season_number)}
+                  className={`min-h-[44px] rounded-lg px-4 py-2 text-sm font-semibold ${active ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`}
+                >
+                  {seasonLabel(o.season_number)} ·{' '}
+                  {live ? `late entry, locks in ${formatDistanceToNowStrict(new Date(o.draft_locks_at))}` : `starts ${format(new Date(o.starts_at), 'd MMM')}`}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <LiveTeam />
         {signedIn && <EligibilityNote />}
         <p className="text-slate-300">

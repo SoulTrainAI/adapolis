@@ -4,10 +4,13 @@ import { getDraftData } from '@/lib/season/fantasy';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+/** GET ?season=N → the draft for an open season (the earliest open one by default). */
+export async function GET(request: Request) {
   const stakeAddress = currentStakeAddress();
+  const raw = new URL(request.url).searchParams.get('season');
+  const wanted = raw && /^\d{1,3}$/.test(raw) ? Number(raw) : undefined;
   try {
-    const data = await getDraftData(stakeAddress);
+    const data = await getDraftData(stakeAddress, wanted);
     return NextResponse.json({ enabled: data !== null, signed_in: stakeAddress !== null, ...(data ?? {}) });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

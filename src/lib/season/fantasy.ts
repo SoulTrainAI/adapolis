@@ -52,18 +52,31 @@ function seasonFor(seasonNumber: number, launchWindow: number): DraftSeason {
  * The season people can draft for now: the earliest season whose lock is
  * still ahead. Null only when SEASON_ONE_START_EPOCH is "off".
  */
-export async function draftSeason(now = new Date()): Promise<(DraftSeason & { reference_window: number }) | null> {
+export async function draftSeason(now = new Date(), wanted?: number): Promise<(DraftSeason & { reference_window: number }) | null> {
+  const open = await openDraftSeasons(now);
+  if (!open.length) return null;
+  if (wanted === undefined) return open[0];
+  return open.find((s) => s.season_number === wanted) ?? null;
+}
+
+/**
+ * Every season open for drafting (Jason, 2026-12-05: you can draft the next season any time
+ * before it starts). That's the earliest season whose lock is still ahead and, once that one
+ * has started (its late-join day), the season after it too.
+ */
+export async function openDraftSeasons(now = new Date()): Promise<Array<DraftSeason & { reference_window: number }>> {
   const launch = seasonOneStartEpoch();
-  if (launch === null) return null;
+  if (launch === null) return [];
   const launchWindow = windowForEpoch(launch);
   const currentWindow = windowForEpoch(await fetchCurrentEpoch());
-  // Season 0 is the Preseason: playable before Season 1, never minted.
+  // Season 0 is the Preseason: playable before Season 1, minted on testnet only.
   let n = Math.max(0, currentWindow - launchWindow + 1);
   while (new Date(seasonFor(n, launchWindow).draft_locks_at) <= now) n++;
-  const season = seasonFor(n, launchWindow);
+  const seasons = [seasonFor(n, launchWindow)];
+  if (new Date(seasons[0].starts_at) <= now) seasons.push(seasonFor(n + 1, launchWindow));
   // Multipliers are scaled on the latest finished window, so they hold still while people
   // draft, even when drafting opens weeks before the season.
-  return { ...season, reference_window: Math.min(season.grid_window, currentWindow) - 1 };
+  return seasons.map((season) => ({ ...season, reference_window: Math.min(season.grid_window, currentWindow) - 1 }));
 }
 
 /** Creates the season row on first use; rosters reference it. */
@@ -136,6 +149,8 @@ export interface DraftData {
   roster: Roster | null;
   /** The wallet's teams for other seasons that haven't finished (e.g. Season 1 while drafting the Preseason). */
   saved_teams: SavedTeam[];
+  /** Seasons you can draft for right now: the one shown, and the next one while this one's late-join day runs. */
+  open_seasons: Array<Pick<DraftSeason, 'season_number' | 'starts_at' | 'draft_locks_at' | 'ends_at'>>;
 }
 
 async function otherTeams(stakeAddress: string, exceptSeason: number): Promise<SavedTeam[]> {
@@ -225,8 +240,9 @@ async function costsById(): Promise<Map<string, number>> {
   return new Map(cards.map((c) => [c.drep_id, c.draft_cost ?? 1]));
 }
 
-export async function getDraftData(stakeAddress: string | null): Promise<DraftData | null> {
-  const season = await draftSeason();
+export async function getDraftData(stakeAddress: string | null, wanted?: number): Promise<DraftData | null> {
+  const open = await openDraftSeasons();
+  const season = wanted === undefined ? open[0] : open.find((s) => s.season_number === wanted) ?? open[0];
   if (!season) return null;
   const [{ reference, scale }, dreps, counts, roster] = await Promise.all([
     draftScale(season),
@@ -272,6 +288,7 @@ export async function getDraftData(stakeAddress: string | null): Promise<DraftDa
     pool,
     roster,
     saved_teams,
+    open_seasons: open.map((o) => ({ season_number: o.season_number, starts_at: o.starts_at, draft_locks_at: o.draft_locks_at, ends_at: o.ends_at })),
   };
 }
 
@@ -286,9 +303,14 @@ export class DraftError extends Error {
  * save keep their slot and their original multiplier; new picks are
  * snapshotted now. One upsert, so the roster is never left half-written.
  */
-export async function saveRoster(stakeAddress: string, input: { team_name: string | null; drep_ids: string[]; in_global?: boolean }): Promise<Roster> {
-  const season = await draftSeason();
-  if (!season) throw new DraftError('Drafting opens when Season 1 is scheduled.', 409);
+export async function saveRoster(
+  stakeAddress: string,
+  input: { team_name: string | null; drep_ids: string[]; in_global?: boolean; season_number?: number }
+): Promise<Roster> {
+  const season = await draftSeason(new Date(), input.season_number);
+  if (!season) {
+    throw new DraftError(input.season_number === undefined ? 'Drafting opens when Season 1 is scheduled.' : 'That season isn’t open for drafting. Reload the page to see which seasons are.', 409);
+  }
   if (Date.now() >= new Date(season.draft_locks_at).getTime()) {
     throw new DraftError('This season’s rosters are locked. Draft again when the next season opens.', 409);
   }

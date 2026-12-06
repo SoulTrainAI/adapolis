@@ -16,6 +16,7 @@ const Body = z.object({
     .default(null),
   drep_ids: z.array(z.string().regex(/^drep1[02-9ac-hj-np-z]{20,80}$/)).length(ROSTER_SIZE),
   in_global: z.boolean().optional(),
+  season_number: z.number().int().min(0).max(999).optional(),
 });
 
 export async function POST(request: Request) {

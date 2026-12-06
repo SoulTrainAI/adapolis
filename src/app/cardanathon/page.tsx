@@ -7,6 +7,7 @@ import { POINT_RULES, SEASON_LENGTH_EPOCHS, epochStart, seasonLabel, seasonOneSt
 import { ScoreboardClient } from '@/components/scoreboard/ScoreboardClient';
 import { SeasonTabs } from '@/components/season/SeasonTabs';
 import { Cardanathon } from '@/components/season/Cardanathon';
+import { MyTeam } from '@/components/season/MyTeam';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,7 @@ function stage(race: Race): string {
       : `Warm-up race. The Preseason, the first season you can draft and play, starts ${fmt(launch - SEASON_LENGTH_EPOCHS)}. Season 1 and the Genesis DRep All-Stars start ${fmt(launch)}.`;
   }
   if (race.season === 0) {
-    return `Preseason: draft, play and win for real, with test DRep All-Star cards that are never minted. Season 1 and the Genesis set start ${launch !== null ? fmt(launch) : 'soon'}.`;
+    return `Preseason: draft, play and win for real, with test DRep All-Star cards minted on testnet only. Season 1 and the Genesis set start ${launch !== null ? fmt(launch) : 'soon'}.`;
   }
   return race.season === 1
     ? 'Season 1: the top 10 DReps become the Genesis DRep All-Stars.'
@@ -51,6 +52,8 @@ export default async function SeasonPage() {
     <div className="min-h-screen bg-brand-navy px-4 py-12 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1440px] space-y-8">
         <SeasonTabs active="standings" />
+
+        <MyTeam />
 
         <header className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-[radial-gradient(120%_120%_at_0%_0%,rgba(251,191,36,0.18),transparent_55%),radial-gradient(120%_120%_at_100%_100%,rgba(139,92,246,0.25),transparent_55%)] p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.2em]">
