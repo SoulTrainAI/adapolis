@@ -48,6 +48,7 @@ export function DraftBoard() {
   const [inGlobal, setInGlobal] = useState(true);
   const [spec, setSpec] = useState<FilterSpec>(DRAFT_DEFAULTS);
   const [activeOnly, setActiveOnly] = useState(true);
+  const [fitsOnly, setFitsOnly] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -130,6 +131,10 @@ export function DraftBoard() {
   const spent = picked.reduce((sum, id) => sum + costOf(id), 0);
   const fits = (id: string) => picked.includes(id) || spent + costOf(id) <= TEAM_STAR_BUDGET;
   const overBudget = `Over budget: this DRep costs ${'{n}'} stars and your team has ${TEAM_STAR_BUDGET - spent} left.`;
+  const starsLeft = TEAM_STAR_BUDGET - spent;
+  // The default sort puts the priciest DReps first, so with a few stars left nothing on screen fits; this filter shows what does.
+  const listed = fitsOnly ? filtered.filter((d) => fits(d.drep_id)) : filtered;
+  const affordableOnScreen = filtered.slice(0, shown).some((d) => !picked.includes(d.drep_id) && fits(d.drep_id));
   const savedIds = (data.roster?.picks ?? []).map((p) => p.drep_id).sort().join();
   const dirty =
     picked.slice().sort().join() !== savedIds ||
@@ -279,7 +284,7 @@ export function DraftBoard() {
             }}
             cards={poolCards}
             defaults={DRAFT_DEFAULTS}
-            resultCount={filtered.length}
+            resultCount={listed.length}
             optionalStats={['drafted_by']}
           />
           <div className="-mt-3 flex flex-wrap items-center gap-2">
@@ -287,6 +292,19 @@ export function DraftBoard() {
               <input type="checkbox" checked={activeOnly} onChange={(e) => setActiveOnly(e.target.checked)} />
               Voted last season
             </label>
+            {!locked && (
+              <label className="flex items-center gap-2 text-sm text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={fitsOnly}
+                  onChange={(e) => {
+                    setFitsOnly(e.target.checked);
+                    setShown(PAGE);
+                  }}
+                />
+                Fits my budget ({starsLeft} ★ left)
+              </label>
+            )}
             <div className="flex overflow-hidden rounded-lg border border-slate-700" role="group" aria-label="View">
               {(
                 [
@@ -313,7 +331,7 @@ export function DraftBoard() {
 
           {view === 'cards' && (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-              {filtered.slice(0, shown).map((d) => {
+              {listed.slice(0, shown).map((d) => {
                 const isPicked = picked.includes(d.drep_id);
                 return (
                   <div
@@ -348,7 +366,7 @@ export function DraftBoard() {
           )}
 
           <ul className={view === 'list' ? 'space-y-2' : 'hidden'}>
-            {(view === 'list' ? filtered.slice(0, shown) : []).map((d) => {
+            {(view === 'list' ? listed.slice(0, shown) : []).map((d) => {
               const isPicked = picked.includes(d.drep_id);
               return (
                 <li
@@ -384,9 +402,9 @@ export function DraftBoard() {
               );
             })}
           </ul>
-          {filtered.length > shown && (
+          {listed.length > shown && (
             <button type="button" onClick={() => setShown((n) => n + PAGE)} className="text-sm text-violet-300 hover:text-violet-200">
-              Show {Math.min(PAGE, filtered.length - shown)} more
+              Show {Math.min(PAGE, listed.length - shown)} more
             </button>
           )}
         </section>
@@ -466,6 +484,14 @@ export function DraftBoard() {
                 and save before the roster lock.
               </p>
             )}
+            {!locked && !full && !fitsOnly && !affordableOnScreen && (
+              <p className="text-xs text-amber-200">
+                Nothing on screen fits your {starsLeft} ★ left.{' '}
+                <button type="button" onClick={() => { setFitsOnly(true); setShown(PAGE); }} className="font-semibold underline">
+                  Show DReps I can afford
+                </button>
+              </p>
+            )}
             {!locked && full && !dirty && (
               <p className="text-xs text-slate-300">
                 One team per wallet each season. To change it, remove a DRep (×) to make room, pick another, then save.
@@ -483,7 +509,7 @@ export function DraftBoard() {
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-2 font-semibold text-white hover:bg-violet-500 disabled:opacity-40"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {data.roster ? (dirty ? 'Save changes' : 'Saved') : 'Save team'}
+                {!full ? `Pick ${ROSTER_SIZE - picked.length} more to save` : data.roster ? (dirty ? 'Save changes' : 'Saved') : 'Save team'}
               </button>
             )}
             {message && <p className={`text-sm ${message.kind === 'ok' ? 'text-emerald-300' : 'text-red-300'}`}>{message.text}</p>}
