@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { currentStakeAddress } from '@/lib/auth/current';
 import { isSameOriginJson } from '@/lib/auth/same-origin';
-import { DraftError, ROSTER_SIZE, saveRoster } from '@/lib/season/fantasy';
+import { DraftError, MIN_ROSTER, ROSTER_SIZE, saveRoster } from '@/lib/season/fantasy';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,7 @@ const Body = z.object({
     .transform((v) => (v === '' ? null : v))
     .nullable()
     .default(null),
-  drep_ids: z.array(z.string().regex(/^drep1[02-9ac-hj-np-z]{20,80}$/)).length(ROSTER_SIZE),
+  drep_ids: z.array(z.string().regex(/^drep1[02-9ac-hj-np-z]{20,80}$/)).min(MIN_ROSTER).max(ROSTER_SIZE),
   in_global: z.boolean().optional(),
   season_number: z.number().int().min(0).max(999).optional(),
 });
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: `Send a team name (up to 40 characters) and exactly ${ROSTER_SIZE} DRep IDs.` },
+      { error: `Send a team name (up to 40 characters) and ${MIN_ROSTER} to ${ROSTER_SIZE} DRep IDs.` },
       { status: 400 }
     );
   }

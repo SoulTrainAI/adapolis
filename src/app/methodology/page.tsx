@@ -393,7 +393,7 @@ export default function MethodologyPage() {
 
         <Section id="game" n={next()} title="The game">
           <P>
-            Pick {ROSTER_SIZE} DReps before each season; your team scores the
+            Pick up to {ROSTER_SIZE} DReps before each season; your team scores the
             season points they earn. The full rules, in order:
           </P>
           <Bullets
@@ -401,7 +401,7 @@ export default function MethodologyPage() {
               <>
                 <strong>Seasons:</strong> {SEASON_LENGTH_EPOCHS} epochs each. The
                 Preseason (epochs 672–677, from 5 December 2026) is fully playable
-                but its DRep All-Star cards are tests, never minted. Season 1 is epochs
+                but its DRep All-Star cards are tests, minted on testnet only. Season 1 is epochs
                 678–683 (from 4 January 2027); each season follows straight on.
               </>,
               <>
@@ -410,8 +410,8 @@ export default function MethodologyPage() {
                 team per wallet per season.
               </>,
               <>
-                <strong>Draft {ROSTER_SIZE} different DReps</strong>, any
-                registered DRep, within a 10-star Draft Cost. Stars = Projected
+                <strong>Draft 1 to {ROSTER_SIZE} different DReps</strong>, any
+                registered DRep, within a 10-star Draft Cost. Fewer, pricier picks are a valid strategy; empty slots simply score nothing. Stars = Projected
                 Points ÷ (99th-percentile projection among active DReps ÷ 5),
                 rounded up, from 1 to 5; DReps with no projection cost 1. The
                 scale resets every season, and a pick&apos;s cost locks when

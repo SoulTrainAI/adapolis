@@ -21,6 +21,8 @@ import { MAX_STARS, teamCost, TEAM_STAR_BUDGET } from './draft-cost';
 export { epochStart };
 
 export const ROSTER_SIZE = 5;
+/** Teams may have fewer than 5 DReps (Jason, 2026-12-05): spend the stars on fewer, pricier picks and score with fewer. */
+export const MIN_ROSTER = 1;
 const DRAFT_LOCK_MS = 24 * 60 * 60 * 1000;
 
 export interface DraftSeason {
@@ -315,7 +317,7 @@ export async function saveRoster(
     throw new DraftError('This season’s rosters are locked. Draft again when the next season opens.', 409);
   }
   const ids = Array.from(new Set(input.drep_ids));
-  if (ids.length !== ROSTER_SIZE) throw new DraftError(`Pick exactly ${ROSTER_SIZE} different DReps.`, 400);
+  if (ids.length < MIN_ROSTER || ids.length > ROSTER_SIZE) throw new DraftError(`Pick between ${MIN_ROSTER} and ${ROSTER_SIZE} different DReps.`, 400);
 
   const { data: dreps, error: drepError } = await supabaseAdmin
     .from('dreps')
@@ -396,6 +398,10 @@ export async function saveRoster(
       .upsert(rows.map((row) => Object.fromEntries(Object.entries(row).filter(([k]) => k !== 'draft_cost'))), { onConflict: 'roster_id,slot' }));
   }
   if (picksError) throw new Error(`Couldn't save your picks: ${picksError.message}. Your previous roster is unchanged; try again.`);
+  // A smaller team than before: clear the slots no pick fills any more (after the upsert, so a failed save leaves the old team whole).
+  const filled = rows.map((r) => r.slot);
+  const { error: clearError } = await supabaseAdmin.from('fantasy_roster_picks').delete().eq('roster_id', rosterId).not('slot', 'in', `(${filled.join(',')})`);
+  if (clearError) throw new Error(`Couldn't remove the DReps you dropped: ${clearError.message}. Reload the page to check your team, then save again.`);
 
   console.log(JSON.stringify({ event: 'roster_saved', season: season.season_number, stake_address: stakeAddress, kept: kept.length }));
   clearLeaderboardCache();

@@ -34,7 +34,7 @@ const FEATURES: Array<{ href: string; title: string; body: ReactNode }> = [
   {
     href: "/draft",
     title: "Draft Teams",
-    body: "Free to play. Draft 5 DReps each season within a 10-star budget and score their season points.",
+    body: "Free to play. Draft up to 5 DReps each season within a 10-star budget and score their season points.",
   },
   {
     href: "/leagues",
@@ -203,7 +203,7 @@ export default function AboutPage() {
         <section id="game" className="mb-12 space-y-4 text-slate-300 leading-relaxed scroll-mt-24">
           <H2>The game</H2>
           <p>
-            Pick five DReps before each season starts. Your team scores the season points those DReps earn for doing the
+            Pick up to five DReps before each season starts. Your team scores the season points those DReps earn for doing the
             job. Read the stats, spot the reliable DReps before everyone else does, and climb the Team Leaderboard.
           </p>
 
@@ -277,7 +277,7 @@ export default function AboutPage() {
             items={[
               <>
                 <B>Card NFTs of your picks:</B> if your team finishes in the top 10% of qualifying teams (at least 25 teams), you can
-                mint the card of each of your 5 DReps: their DRep All-Star if they finished top 10, their Season Card otherwise. The top
+                mint the card of each DRep on your team: their DRep All-Star if they finished top 10, their Season Card otherwise. The top
                 10 teams mint 2 of each (below).
               </>,
               <>

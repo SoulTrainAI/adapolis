@@ -279,7 +279,7 @@ export function DraftBoard() {
         <LiveTeam />
         {signedIn && <EligibilityNote />}
         <p className="text-slate-300">
-          Pick {ROSTER_SIZE} DReps. Your team scores their season points: voting, explaining votes and voting on time,
+          Pick up to {ROSTER_SIZE} DReps. Your team scores their season points: voting, explaining votes and voting on time,
           never which way they vote. Points are never taken away.
         </p>
         <p className="text-sm text-slate-400">
@@ -530,15 +530,20 @@ export function DraftBoard() {
             )}
             {!locked && !full && !fitsOnly && !affordableOnScreen && (
               <p className="text-xs text-amber-200">
-                Nothing on screen fits your {starsLeft} ★ left.{' '}
+                Nothing on screen fits your {starsLeft} ★ left. Save with {picked.length} DRep{picked.length === 1 ? '' : 's'}, or{' '}
                 <button type="button" onClick={() => { setFitsOnly(true); setShown(PAGE); }} className="font-semibold underline">
-                  Show DReps I can afford
+                  show DReps you can afford
                 </button>
               </p>
             )}
             {!locked && full && !dirty && (
               <p className="text-xs text-slate-300">
                 One team per wallet each season. To change it, remove a DRep (×) to make room, pick another, then save.
+              </p>
+            )}
+            {!locked && picked.length > 0 && !full && (
+              <p className="text-xs text-slate-300">
+                Teams can have 1 to {ROSTER_SIZE} DReps. Fewer DReps means fewer players scoring for you.
               </p>
             )}
             {locked ? (
@@ -549,11 +554,11 @@ export function DraftBoard() {
               <button
                 type="button"
                 onClick={save}
-                disabled={!full || saving || !dirty || spent > TEAM_STAR_BUDGET}
+                disabled={picked.length === 0 || saving || !dirty || spent > TEAM_STAR_BUDGET}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-2 font-semibold text-white hover:bg-violet-500 disabled:opacity-40"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {!full ? `Pick ${ROSTER_SIZE - picked.length} more to save` : data.roster ? (dirty ? 'Save changes' : 'Saved') : 'Save team'}
+                {picked.length === 0 ? 'Pick at least 1 DRep' : data.roster ? (dirty ? 'Save changes' : 'Saved') : 'Save team'}
               </button>
             )}
             {message && <p className={`text-sm ${message.kind === 'ok' ? 'text-emerald-300' : 'text-red-300'}`}>{message.text}</p>}

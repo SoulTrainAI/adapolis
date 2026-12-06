@@ -17,7 +17,7 @@ Words we use: "the game" (never "fantasy"), "team", "season", "DReps … they/th
 
 ### 1.1 What it is
 
-Pick five DReps before each season starts. Your team scores the season points
+Pick up to five DReps before each season starts (one to five; Jason, 2026-12-05: fewer, pricier picks are allowed and empty slots score nothing). Your team scores the season points
 those DReps earn for doing the job: voting, explaining their votes, voting
 early, keeping a streak. The best team at the end of the season wins.
 
