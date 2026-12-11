@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDailyRecap, lastFullDay, type RecapInput, type RecapRacer } from './recap';
+import { buildDailyRecap, closingCta, lastFullDay, type RecapInput, type RecapRacer } from './recap';
 import { X_LIMIT, xLength } from './x-length';
 import type { PointEvent } from './points';
 
@@ -55,7 +55,7 @@ describe('buildDailyRecap', () => {
     expect(moves).toContain('1 DRep let an action close');
     expect(stakes).toContain('1 governance action still open: one more chance to climb');
     expect(stakes).toMatch(/Season ends Feb 14 \(08:00 UTC\)/);
-    expect(link).toContain('https://www.adapolis.net');
+    expect(link).toBe(closingCta(false));
     expect(r.drep_ids).toEqual(expect.arrayContaining(['drep1a', 'drep1b', 'drep1c']));
   });
 
@@ -78,7 +78,8 @@ describe('buildDailyRecap', () => {
     const live = buildDailyRecap({ ...race, next }, 30, race.ends_at - 3600)!;
     expect(live.final).toBe(false);
     expect(live.x_thread[0]).toContain('FINAL DAY');
-    expect(live.x_thread.at(-1)).toContain('PRESEASON kicks off right after the whistle');
+    expect(live.x_thread.at(-2)).toContain('PRESEASON kicks off right after the whistle');
+    expect(live.x_thread.at(-1)).toContain('Follow @ADApolisdotnet');
     expect(live.discord).toContain('Rosters lock');
     expect(live.x_thread.at(-1)).toContain('https://www.adapolis.net');
     expect(live.discord).not.toMatch(/adapolis\.net\/\w/);
@@ -87,7 +88,8 @@ describe('buildDailyRecap', () => {
     expect(done.discord).toContain('FULL TIME');
     expect(done.discord).toContain('🏆 **Alpha** takes the Season 2');
     expect(done.x_thread[0]).toContain('FULL TIME! Alpha wins the Season 2');
-    expect(done.x_thread.at(-1)).toContain('PRESEASON is live');
+    expect(done.x_thread.at(-2)).toContain('PRESEASON is live');
+    expect(done.x_thread.at(-1)).toContain('Follow @ADApolisdotnet');
     expect(buildDailyRecap({ ...race, next }, 10, S + 11 * DAY)!.x_thread.join('\n')).not.toContain('PRESEASON');
   });
 
@@ -98,6 +100,23 @@ describe('buildDailyRecap', () => {
       racers: [long('drep1x', 'The Extremely Long Named DRep Collective 🌍🌱', 90), long('drep1y', 'Another Very Long DRep Name Indeed ✨✨', 85), long('drep1z', 'Third Place With A Long Name Too 🚀', 80), ...race.racers],
     };
     for (const day of [1, 2, 30]) for (const post of buildDailyRecap(crowded, day, S + 31 * DAY)!.x_thread) expect(xLength(post)).toBeLessThanOrEqual(X_LIMIT);
+  });
+
+  it('always ends with the call to action, and adds the NFT collection only once it is live', () => {
+    for (const day of [1, 2, 29, 30]) {
+      const thread = buildDailyRecap({ ...race, nfts_live: false }, day, S + 31 * DAY)!.x_thread;
+      expect(thread.at(-1)).toBe(closingCta(false));
+    }
+    expect(closingCta(false)).not.toContain('NFT');
+    expect(buildDailyRecap({ ...race, nfts_live: true }, 2, S + 3 * DAY)!.x_thread.at(-1)).toContain('🖼️ Explore the NFT collection');
+    for (const live of [false, true]) {
+      const cta = closingCta(live);
+      expect(cta).toContain('Follow @ADApolisdotnet');
+      expect(cta).toContain('https://www.adapolis.net');
+      expect(cta).toContain('DRep Match-maker quiz');
+      expect(cta).toContain('Play Cardanathon for free');
+      expect(xLength(cta)).toBeLessThanOrEqual(X_LIMIT);
+    }
   });
 
   it('says when one vote could flip the lead, and calls a dead heat', () => {

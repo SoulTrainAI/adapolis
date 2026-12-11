@@ -8,6 +8,7 @@
 
 import { DAY_S, displayName, orderAt, type RaceEntrant } from './commentary';
 import { X_LIMIT, xLength } from './x-length';
+import { X_HANDLE } from '@/lib/site/social';
 
 export interface RecapRacer extends RaceEntrant {
   points: number;
@@ -25,6 +26,8 @@ export interface RecapInput {
   proposals: Record<string, { title: string | null; open: boolean }>;
   /** The season that can be drafted now, when it starts after this one: adds a draft call to action near the end. */
   next?: { label: string; starts_at: number; locks_at: number; ends_at: number } | null;
+  /** The NFT collection is public, so the closing call to action can point to it. Defaults to whether its WayUp link is set. */
+  nfts_live?: boolean;
 }
 
 export interface Mover {
@@ -275,26 +278,17 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
     thread.push(stakes.join('\n'));
   }
 
-  thread.push(
-    next
-      ? [
-          `🏟️ Next up: the ${next.label.toUpperCase()} ${final ? 'is live' : `kicks off right after the whistle (${utcClock(next.starts_at)})`} and runs to ${utcDate(next.ends_at)}.`,
-          '',
-          `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}.`,
-          '',
-          `Get your team in 👉 ${SITE}`,
-        ].join('\n')
-      : final
-        ? `Full results, every DRep's card and the replay 👉 ${SITE}`
-        : pick(
-            [
-              `Watch the race live, see how your DRep is doing, or find one who votes like you 👉 ${SITE}`,
-              `Is your DRep in the race? Check their card and the live standings 👉 ${SITE}`,
-              `Follow the full race and every DRep's card 👉 ${SITE}`,
-            ],
-            seed + 'c'
-          )
-  );
+  if (next) {
+    thread.push(
+      [
+        `🏟️ Next up: the ${next.label.toUpperCase()} ${final ? 'is live' : `kicks off right after the whistle (${utcClock(next.starts_at)})`} and runs to ${utcDate(next.ends_at)}.`,
+        '',
+        `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}. Get your team in at the link below 👇`,
+      ].join('\n')
+    );
+  }
+  // Every thread ends with the same call to action (Jason, 2026-12-11); the NFT line joins once the collection is public.
+  thread.push(closingCta(race.nfts_live ?? !!process.env.NEXT_PUBLIC_WAYUP_COLLECTION_URL));
 
   return {
     day,
@@ -321,6 +315,19 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
     },
     drep_ids: Array.from(new Set([leader.drep_id, second?.drep_id, third?.drep_id, ...streaks.map((s) => s.id), ...movers.map((m) => m.drep_id)].filter((v): v is string => !!v))),
   };
+}
+
+/** Last post of every X thread: follow, then what to do on the site. */
+export function closingCta(nftsLive: boolean): string {
+  return [
+    `📣 Follow ${X_HANDLE} for daily Cardano governance updates`,
+    '',
+    `On ${SITE}:`,
+    '🔎 Deep-dive on every DRep',
+    '💘 Take the DRep Match-maker quiz to find the DRep who shares your values',
+    '🏁 Play Cardanathon for free',
+    ...(nftsLive ? ['🖼️ Explore the NFT collection'] : []),
+  ].join('\n');
 }
 
 /** The last finished day of the race (the final day once it has ended); 0 before day 1 is over. */
