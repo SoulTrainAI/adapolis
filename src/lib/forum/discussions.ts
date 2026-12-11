@@ -55,7 +55,7 @@ export interface ForumDiscussion {
 // ---------- fetching ----------
 
 let lastRequest = 0;
-async function forumJson(path: string): Promise<unknown> {
+export async function forumJson(path: string): Promise<unknown> {
   const wait = lastRequest + REQUEST_SPACING_MS - Date.now();
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   lastRequest = Date.now();

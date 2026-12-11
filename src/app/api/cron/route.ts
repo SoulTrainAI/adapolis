@@ -29,6 +29,7 @@ import { refreshForumDiscussions } from '@/lib/forum/discussions';
 import { discordConfigured } from '@/lib/discord/rest';
 import { runFeeds } from '@/lib/discord/feeds';
 import { runOverviews } from '@/lib/overview/generate';
+import { outreachDue, runOutreachScan } from '@/lib/outreach/scan';
 
 const STATEMENT_INTERVAL_HOURS: Record<string, number> = { on: 0, daily: 24, weekly: 168 };
 
@@ -213,6 +214,16 @@ async function runPipeline(): Promise<void> {
       } catch (error) {
         demoteError();
         console.error(JSON.stringify({ event: 'cron_step_overviews_failed', error: error instanceof Error ? error.message : String(error) }));
+      }
+    }
+
+    // Conversation finder: drafts replies for the admin panel, never posts. Opt-in (AI spend), every OUTREACH_INTERVAL_HOURS (default 12).
+    if (process.env.OUTREACH === 'on' && process.env.ANTHROPIC_API_KEY) {
+      try {
+        if (await outreachDue()) await step('outreach_scan', () => runOutreachScan());
+      } catch (error) {
+        demoteError();
+        console.error(JSON.stringify({ event: 'cron_step_outreach_failed', error: error instanceof Error ? error.message : String(error) }));
       }
     }
 

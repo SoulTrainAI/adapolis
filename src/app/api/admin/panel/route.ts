@@ -10,6 +10,7 @@ import { getCardArt } from '@/lib/art/card-art';
 import { getRace } from '@/lib/season/race';
 import { buildDailyRecap, lastFullDay } from '@/lib/season/recap';
 import { nextSeasonFor } from '@/lib/season/recap-data';
+import { listLeads, redraftLead, runOutreachScan, updateLead } from '@/lib/outreach/scan';
 import {
   editUnclaimedProfile,
   logAction,
@@ -27,7 +28,7 @@ export const dynamic = 'force-dynamic';
 
 const forbidden = () => NextResponse.json({ error: 'Admins only. Sign in with a wallet listed in ADMIN_STAKE_ADDRESSES.' }, { status: 403 });
 
-/** GET ?view=me|teams|leagues|profile|log|reports|recap&q=… (recap: &day=today for the day so far) */
+/** GET ?view=me|teams|leagues|profile|log|reports|recap|outreach&q=… (recap: &day=today for the day so far; outreach: &status=new|replied|dismissed) */
 export async function GET(request: Request) {
   const admin = currentAdmin();
   const params = new URL(request.url).searchParams;
@@ -48,6 +49,10 @@ export async function GET(request: Request) {
       const day = params.get('day') === 'today' ? Math.min(full + 1, days) : full;
       const recap = buildDailyRecap({ ...race, next: await nextSeasonFor(race).catch(() => null) }, day, race.now);
       return NextResponse.json({ recap, full_day: full, today: Math.min(full + 1, days) });
+    }
+    if (view === 'outreach') {
+      const status = params.get('status');
+      return NextResponse.json(await listLeads(status === 'replied' || status === 'dismissed' ? status : 'new'));
     }
     if (view === 'audience') {
       const kind = params.get('kind');
@@ -84,6 +89,14 @@ const Body = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('generate_overview'), drep_id: z.string().regex(/^drep1[02-9ac-hj-np-z]{20,100}$/) }),
   z.object({ action: z.literal('resolve_report'), id: z.number().int().positive(), accept: z.boolean() }),
+  z.object({ action: z.literal('outreach_scan') }),
+  z.object({
+    action: z.literal('outreach_update'),
+    id: z.number().int().positive(),
+    status: z.enum(['new', 'replied', 'dismissed']).optional(),
+    draft: z.string().max(4000).optional(),
+  }),
+  z.object({ action: z.literal('outreach_redraft'), id: z.number().int().positive() }),
 ]);
 
 export async function POST(request: Request) {
@@ -107,6 +120,15 @@ export async function POST(request: Request) {
     } else if (b.action === 'resolve_report') {
       const drep = await resolveReport(b.id, b.accept);
       await logAction(admin, b.accept ? 'accept_overview_report' : 'dismiss_overview_report', drep, { report: b.id });
+    } else if (b.action === 'outreach_scan') {
+      const result = await runOutreachScan();
+      // Only the run's totals go in the public log, never whose posts were looked at.
+      await logAction(admin, 'outreach_scan', 'conversation finder', { judged: result.judged, new_leads: result.new_leads, spent_usd: result.spent_usd });
+      return NextResponse.json({ ok: true, result });
+    } else if (b.action === 'outreach_update') {
+      await updateLead(b.id, { status: b.status, draft: b.draft });
+    } else if (b.action === 'outreach_redraft') {
+      return NextResponse.json({ ok: true, draft: await redraftLead(b.id) });
     } else if (b.action === 'test_notification') {
       const sent = await notify([
         {

@@ -149,6 +149,163 @@ function RecapCard() {
   );
 }
 
+type Lead = {
+  id: number;
+  source: 'forum' | 'reddit';
+  url: string;
+  title: string;
+  author: string;
+  excerpt: string;
+  posted_at: string;
+  relevance: number;
+  reason: string | null;
+  feature: string | null;
+  draft: string | null;
+};
+type OutreachRun = { ran_at: string; scanned: number; judged: number; new_leads: number; spent_usd: number; warnings: string[] };
+type LeadStatus = 'new' | 'replied' | 'dismissed';
+
+function ago(iso: string): string {
+  const h = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
+  return h < 1 ? 'just now' : h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
+}
+
+/** Conversations worth joining, each with a drafted reply. Nothing posts by itself: copy, open the thread, post, mark replied. */
+function OutreachCard() {
+  const [tab, setTab] = useState<LeadStatus>('new');
+  const [leads, setLeads] = useState<Lead[] | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [lastRun, setLastRun] = useState<OutreachRun | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const load = useCallback(() => {
+    api(`?view=outreach&status=${tab}`)
+      .then((r) => {
+        setLeads((r.leads as Lead[]) ?? []);
+        setCounts((r.counts as Record<string, number>) ?? {});
+        setLastRun((r.last_run as OutreachRun | null) ?? null);
+      })
+      .catch((e: Error) => {
+        setLeads([]);
+        setMsg({ kind: 'error', text: e.message });
+      });
+  }, [tab]);
+  useEffect(() => {
+    setLeads(null);
+    load();
+  }, [load]);
+
+  async function act(key: string, fn: () => Promise<unknown>, ok?: string) {
+    setBusy(key);
+    setMsg(null);
+    try {
+      await fn();
+      if (ok) setMsg({ kind: 'ok', text: ok });
+      load();
+    } catch (e) {
+      setMsg({ kind: 'error', text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(null);
+    }
+  }
+  const scan = () =>
+    act('scan', async () => {
+      const r = await api('', { action: 'outreach_scan' });
+      const res = r.result as OutreachRun;
+      setMsg({ kind: 'ok', text: `Looked at ${res.judged} new post${res.judged === 1 ? '' : 's'}, found ${res.new_leads} worth answering. Cost $${res.spent_usd.toFixed(4)}.` });
+    });
+  const textOf = (l: Lead) => drafts[l.id] ?? l.draft ?? '';
+  const setStatus = (l: Lead, status: LeadStatus, ok: string) =>
+    act(`s${l.id}`, () => api('', { action: 'outreach_update', id: l.id, status, ...(drafts[l.id] !== undefined ? { draft: drafts[l.id] } : {}) }), ok);
+  const copyAndOpen = async (l: Lead) => {
+    await navigator.clipboard.writeText(textOf(l)).catch(() => undefined);
+    window.open(l.url, '_blank', 'noopener,noreferrer');
+    setMsg({ kind: 'ok', text: 'Reply copied. Paste it in the thread, then tap "Mark replied".' });
+  };
+  const redraft = (l: Lead) =>
+    act(`d${l.id}`, async () => {
+      const r = await api('', { action: 'outreach_redraft', id: l.id });
+      setDrafts((d) => ({ ...d, [l.id]: String(r.draft) }));
+    });
+
+  return (
+    <Card title="Conversations to join">
+      <p className="text-sm text-slate-400">
+        Recent Cardano Forum and r/cardano posts where ADApolis would genuinely help the person asking, each with a drafted reply. Nothing is posted for you:
+        edit the draft, copy it, post it yourself, then mark it replied.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        {(['new', 'replied', 'dismissed'] as const).map((s) => (
+          <button key={s} onClick={() => setTab(s)} aria-pressed={tab === s} className={`${btn} ${tab === s ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-200'}`}>
+            {s === 'new' ? 'To review' : s === 'replied' ? 'Replied' : 'Dismissed'} ({counts[s] ?? 0})
+          </button>
+        ))}
+        <button onClick={() => void scan()} disabled={busy !== null} className={`${btn} ml-auto flex items-center gap-2 bg-slate-700 text-white`}>
+          {busy === 'scan' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+          {busy === 'scan' ? 'Scanning (about a minute)…' : 'Scan now'}
+        </button>
+      </div>
+      {lastRun && (
+        <p className="text-xs text-slate-500">
+          Last scan {ago(lastRun.ran_at)}: {lastRun.scanned} posts found, {lastRun.judged} new judged, {lastRun.new_leads} worth answering, ${Number(lastRun.spent_usd).toFixed(4)}.
+        </p>
+      )}
+      {lastRun?.warnings?.map((w) => (
+        <p key={w} className="text-xs text-amber-300">⚠ {w}</p>
+      ))}
+      {msg && <p className={`text-sm ${msg.kind === 'ok' ? 'text-emerald-300' : 'text-rose-300'}`}>{msg.text}</p>}
+      {leads === null && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
+      {leads?.length === 0 && (
+        <p className="text-sm text-slate-500">{tab === 'new' ? 'Nothing waiting. Tap "Scan now", or set OUTREACH=on in Railway to scan twice a day.' : 'None yet.'}</p>
+      )}
+      <ul className="space-y-3">
+        {leads?.map((l) => (
+          <li key={l.id} className="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className={`rounded px-1.5 py-0.5 font-semibold ${l.source === 'forum' ? 'bg-sky-900 text-sky-200' : 'bg-orange-900 text-orange-200'}`}>{l.source === 'forum' ? 'Cardano Forum' : 'r/cardano'}</span>
+              <span className="rounded bg-violet-900/60 px-1.5 py-0.5 text-violet-200">{l.relevance}/10</span>
+              {l.feature && l.feature !== 'none' && <span className="text-slate-400">→ {l.feature}</span>}
+              <span className="ml-auto text-slate-500">@{l.author} · {ago(l.posted_at)}</span>
+            </div>
+            <a href={l.url} target="_blank" rel="noopener noreferrer" className="block font-semibold text-white hover:text-violet-200">
+              {l.title} ↗
+            </a>
+            <p className="line-clamp-4 text-sm text-slate-300">{l.excerpt}</p>
+            {l.reason && <p className="text-xs italic text-slate-400">Why: {l.reason}</p>}
+            {tab === 'new' &&
+              (textOf(l) ? (
+                <textarea className={`${input} text-sm`} rows={Math.min(16, Math.max(4, Math.ceil(textOf(l).length / 42) + textOf(l).split('\n').length))} value={textOf(l)} onChange={(e) => setDrafts((d) => ({ ...d, [l.id]: e.target.value }))} />
+              ) : (
+                <p className="text-xs text-slate-500">No draft yet.</p>
+              ))}
+            <div className="flex flex-wrap gap-2">
+              {tab === 'new' && textOf(l) && (
+                <button onClick={() => void copyAndOpen(l)} className={`${btn} bg-violet-600 text-white`}>Copy reply &amp; open thread</button>
+              )}
+              {tab === 'new' && (
+                <button onClick={() => void redraft(l)} disabled={busy !== null} className={`${btn} bg-slate-800 text-slate-200`}>
+                  {busy === `d${l.id}` ? 'Drafting…' : textOf(l) ? 'Redraft' : 'Draft reply'}
+                </button>
+              )}
+              {tab !== 'replied' && (
+                <button onClick={() => void setStatus(l, 'replied', 'Marked replied.')} disabled={busy !== null} className={`${btn} bg-emerald-800 text-white`}>Mark replied</button>
+              )}
+              {tab === 'new' && (
+                <button onClick={() => void setStatus(l, 'dismissed', 'Dismissed.')} disabled={busy !== null} className={`${btn} bg-slate-700 text-white`}>Dismiss</button>
+              )}
+              {tab !== 'new' && (
+                <button onClick={() => void setStatus(l, 'new', 'Moved back to review.')} disabled={busy !== null} className={`${btn} bg-slate-800 text-slate-200`}>Back to review</button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 const input = 'min-h-[44px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500';
 const btn = 'min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40';
 
@@ -243,6 +400,8 @@ export function AdminPanel() {
       {status && <p className={`rounded-lg px-3 py-2 text-sm ${status.kind === 'ok' ? 'bg-emerald-950 text-emerald-200' : 'bg-rose-950 text-rose-200'}`}>{status.text}</p>}
 
       <RecapCard />
+
+      <OutreachCard />
 
       <MintCard />
 
