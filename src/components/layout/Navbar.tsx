@@ -7,6 +7,7 @@ import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
 import { WalletSignIn } from '@/components/auth/WalletSignIn';
 import { Logo } from '@/components/brand/Logo';
 import { ThemeToggle } from './ThemeToggle';
+import { InstallApp } from './InstallApp';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { NAV, isActive, type NavItem } from '@/lib/site/nav';
 
@@ -140,6 +141,7 @@ export function Navbar() {
             id="mobile-menu"
             className="absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-slate-800 bg-slate-950 px-3 pb-6 pt-2 shadow-2xl lg:hidden"
           >
+            <InstallApp onDone={() => setDrawer(false)} />
             {NAV.map((group) => {
               const open = drawerGroup === group.label;
               return (

@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { THEME_BOOT_SCRIPT } from "@/components/layout/ThemeToggle";
+import { INSTALL_BOOT_SCRIPT } from "@/lib/site/install";
 import { SITE_URL, X_HANDLE } from "@/lib/site/social";
 
 const geistSans = localFont({
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
     site: X_HANDLE,
     creator: X_HANDLE,
   },
+  appleWebApp: {
+    capable: true,
+    title: "ADApolis",
+    statusBarStyle: "black",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b1020",
 };
 
 export default function RootLayout({
@@ -52,6 +62,8 @@ export default function RootLayout({
       <head>
         {/* eslint-disable-next-line react/no-danger -- fixed inline script, no user input */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* eslint-disable-next-line react/no-danger -- fixed inline script, no user input */}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_BOOT_SCRIPT }} />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${display.variable} antialiased flex flex-col min-h-screen bg-brand-navy`}
