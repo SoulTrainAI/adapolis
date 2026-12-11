@@ -18,17 +18,20 @@ export async function GET(request: Request) {
     const race = await getRace();
     const full = lastFullDay(race, race.now);
     const days = Math.round((race.ends_at - race.starts_at) / 86_400);
-    const param = new URL(request.url).searchParams.get('day');
+    const params = new URL(request.url).searchParams;
+    const param = params.get('day');
+    // ?download=1 tells the browser to save the file; phones ignore a link's download attribute more often than this header.
+    const download = params.get('download') === '1' ? `cardanathon-day-${param === 'today' ? 'today' : param ?? 'latest'}.png` : null;
     const day = param === 'today' ? Math.min(full + 1, days) : param && /^\d+$/.test(param) ? Math.min(Number(param), Math.max(full, 1)) : full;
     const key = `${race.window}:${day}`;
     const finished = day <= full;
     const hit = cache.get(key);
-    if (hit && (finished || Date.now() - hit.at < TTL_MS)) return png(hit.png, finished);
+    if (hit && (finished || Date.now() - hit.at < TTL_MS)) return png(hit.png, finished, download);
     const recap = buildDailyRecap({ ...race, next: await nextSeasonFor(race).catch(() => null) }, day, race.now);
     if (!recap) return new Response('No recap yet: the race needs a day with points. Try again after the first full day.', { status: 404 });
     const image = await (await renderRecapImage(race, recap)).arrayBuffer();
     cache.set(key, { at: Date.now(), png: image });
-    return png(image, finished);
+    return png(image, finished, download);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(JSON.stringify({ event: 'recap_image_failed', error: message }));
@@ -36,9 +39,11 @@ export async function GET(request: Request) {
   }
 }
 
-function png(body: ArrayBuffer, finished: boolean) {
-  return new Response(body, {
-    status: 200,
-    headers: { 'Content-Type': 'image/png', 'Cache-Control': finished ? 'public, max-age=86400' : 'public, max-age=600, stale-while-revalidate=3600' },
-  });
+function png(body: ArrayBuffer, finished: boolean, download: string | null) {
+  const headers: Record<string, string> = {
+    'Content-Type': 'image/png',
+    'Cache-Control': finished ? 'public, max-age=86400' : 'public, max-age=600, stale-while-revalidate=3600',
+  };
+  if (download) headers['Content-Disposition'] = `attachment; filename="${download}"`;
+  return new Response(body, { status: 200, headers });
 }

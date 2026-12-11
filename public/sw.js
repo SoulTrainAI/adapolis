@@ -15,7 +15,8 @@ button{margin-top:16px;padding:12px 20px;border:0;border-radius:10px;background:
 <button onclick="location.reload()">Try again</button></div></body></html>`;
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate') return;
+  // Only page loads. API responses (image downloads, exports) go straight to the network untouched.
+  if (event.request.mode !== 'navigate' || new URL(event.request.url).pathname.startsWith('/api/')) return;
   event.respondWith(
     fetch(event.request).catch(
       () => new Response(OFFLINE_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),

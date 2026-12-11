@@ -105,6 +105,34 @@ function RecapCard() {
       setCopied(label);
       setTimeout(() => setCopied(''), 1500);
     });
+  const graphicUrl = `/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap?.day ?? ''}`;
+  const [canShareFiles, setCanShareFiles] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  useEffect(() => {
+    try {
+      const probe = new File([new Uint8Array(1)], 'probe.png', { type: 'image/png' });
+      setCanShareFiles(typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] }));
+    } catch {
+      setCanShareFiles(false);
+    }
+  }, []);
+  /** Phones: hand the image and the X text to the share sheet, so X opens with both ready to post. */
+  async function shareGraphic() {
+    if (!recap) return;
+    setSharing(true);
+    setError('');
+    try {
+      const res = await fetch(graphicUrl);
+      if (!res.ok) throw new Error(`The graphic didn't load (HTTP ${res.status}). Try again in a minute.`);
+      const file = new File([await res.blob()], `cardanathon-day-${recap.day}.png`, { type: 'image/png' });
+      await navigator.share({ files: [file], text: recap.x });
+    } catch (e) {
+      // Closing the share sheet isn't an error.
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSharing(false);
+    }
+  }
   const blocks: Array<[string, string | null | undefined]> = recap
     ? [['X post', recap.x], ['X reply (link)', recap.x_reply], ['X reply (next season)', recap.x_next], ['Discord', recap.discord]]
     : [];
@@ -125,9 +153,16 @@ function RecapCard() {
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, shown as is */}
           <img src={`/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap.day}`} alt={`Cardanathon recap graphic, day ${recap.day}`} className="w-full rounded-lg border border-slate-700" />
-          <a href={`/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap.day}`} download={`cardanathon-day-${recap.day}.png`} className={`${btn} inline-flex bg-violet-600 text-white`}>
-            Download graphic
-          </a>
+          <div className="flex flex-wrap gap-2">
+            {canShareFiles && (
+              <button onClick={() => void shareGraphic()} disabled={sharing} className={`${btn} bg-violet-600 text-white`}>
+                {sharing ? 'Preparing…' : 'Share graphic + X post…'}
+              </button>
+            )}
+            <a href={`${graphicUrl}&download=1`} download={`cardanathon-day-${recap.day}.png`} className={`${btn} inline-flex items-center ${canShareFiles ? 'bg-slate-800 text-slate-200' : 'bg-violet-600 text-white'}`}>
+              Download graphic
+            </a>
+          </div>
         </div>
       )}
       {blocks
