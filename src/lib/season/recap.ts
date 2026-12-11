@@ -1,12 +1,13 @@
 /**
- * Daily Cardanathon recap in a sports-commentator voice: one Discord post and an
- * X post plus reply, written from the race data with templates (no AI spend).
+ * Daily Cardanathon recap in a sports-commentator voice: one Discord post and a
+ * short X thread, written from the race data with templates (no AI spend).
  *
  * Process only (Cardinal Rule): it talks about who showed up, explained and
  * voted early, and never says which way anyone voted.
  */
 
 import { DAY_S, displayName, orderAt, type RaceEntrant } from './commentary';
+import { X_LIMIT, xLength } from './x-length';
 
 export interface RecapRacer extends RaceEntrant {
   points: number;
@@ -44,10 +45,8 @@ export interface DailyRecap {
   /** The day reported is the season's last. */
   final: boolean;
   discord: string;
-  x: string;
-  x_reply: string;
-  /** A second reply promoting the next season's draft, near the end of a season. */
-  x_next: string | null;
+  /** X thread: post 1 is the hook (post it with the graphic), each later item a reply; the link is in the last one. Each fits X's 280. */
+  x_thread: string[];
   /** DReps named in the recap, so callers can add their own tags. */
   drep_ids: string[];
   /** The numbers behind the text, for the recap graphic. */
@@ -201,39 +200,108 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
   }
   d.push('', `📊 ${race.field} DReps on the board. Points come from showing up, explaining and voting early, never from which way anyone votes.`, `👉 ${SITE}`);
 
-  /* ---- X: post (no link, for reach) and a reply carrying the link ---- */
-  const x: string[] = [final ? `🏁 CARDANATHON · FULL TIME` : day === days ? '🏁 CARDANATHON · FINAL DAY' : `🏁 CARDANATHON · Day ${day} of ${days}${day === days - 1 ? ' · FINAL DAY STARTS NOW' : ''}`, ''];
-  if (final) x.push(`🏆 ${tag(leader.drep_id)} wins the ${race.label} with ${leader.points}!${second ? ` ${tag(second.drep_id)} ${gap === 0 ? 'ties' : `finishes ${gap} back`}.` : ''}`);
-  else if (newLeader) x.push(`👑 New leader: ${tag(leader.drep_id)} on ${leader.points}.${second ? ` ${tag(second.drep_id)} is ${gap} back.` : ''}`);
-  else x.push(`🥇 ${tag(leader.drep_id)} holds the lead on ${leader.points}${second ? `… ${tag(second.drep_id)} sits ${plural(gap, 'pt')} back 👀` : '.'}`);
-  if (!final) x.push('', `${bestHaul > 0 ? `One vote was worth up to ${bestHaul} pts today. ` : ''}${open.length ? `${plural(open.length, 'action')} still open. ` : ''}Whistle: ${utcClock(race.ends_at)} ⏱️`);
-  x.push('', '#Cardano #DRep');
-  const reply: string[] = [];
-  if (movers.length) {
-    reply.push('🚀 Moves of the day:');
-    for (const m of movers.slice(0, 2)) reply.push(`${m.x_handle ? `@${m.x_handle}` : m.name} ${ordinal(m.from)} → ${ordinal(m.to)} (+${m.gained})`);
-    reply.push('');
-  }
-  reply.push(final ? `Full results and the replay 👉 ${SITE}` : `Watch it live 👉 ${SITE}`);
+  /* ---- X: a short thread. Post 1 is the hook (no link, for reach); the link goes last. ---- */
+  const left = days - day;
+  // The season end is weeks away for most of the race: a weekday alone ("Mon") would read as this coming Monday.
+  const whistle = race.ends_at - end <= 6 * DAY_S ? utcClock(race.ends_at) : `${utcDate(race.ends_at)} (${utcClock(race.ends_at).slice(4)})`;
+  const L = name(leader.drep_id);
+  const idle = idleDays !== null && idleDays >= 3 ? idleDays : null;
+  const oneVoteFlip = !final && !!second && gap > 0 && bestHaul > 0 && gap <= bestHaul;
+  const headline = final
+    ? `🏆 FULL TIME! ${L} wins the ${race.label}!`
+    : newLeader
+      ? pick([`👑 Change at the top! ${L} grabs the lead.`, `👑 We have a new leader: ${L} takes over!`, `👑 Shake-up at the summit! ${L} storms into 1st.`], seed)
+      : second && gap === 0
+        ? '😱 Dead heat at the top!'
+        : idle !== null
+          ? `😴 ${L} still leads, but hasn't voted in ${plural(idle, 'day')}. The pack is circling 🦈`
+          : oneVoteFlip
+            ? pick(['🔥 Tight at the top: one good vote could flip it.', '🔥 Neck and neck! A single early, explained vote could change the leader.'], seed)
+            : second && gap >= 40
+              ? pick([`🚀 ${L} is running away with it.`, `🚀 ${L} opens up a ${gap}-point cushion.`], seed)
+              : pick([`🥇 ${L} defends the top spot for another day.`, `🥇 ${L} hangs on to the lead.`, `🥇 ${L} still out in front.`], seed);
+  const medals = ['🥇', '🥈', '🥉'];
+  const podium = (withTags: boolean, count: number) =>
+    standing.slice(0, count).map((r, i) => `${medals[i]} ${withTags ? tag(r.drep_id) : name(r.drep_id)} · ${r.points}`);
+  const kicker = final
+    ? 'What a season. The story of it 🧵👇'
+    : day === days
+      ? 'FINAL DAY. Everything is on the line 🧵👇'
+      : `${plural(left, 'day')} to go. Here's how today went 🧵👇`;
+  const title = final ? `🏁 CARDANATHON · ${race.label.toUpperCase()} · FULL TIME` : `🏁 CARDANATHON · Day ${day} of ${days}`;
+  const hook = (withTags: boolean, count: number) => [title, '', headline, '', ...podium(withTags, count), '', kicker, '', '#Cardano #DRep'].join('\n');
+  // Long names and handles can push post 1 past X's limit: drop the tags, then 3rd place, before ever cutting text.
+  const post1 = [hook(true, 3), hook(false, 3), hook(false, 2)].find((t) => xLength(t) <= X_LIMIT) ?? hook(false, 1);
 
-  const xNext = next
-    ? [
-        `🏟️ Next up: the ${next.label.toUpperCase()} ${final ? 'is live' : `kicks off right after the whistle (${utcClock(next.starts_at)})`} and runs to ${utcDate(next.ends_at)}.`,
-        '',
-        `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}.`,
-        '',
-        `Get your team in 👉 ${SITE}`,
-      ].join('\n')
-    : null;
+  const thread: string[] = [post1];
+
+  const how2 = (m: Mover) =>
+    !m.voted ? 'streak bonus' : m.early && m.explained ? 'an early vote + rationale' : m.explained ? 'a vote with a rationale' : m.early ? 'an early vote' : 'votes';
+  const action: string[] = [];
+  if (movers.length) {
+    action.push(pick(['🚀 MOVES OF THE DAY', '📈 CLIMBERS', '🚀 WHO MOVED'], seed + 'm'), '');
+    for (const m of movers) action.push(`${m.x_handle ? `@${m.x_handle}` : m.name} ${ordinal(m.from)} → ${ordinal(m.to)} (+${m.gained}, ${how2(m)})`);
+  }
+  if (streaks.length) {
+    if (action.length) action.push('');
+    action.push(...streaks.slice(0, 2).map((st) => `⚡ ${name(st.id)} runs the voting streak to ${st.run}`));
+  }
+  if (missedBy) {
+    if (action.length) action.push('');
+    action.push(`💔 ${plural(missedBy, 'DRep')} let an action close without voting. Streak gone.`);
+  }
+  if (action.length) {
+    const text = action.join('\n');
+    thread.push(xLength(text) <= X_LIMIT ? text : action.filter((l) => !l.startsWith('⚡')).join('\n'));
+  }
+
+  if (!final) {
+    const stakes: string[] = [];
+    if (open.length) stakes.push(open.length === 1 ? '🗳️ 1 governance action still open: one more chance to climb.' : `🗳️ ${open.length} governance actions still open. Every one is a chance to climb.`);
+    if (busiestTitle && busiest[1] >= 2) stakes.push('', `Busiest booth today: ${short(busiestTitle)} (${busiest[1]} DReps voted)`);
+    stakes.push(
+      '',
+      pick(
+        [
+          'How to score: vote, vote early, explain why. Which way you vote never counts 🤝',
+          'Points come from showing up, voting early and explaining why. Never from which side you pick 🤝',
+          'The rules: turn up, vote early, publish your rationale. Yes, no or abstain all score the same 🤝',
+        ],
+        seed + 's'
+      ),
+      '',
+      `⏱️ Season ends ${whistle}`
+    );
+    thread.push(stakes.join('\n'));
+  }
+
+  thread.push(
+    next
+      ? [
+          `🏟️ Next up: the ${next.label.toUpperCase()} ${final ? 'is live' : `kicks off right after the whistle (${utcClock(next.starts_at)})`} and runs to ${utcDate(next.ends_at)}.`,
+          '',
+          `Draft 5 DReps with 10 ⭐, free with any Cardano wallet. Rosters lock ${utcClock(next.locks_at)}.`,
+          '',
+          `Get your team in 👉 ${SITE}`,
+        ].join('\n')
+      : final
+        ? `Full results, every DRep's card and the replay 👉 ${SITE}`
+        : pick(
+            [
+              `Watch the race live, see how your DRep is doing, or find one who votes like you 👉 ${SITE}`,
+              `Is your DRep in the race? Check their card and the live standings 👉 ${SITE}`,
+              `Follow the full race and every DRep's card 👉 ${SITE}`,
+            ],
+            seed + 'c'
+          )
+  );
 
   return {
     day,
     days,
     final,
     discord: d.join('\n'),
-    x: x.join('\n'),
-    x_reply: reply.join('\n'),
-    x_next: xNext,
+    x_thread: thread,
     facts: {
       end,
       standings: standing.slice(0, 10).map((r, i) => ({

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Loader2, Search, ShieldCheck } from 'lucide-react';
 import { openGetStarted } from '@/components/auth/GetStartedGuide';
+import { X_LIMIT, xLength } from '@/lib/season/x-length';
 
 type Json = Record<string, unknown>;
 
@@ -86,7 +87,7 @@ function MintCard() {
   );
 }
 
-type Recap = { day: number; days: number; final: boolean; discord: string; x: string; x_reply: string; x_next: string | null };
+type Recap = { day: number; days: number; final: boolean; discord: string; x_thread: string[] };
 
 /** The daily commentator recap, ready to copy into X (the Discord version posts itself when feeds are on). */
 function RecapCard() {
@@ -125,7 +126,7 @@ function RecapCard() {
       const res = await fetch(graphicUrl);
       if (!res.ok) throw new Error(`The graphic didn't load (HTTP ${res.status}). Try again in a minute.`);
       const file = new File([await res.blob()], `cardanathon-day-${recap.day}.png`, { type: 'image/png' });
-      await navigator.share({ files: [file], text: recap.x });
+      await navigator.share({ files: [file], text: recap.x_thread[0] });
     } catch (e) {
       // Closing the share sheet isn't an error.
       if (!(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : String(e));
@@ -134,7 +135,13 @@ function RecapCard() {
     }
   }
   const blocks: Array<[string, string | null | undefined]> = recap
-    ? [['X post', recap.x], ['X reply (link)', recap.x_reply], ['X reply (next season)', recap.x_next], ['Discord', recap.discord]]
+    ? [
+        ...recap.x_thread.map((t, i): [string, string] => [
+          i === 0 ? `X thread 1/${recap.x_thread.length} · post with the graphic` : `X thread ${i + 1}/${recap.x_thread.length} · reply${i === recap.x_thread.length - 1 ? ' with the link' : ''}`,
+          t,
+        ]),
+        ['Discord', recap.discord],
+      ]
     : [];
   return (
     <Card title="Daily recap">
@@ -171,7 +178,7 @@ function RecapCard() {
           <div key={label} className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-200">
-                {label} {label.startsWith('X') && <span className="font-normal text-slate-400">· {text.length} chars</span>}
+                {label} {label.startsWith('X') && <span className={`font-normal ${xLength(text) > X_LIMIT ? 'text-rose-300' : 'text-slate-400'}`}>· {xLength(text)}/{X_LIMIT}</span>}
               </span>
               <button onClick={() => copy(label, text)} className={`${btn} bg-slate-800 text-slate-200`}>
                 {copied === label ? 'Copied' : 'Copy'}
