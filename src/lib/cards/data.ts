@@ -23,6 +23,7 @@ import { draftCost, pointsPerStar } from '@/lib/season/draft-cost';
 import { loadMomentum } from '@/lib/season/momentum-data';
 import { seasonOneStartEpoch, windowForEpoch } from '@/lib/season/points';
 import type { Momentum } from '@/lib/season/momentum';
+import { loadRationaleQuality, statusFor } from '@/lib/rationale/scores';
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
@@ -55,7 +56,7 @@ async function ownership(): Promise<{ rosters: number; picks: Map<string, number
 }
 
 async function load(): Promise<Loaded> {
-  const [currentEpoch, dreps, proposalRows, voteRows, scoreRows, periods, own, socials] = await Promise.all([
+  const [currentEpoch, dreps, proposalRows, voteRows, scoreRows, periods, own, socials, quality] = await Promise.all([
     fetchCurrentEpoch(),
     loadAll<{
       drep_id: string;
@@ -93,6 +94,7 @@ async function load(): Promise<Loaded> {
     fetchDRepRegistrationPeriods(),
     ownership(),
     getSocialAvatars(),
+    loadRationaleQuality(),
   ]);
 
   const latestEpoch = scoreRows.reduce((m, r) => Math.max(m, r.epoch), 0);
@@ -156,6 +158,7 @@ async function load(): Promise<Loaded> {
       epoch: blockTimeToEpoch(Math.floor(new Date(v.block_time).getTime() / 1000)),
       rationale_url: v.rationale_url,
       rationale_hash: v.rationale_hash,
+      rationale_quality: statusFor(quality, v.drep_id, v.proposal_id, v.rationale_hash),
     })),
     periods,
     latest,
@@ -221,6 +224,7 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
     seasons_played: s.lifetime.seasons,
     best_season_points: s.best_points,
     rationale_pct: s.lifetime.rationale_rate === null ? 0 : Math.round(s.lifetime.rationale_rate * 100),
+    substantive_pct: s.lifetime.substantive_rate === null ? 0 : Math.round(s.lifetime.substantive_rate * 100),
     archetype: s.archetype?.label ?? 'None',
     class: s.drep_class?.label ?? 'None',
     abilities: s.abilities.map((a) => a.label).join(', ') || 'None',

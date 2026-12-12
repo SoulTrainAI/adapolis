@@ -14,6 +14,7 @@ import {
 } from './points';
 import { withMomentum, type Momentum } from './momentum';
 import { loadMomentum } from './momentum-data';
+import { loadRationaleQuality, statusFor } from '@/lib/rationale/scores';
 
 export interface SeasonStanding {
   rank: number;
@@ -52,7 +53,7 @@ const cache = new Map<string, { data: SeasonData; at: number }>();
 const inflight = new Map<string, Promise<SeasonData>>();
 
 async function computeSeason(requested: number | null): Promise<SeasonData> {
-  const [currentEpoch, dreps, proposalRows, voteRows, periods] = await Promise.all([
+  const [currentEpoch, dreps, proposalRows, voteRows, periods, quality] = await Promise.all([
     fetchCurrentEpoch(),
     loadAll<{
       drep_id: string;
@@ -79,6 +80,7 @@ async function computeSeason(requested: number | null): Promise<SeasonData> {
       vote: string | null;
     }>('votes', 'drep_id, proposal_id, block_time, rationale_url, rationale_hash, vote'),
     fetchDRepRegistrationPeriods(),
+    loadRationaleQuality(),
   ]);
 
   const window = requested ?? windowForEpoch(currentEpoch);
@@ -94,6 +96,7 @@ async function computeSeason(requested: number | null): Promise<SeasonData> {
     time: Math.floor(new Date(v.block_time).getTime() / 1000),
     rationale_url: v.rationale_url,
     rationale_hash: v.rationale_hash,
+    rationale_quality: statusFor(quality, v.drep_id, v.proposal_id, v.rationale_hash),
     vote: v.vote === 'yes' || v.vote === 'no' || v.vote === 'abstain' ? v.vote : undefined,
   }));
 

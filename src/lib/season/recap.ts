@@ -139,7 +139,7 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
     .sort((a, b) => b.from - b.to - (a.from - a.to) || b.gained - a.gained)
     .slice(0, 3);
 
-  // Best haul from a single vote today: a vote's points (vote, rationale, fresh, early) share its timestamp.
+  // Best haul from a single vote today: a vote's points (vote, rationale, quality, early) share its timestamp.
   const actionHauls = race.racers.flatMap((r) => {
     const byVote = new Map<number, number>();
     for (const e of dayEvents(r)) if (e.kind !== 'streak' && e.kind !== 'missed') byVote.set(e.t, (byVote.get(e.t) ?? 0) + e.pts);

@@ -23,7 +23,7 @@ const race: RecapInput = {
     racer('drep1c', 'Charlie', [
       { t: S + DAY + 300, kind: 'votes', pts: 10, proposal_id: 'p1', vote: 'abstain' },
       { t: S + DAY + 300, kind: 'rationales', pts: 0 },
-      { t: S + DAY + 300, kind: 'fresh', pts: 5 },
+      { t: S + DAY + 300, kind: 'quality', pts: 5 },
       { t: S + DAY + 300, kind: 'early', pts: 5 },
       { t: S + DAY + 310, kind: 'votes', pts: 35, proposal_id: 'p2' },
     ], 'charlie_x'),

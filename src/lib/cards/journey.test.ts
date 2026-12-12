@@ -13,6 +13,7 @@ const line = (window: number, end: number, votes: number, participation: number 
   points: 0,
   votes: 0,
   rationales: 0,
+  substantive: 0,
   early: 0,
   missed: 0,
   streak_points: 0,

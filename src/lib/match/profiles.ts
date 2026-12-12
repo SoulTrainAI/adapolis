@@ -11,6 +11,8 @@ import { koiosFetch } from '@/lib/koios/client';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { toDisplayProfile } from '@/lib/metadata/profile-display';
 import { TOPICS, MATCH_RULES, quoteFitsTopic, type Topic } from './topics';
+import { loadRationaleQuality, qualityOf, type QualityMap } from '@/lib/rationale/scores';
+import type { RationaleStatus } from '@/lib/rationale/bands';
 
 const DB_PAGE_SIZE = 1000;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
@@ -74,7 +76,14 @@ export interface MatchData {
   real_votes: RealVoteQuestion[];
 }
 
-export type Vote = { drep_id: string; proposal_id: string; vote: 'yes' | 'no' | 'abstain'; rationale_url: string | null };
+export type Vote = { drep_id: string; proposal_id: string; vote: 'yes' | 'no' | 'abstain'; rationale_url: string | null; rationale_hash?: string | null };
+
+/**
+ * How much one vote counts toward "explains their votes": a rationale counts
+ * by its quality once scores exist, so a one-liner isn't the same as a real
+ * explanation. Without scores, any rationale counts in full (the old rule).
+ */
+const TRANSPARENCY_BY_QUALITY: Record<RationaleStatus, number> = { token: 0.15, brief: 0.5, substantive: 0.85, detailed: 1, pending: 0.5, unreadable: 0 };
 export type Proposal = { proposal_id: string; action_type: string; proposed_epoch: number; title: string | null; abstract: string | null };
 
 async function loadAll<T>(table: string, columns: string, orderBy: string): Promise<T[]> {
@@ -183,28 +192,31 @@ export interface MatchInputs {
   proposals: Proposal[];
   directions: Map<string, Record<string, 1 | -1>>;
   stated?: Array<{ drep_id: string; topic_id: string } & StatedStance>;
+  /** Rationale quality per vote, when scores exist (src/lib/rationale). */
+  quality?: QualityMap | null;
 }
 
 async function computeMatchData(): Promise<MatchData> {
-  const [dreps, scores, votes, proposals, directions] = await Promise.all([
+  const [dreps, scores, votes, proposals, directions, quality] = await Promise.all([
     loadAll<MatchInputs['dreps'][number]>(
       'dreps', 'drep_id, amount_lovelace, delegator_count, is_registered, metadata, metadata_fetch_status', 'drep_id'
     ),
     loadAll<MatchInputs['scores'][number]>(
       'drep_scores', 'drep_id, epoch, participation_rate, votes_cast, votes_eligible, adjusted_govscore', 'drep_id, epoch'
     ),
-    loadAll<Vote>('votes', 'drep_id, proposal_id, vote, rationale_url', 'vote_id'),
+    loadAll<Vote>('votes', 'drep_id, proposal_id, vote, rationale_url, rationale_hash', 'vote_id'),
     loadAll<Proposal>('proposals', 'proposal_id, action_type, proposed_epoch, title, abstract', 'proposal_id'),
     paramDirections(),
+    loadRationaleQuality(),
   ]);
-  const data = buildMatchData({ dreps, scores, votes, proposals, directions, stated: await loadStated() });
+  const data = buildMatchData({ dreps, scores, votes, proposals, directions, stated: await loadStated(), quality });
   const args = await loadProposalArguments(data.real_votes.map((q) => q.proposal_id));
   data.real_votes = data.real_votes.map((q) => ({ ...q, arguments: args.get(q.proposal_id) ?? null }));
   return data;
 }
 
 /** Pure: turns loaded records into match data. Separated from I/O for testing. */
-export function buildMatchData({ dreps, scores, votes, proposals, directions, stated = [] }: MatchInputs): MatchData {
+export function buildMatchData({ dreps, scores, votes, proposals, directions, stated = [], quality = null }: MatchInputs): MatchData {
   const epoch = scores.reduce((max, s) => Math.max(max, s.epoch), 0);
   const latestScore = new Map(scores.filter((s) => s.epoch === epoch).map((s) => [s.drep_id, s]));
   const proposalById = new Map(proposals.map((p) => [p.proposal_id, p]));
@@ -253,7 +265,8 @@ export function buildMatchData({ dreps, scores, votes, proposals, directions, st
           if (dir) record(topic.id, drepId, voteValue(v.vote, dir === 1));
         }
       }
-      record('transparency', drepId, v.rationale_url ? 1 : 0);
+      const q = quality && v.rationale_url ? qualityOf(quality, v.drep_id, v.proposal_id, v.rationale_hash ?? null) : null;
+      record('transparency', drepId, !v.rationale_url ? 0 : q ? TRANSPARENCY_BY_QUALITY[q.status] : 1);
     }
   }
 

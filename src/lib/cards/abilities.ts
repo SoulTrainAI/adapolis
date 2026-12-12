@@ -18,7 +18,7 @@ export interface AbilityRule {
 }
 
 export const ABILITY_RULES: AbilityRule[] = [
-  { id: 'scholar', label: 'Scholar', measures: 'votes cast with a published rationale', tiers: [10, 50, 150] },
+  { id: 'scholar', label: 'Scholar', measures: 'votes explained with a Substantive or Detailed rationale', tiers: [10, 50, 150] },
   { id: 'early_bird', label: 'Early Bird', measures: "votes cast in the first half of an action's voting window", tiers: [10, 50, 120] },
   { id: 'workhorse', label: 'Workhorse', measures: 'career votes', tiers: [50, 100, 150] },
   { id: 'veteran', label: 'Veteran', measures: '6-epoch windows with at least one vote', tiers: [6, 12, 24] },

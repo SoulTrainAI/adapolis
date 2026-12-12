@@ -21,6 +21,7 @@
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { wilsonLowerBound } from './confidence';
 import { processScores } from './govscore-v2';
+import { loadRationaleQuality, statusFor } from '@/lib/rationale/scores';
 import { blockTimeToEpoch } from '@/lib/koios/drep-registrations';
 
 export { PROVISIONAL_BELOW_ELIGIBLE, wilsonLowerBound } from './confidence';
@@ -158,7 +159,7 @@ export async function loadAll<T>(table: string, columns: string): Promise<T[]> {
 }
 
 export async function computeGovScoresForEpoch(epoch: number): Promise<ComputeResult> {
-  const [dreps, proposalRows, votes, periods] = await Promise.all([
+  const [dreps, proposalRows, votes, periods, quality] = await Promise.all([
     loadAll<{ drep_id: string; amount_lovelace: number | string | null }>('dreps', 'drep_id, amount_lovelace'),
     loadAll<{
       proposal_id: string;
@@ -173,6 +174,7 @@ export async function computeGovScoresForEpoch(epoch: number): Promise<ComputeRe
       'drep_id, proposal_id, block_time, rationale_url, rationale_hash'
     ),
     fetchDRepRegistrationPeriods(),
+    loadRationaleQuality(),
   ]);
 
   const votesByDRep = new Map<string, Set<string>>();
@@ -192,7 +194,15 @@ export async function computeGovScoresForEpoch(epoch: number): Promise<ComputeRe
       proposalRows.map((p) => ({ ...proposalWindow(p), expiration: p.voting_ends_epoch })),
       votes.map((v) => {
         const time = Math.floor(new Date(v.block_time).getTime() / 1000);
-        return { drep_id: v.drep_id, proposal_id: v.proposal_id, epoch: blockTimeToEpoch(time), time, rationale_url: v.rationale_url, rationale_hash: v.rationale_hash };
+        return {
+          drep_id: v.drep_id,
+          proposal_id: v.proposal_id,
+          epoch: blockTimeToEpoch(time),
+          time,
+          rationale_url: v.rationale_url,
+          rationale_hash: v.rationale_hash,
+          rationale_quality: statusFor(quality, v.drep_id, v.proposal_id, v.rationale_hash),
+        };
       }),
       periods,
       epoch

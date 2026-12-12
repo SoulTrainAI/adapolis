@@ -132,6 +132,7 @@ export async function runOverviews(options: { only?: string } = {}): Promise<Ove
         votes_eligible: card.votes_eligible,
         participation_pct: pct(card.participation),
         explained_pct: pct(card.lifetime.rationale_rate),
+        substantive_pct: pct(card.lifetime.substantive_rate),
         early_pct: pct(card.lifetime.early_rate),
         missed: card.lifetime.missed,
         tenure_epochs: card.lifetime.tenure_epochs,

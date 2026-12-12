@@ -81,14 +81,15 @@ export const TOPICS: Topic[] = [
   {
     id: 'transparency',
     statement: 'My DRep should publicly explain every vote.',
-    context: 'DReps can attach a written rationale to each vote. Many never do.',
+    context: 'DReps can attach a written rationale to each vote. Many never do, and some post a single line.',
     argsFor: ["Delegators can only judge a DRep whose reasoning they can see.", "Written reasons discourage careless or captured votes.", "Builds a public record others can learn from and challenge."],
     argsAgainst: ["Writing for every vote takes time unpaid DReps may not have.", "The on-chain vote record already shows how they voted.", "Boilerplate rationales add length without insight."],
     group: 'core',
     source: 'rationale',
     scale: 'percentile',
     oneSided: true,
-    describe: (r) => `explains ${pct(r)} of their votes`,
+    // Each rationale counts by its quality (a one-liner far less than a real explanation); see /methodology.
+    describe: (r) => `explains their votes: ${pct(r)}, weighted by rationale quality`,
   },
   {
     id: 'small_dreps',

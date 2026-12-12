@@ -36,7 +36,7 @@ export interface CardSummary {
   votes_cast: number;
   votes_eligible: number;
   streak: number;
-  season: { window: number; label: string; points: number; votes: number; rationales: number; early: number; missed: number; rank: number | null };
+  season: { window: number; label: string; points: number; votes: number; rationales: number; substantive: number; early: number; missed: number; rank: number | null };
   /** Fantasy points per window for the last 12 windows, oldest first */
   points_trend: number[];
   last_points: number | null;
@@ -56,6 +56,8 @@ export interface CardSummary {
     points: number;
     seasons: number;
     rationale_rate: number | null;
+    /** Share of votes explained with a Substantive or Detailed rationale; null until quality scores exist. */
+    substantive_rate: number | null;
     early_rate: number | null;
     missed: number;
     first_epoch: number | null;
@@ -88,6 +90,8 @@ export interface SeasonLine {
   points: number;
   votes: number;
   rationales: number;
+  /** Rationales scored Substantive or Detailed. */
+  substantive: number;
   early: number;
   missed: number;
   streak_points: number;

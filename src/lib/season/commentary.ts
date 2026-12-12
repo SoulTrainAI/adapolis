@@ -130,7 +130,8 @@ export function buildCommentary(
       if (today.length === 0 && !move) continue;
       const pts = today.reduce((s, ev) => s + ev.pts, 0);
       const votes = today.filter((ev) => ev.kind === 'votes').length;
-      const fresh = today.filter((ev) => ev.kind === 'fresh').length;
+      // A well-explained vote is the headline: Substantive or Detailed (or, before quality scores exist, any points for the rationale).
+      const fresh = today.filter((ev) => ev.kind === 'quality' && (ev.band ? ev.band === 'substantive' || ev.band === 'detailed' : ev.pts > 0)).length;
       const early = today.filter((ev) => ev.kind === 'early').length;
       const missed = today.filter((ev) => ev.kind === 'missed').length;
       const streak = today.find((ev) => ev.kind === 'streak');

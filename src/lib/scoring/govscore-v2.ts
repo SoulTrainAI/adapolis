@@ -3,15 +3,15 @@
  *
  * Every governance action a DRep could vote on is scored exactly as the
  * Cardanathon scores it: +10 for voting, +5 for voting in the first half of
- * the window, +5 for an original rationale (not identical to any posted
- * before, by anyone), nothing
- * for an action that closed without their vote, plus streak bonuses for
+ * the window, up to +8 for the rationale by its quality (Token 0, Brief 2,
+ * Substantive 5, Detailed 8; see src/lib/rationale/quality.ts), nothing for
+ * an action that closed without their vote, plus streak bonuses for
  * consecutive clean epochs.
  *
  *   GovScore = points earned ÷ points possible × 100.
  *
  * "Points possible" is what a perfect DRep would earn on the same actions
- * (votes on all of them, early, each with an original rationale), plus five
+ * (votes on all of them, early, each with a Detailed rationale), plus five
  * blank actions every DRep starts with, so 5 perfect votes can't outrank 160.
  * (Replaced a Wilson confidence bound on 2026-11-27: same effect, explainable
  * in a sentence.) Points never depend on how anyone voted (Cardinal Rule).
@@ -23,8 +23,10 @@
 import { computeSeasonPoints, POINT_RULES, type PointBreakdown, type SeasonProposal, type SeasonVote } from '@/lib/season/points';
 import type { RegistrationPeriod } from '@/lib/koios/drep-registrations';
 
-/** What a perfect vote earns: voted, explained with a new rationale, early. */
-export const PERFECT_ACTION = POINT_RULES.vote + POINT_RULES.rationale + POINT_RULES.freshRationale + POINT_RULES.early;
+/** What a perfect vote earns: voted early, explained with a Detailed rationale. */
+export const PERFECT_ACTION = POINT_RULES.vote + POINT_RULES.rationale + POINT_RULES.rationaleQuality.detailed + POINT_RULES.early;
+/** The same under the fallback rule, used only while rationale quality isn't available. */
+const FALLBACK_PERFECT_ACTION = POINT_RULES.vote + POINT_RULES.rationale + POINT_RULES.freshRationale + POINT_RULES.early;
 
 /** Every record starts with this many blank actions (worth nothing), so short records can't top long ones. */
 export const BLANK_ACTIONS = 5;
@@ -65,6 +67,7 @@ export function processScores(
     { from, to: currentEpoch }
   );
   const byId = new Map(proposals.map((p) => [p.proposal_id, p]));
+  const perfect = votes.some((v) => v.rationale_quality !== undefined) || votes.length === 0 ? PERFECT_ACTION : FALLBACK_PERFECT_ACTION;
   const votedBy = new Map<string, Set<string>>();
   for (const v of votes) {
     const set = votedBy.get(v.drep_id) ?? new Set<string>();
@@ -79,9 +82,9 @@ export function processScores(
     const actions = ids.length;
     // A perfect DRep votes early on each one, so it scores a clean epoch for every epoch an action opened.
     const epochs = new Set(ids.map((id) => byId.get(id)!.start)).size;
-    const possible = actions * PERFECT_ACTION + perfectStreak(epochs);
+    const possible = actions * perfect + perfectStreak(epochs);
     const earned = p.points;
-    const raw = actions > 0 ? Math.round((Math.max(0, earned) / (possible + BLANK_ACTIONS * PERFECT_ACTION)) * 1000) / 10 : null;
+    const raw = actions > 0 ? Math.round((Math.max(0, earned) / (possible + BLANK_ACTIONS * perfect)) * 1000) / 10 : null;
     return {
       drep_id: p.drep_id,
       actions,

@@ -61,6 +61,8 @@ const round1 = (x: number | null) => (x === null ? null : Math.round(x * 10) / 1
 export function computeCards(input: CardInputs): CardComputation {
   const { currentEpoch, dreps, proposals, votes, periods, latest } = input;
   const currentWindow = windowForEpoch(currentEpoch);
+  // Rationale quality is known once scores exist (votes then carry rationale_quality); before that, rates stay null.
+  const qualityKnown = votes.some((v) => v.rationale_quality !== undefined);
   const firstEpoch = proposals.reduce((m, p) => Math.min(m, p.start), currentEpoch);
   const firstWindow = windowForEpoch(firstEpoch);
   const ids = dreps.map((d) => d.drep_id);
@@ -175,6 +177,7 @@ export function computeCards(input: CardInputs): CardComputation {
         votes: r.votes_cast,
         // Counted from events: a rationale is worth 0 points on its own, so points can't be divided back into counts.
         rationales: r.events.filter((e) => e.kind === 'rationales').length,
+        substantive: r.events.filter((e) => e.kind === 'quality' && (e.band === 'substantive' || e.band === 'detailed')).length,
         early: r.events.filter((e) => e.kind === 'early').length,
         missed: r.actions_missed,
         streak_points: r.breakdown.streak,
@@ -190,6 +193,7 @@ export function computeCards(input: CardInputs): CardComputation {
     const form = completed.length ? mean(completed.slice(-3).map((l) => l.points)) : null;
     const totalVotes = myLines.reduce((s, l) => s + l.votes, 0);
     const rationales = myLines.reduce((s, l) => s + l.rationales, 0);
+    const substantive = myLines.reduce((s, l) => s + l.substantive, 0);
     const early = myLines.reduce((s, l) => s + l.early, 0);
     const missed = myLines.reduce((s, l) => s + l.missed, 0);
     const firstPlayed = myLines.find((l) => l.votes > 0);
@@ -202,6 +206,7 @@ export function computeCards(input: CardInputs): CardComputation {
     const underdog = scale({ amount_lovelace: d.ada * 1_000_000, delegator_count: d.delegators });
     const rookie = firstPlayed !== undefined && firstPlayed.window >= currentWindow - 1;
     const rationaleRate = totalVotes ? rationales / totalVotes : null;
+    const substantiveRate = totalVotes && qualityKnown ? substantive / totalVotes : null;
     const earlyRate = totalVotes ? early / totalVotes : null;
     const cur = myLines[myLines.length - 1];
 
@@ -214,7 +219,10 @@ export function computeCards(input: CardInputs): CardComputation {
 
     const abilities: CardAbility[] = [];
     const tiered: Record<string, [number, (n: number) => string]> = {
-      scholar: [rationales, (n) => `${n} votes explained with a rationale.`],
+      // Scholar counts Substantive or Detailed rationales once quality scores exist (a one-liner isn't scholarship).
+      scholar: qualityKnown
+        ? [substantive, (n) => `${n} votes explained with a Substantive or Detailed rationale.`]
+        : [rationales, (n) => `${n} votes explained with a rationale.`],
       early_bird: [early, (n) => `${n} votes cast in the first half of the window.`],
       workhorse: [totalVotes, (n) => `${n} career votes.`],
       veteran: [votedWindows, (n) => `Voted in ${n} six-epoch windows.`],
@@ -259,6 +267,7 @@ export function computeCards(input: CardInputs): CardComputation {
         points: cur.points,
         votes: cur.votes,
         rationales: cur.rationales,
+        substantive: cur.substantive,
         early: cur.early,
         missed: cur.missed,
         rank: seasonRank.get(d.drep_id) ?? null,
@@ -274,6 +283,7 @@ export function computeCards(input: CardInputs): CardComputation {
         points: myLines.reduce((s, x) => s + x.points, 0),
         seasons: myLines.filter((x) => x.played).length,
         rationale_rate: rationaleRate,
+        substantive_rate: substantiveRate,
         early_rate: earlyRate,
         missed,
         first_epoch: firstEpochOf,

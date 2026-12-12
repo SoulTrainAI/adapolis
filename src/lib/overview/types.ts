@@ -11,6 +11,8 @@ export interface OverviewFacts {
   votes_eligible: number;
   participation_pct: number | null;
   explained_pct: number | null;
+  /** Share of votes with a Substantive or Detailed rationale. Missing on overviews written before 2026-12-12. */
+  substantive_pct?: number | null;
   early_pct: number | null;
   missed: number;
   tenure_epochs: number;

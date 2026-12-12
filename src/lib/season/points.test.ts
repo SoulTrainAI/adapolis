@@ -24,7 +24,7 @@ describe('computeSeasonPoints and vote direction', () => {
   });
 });
 
-describe('original rationales', () => {
+describe('original rationales (fallback before quality scores exist)', () => {
   const proposals = [
     { proposal_id: 'p1', start: 100, end: 110, expiration: 110 },
     { proposal_id: 'p2', start: 100, end: 110, expiration: 110 },
@@ -41,18 +41,66 @@ describe('original rationales', () => {
 
   it('a vote early with an original rationale earns 20; a rationale alone earns nothing extra unless original', () => {
     const [a] = run([v('a', 'p1', 1, 'h1')], ['a']);
-    expect(a.breakdown.votes + a.breakdown.rationales + a.breakdown.fresh + a.breakdown.early).toBe(20);
+    expect(a.breakdown.votes + a.breakdown.rationales + a.breakdown.quality + a.breakdown.early).toBe(20);
   });
 
   it('only the first DRep to post a rationale gets the +5; a copy gets nothing', () => {
     const [a, b] = run([v('a', 'p1', 1, 'same'), v('b', 'p1', 2, 'same')], ['a', 'b']);
-    expect(a.breakdown.fresh).toBe(5);
-    expect(b.breakdown.fresh).toBe(0);
+    expect(a.breakdown.quality).toBe(5);
+    expect(b.breakdown.quality).toBe(0);
     expect(b.breakdown.rationales).toBe(0);
   });
 
   it('reusing your own earlier rationale earns nothing', () => {
     const [a] = run([v('a', 'p1', 1, 'mine'), v('a', 'p2', 2, 'mine')], ['a']);
-    expect(a.breakdown.fresh).toBe(5);
+    expect(a.breakdown.quality).toBe(5);
+  });
+});
+
+describe('rationale quality points', () => {
+  const proposals = [
+    { proposal_id: 'p1', start: 100, end: 110, expiration: 110 },
+    { proposal_id: 'p2', start: 100, end: 110, expiration: 110 },
+  ];
+  const v = (proposal_id: string, q: SeasonVote['rationale_quality'], vote?: SeasonVote['vote']): SeasonVote => ({
+    drep_id: 'd',
+    proposal_id,
+    epoch: 101,
+    time: proposal_id === 'p1' ? 1 : 2,
+    rationale_url: q === null ? null : `ipfs://${proposal_id}`,
+    rationale_hash: q === null ? null : `h-${proposal_id}`,
+    rationale_quality: q,
+    vote,
+  });
+  const run = (votes: SeasonVote[]) => computeSeasonPoints(['d'], proposals, votes, new Map(), { from: 100, to: 110 })[0];
+
+  it('pays by band: Token 0, Brief 2, Substantive 5, Detailed 8', () => {
+    for (const [band, pts] of [['token', 0], ['brief', 2], ['substantive', 5], ['detailed', 8]] as const) {
+      expect(run([v('p1', band)]).breakdown.quality).toBe(pts);
+    }
+  });
+
+  it('a rationale not scored yet, or unreadable, earns nothing for now', () => {
+    expect(run([v('p1', 'pending')]).breakdown.quality).toBe(0);
+    expect(run([v('p1', 'unreadable')]).breakdown.quality).toBe(0);
+  });
+
+  it('no rationale, no rationale points', () => {
+    expect(run([v('p1', null)]).breakdown.quality).toBe(0);
+  });
+
+  it('the same quality earns the same for Yes, No and Abstain', () => {
+    const [yes, no, abstain] = (['yes', 'no', 'abstain'] as const).map((d) => run([v('p1', 'detailed', d)]).points);
+    expect(new Set([yes, no, abstain]).size).toBe(1);
+  });
+
+  it('tags quality events with their band for commentary', () => {
+    const ev = run([v('p1', 'substantive')]).events.find((e) => e.kind === 'quality');
+    expect(ev?.band).toBe('substantive');
+    expect(ev?.pts).toBe(5);
+  });
+
+  it('a perfect vote is now worth 23: vote 10, early 5, Detailed 8', () => {
+    expect(run([v('p1', 'detailed')]).points - run([v('p1', 'detailed')]).breakdown.streak).toBe(23);
   });
 });

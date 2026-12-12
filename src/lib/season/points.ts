@@ -8,12 +8,20 @@
 
 import type { ProposalWindow } from '@/lib/scoring/govscore-v1';
 import type { RegistrationPeriod } from '@/lib/koios/drep-registrations';
+import type { RationaleBand, RationaleStatus } from '@/lib/rationale/bands';
 
 export const POINT_RULES = {
   vote: 10,
   /** Attaching a rationale earns nothing by itself; only an original one does (Jason, 2026-11-27; was +10). */
   rationale: 0,
-  /** Original rationale: no rationale with the same content hash was posted before, by anyone. */
+  /**
+   * Points for a rationale by its quality band (src/lib/rationale/quality.ts;
+   * Jason, 2026-12-12). Replaced the flat +5 for an "original" rationale,
+   * which any one-liner could earn. A rationale still being read scores 0
+   * until it's scored, usually within the hour.
+   */
+  rationaleQuality: { token: 0, brief: 2, substantive: 5, detailed: 8 } satisfies Record<RationaleBand, number>,
+  /** Fallback only while quality scores aren't available yet (before migration 033): +5 for a rationale whose content hash no one posted before. */
   freshRationale: 5,
   /** Voted in the first half of the action's voting window. */
   early: 5,
@@ -98,8 +106,22 @@ export interface SeasonVote {
   time?: number;
   rationale_url: string | null;
   rationale_hash: string | null;
+  /**
+   * Quality of the vote's rationale (null without one; 'pending' until scored).
+   * Undefined when quality scores aren't available at all: points then fall
+   * back to the original-rationale rule.
+   */
+  rationale_quality?: RationaleStatus | null;
   /** Display only; see PointEvent.vote. */
   vote?: 'yes' | 'no' | 'abstain';
+}
+
+/** Points a vote's rationale earns: by quality band, or the fallback rule when quality isn't available. */
+export function rationalePoints(v: SeasonVote, isFresh: boolean): number {
+  if (!v.rationale_url) return 0;
+  if (v.rationale_quality === undefined) return isFresh ? POINT_RULES.freshRationale : 0;
+  const q = v.rationale_quality;
+  return q === 'token' || q === 'brief' || q === 'substantive' || q === 'detailed' ? POINT_RULES.rationaleQuality[q] : 0;
 }
 
 export interface SeasonProposal extends ProposalWindow {
@@ -110,7 +132,8 @@ export interface SeasonProposal extends ProposalWindow {
 export interface PointBreakdown {
   votes: number;
   rationales: number;
-  fresh: number;
+  /** Points for rationale quality. */
+  quality: number;
   early: number;
   missed: number;
   streak: number;
@@ -127,6 +150,8 @@ export interface PointEvent {
   proposal_id?: string;
   /** How the DRep voted, shown in commentary. Display only: points are identical for Yes, No and Abstain (Cardinal Rule). */
   vote?: 'yes' | 'no' | 'abstain';
+  /** Quality band, on quality events. */
+  band?: RationaleStatus;
 }
 
 export interface DRepSeasonPoints {
@@ -174,7 +199,7 @@ export function computeSeasonPoints(
   }
 
   return drepIds.map((drepId) => {
-    const breakdown: PointBreakdown = { votes: 0, rationales: 0, fresh: 0, early: 0, missed: 0, streak: 0 };
+    const breakdown: PointBreakdown = { votes: 0, rationales: 0, quality: 0, early: 0, missed: 0, streak: 0 };
     const byEpoch: Record<number, number> = {};
     const events: PointEvent[] = [];
     // Votes happen at their block time; misses and streaks land as an epoch closes.
@@ -216,7 +241,11 @@ export function computeSeasonPoints(
       add(v.epoch, 'votes', POINT_RULES.vote, t, undefined, { proposal_id: v.proposal_id, vote: v.vote });
       if (v.rationale_url) {
         add(v.epoch, 'rationales', POINT_RULES.rationale, t);
-        if (isFresh) add(v.epoch, 'fresh', POINT_RULES.freshRationale, t);
+        const pts = rationalePoints(v, isFresh);
+        if (pts > 0 || v.rationale_quality) {
+          add(v.epoch, 'quality', pts, t);
+          if (v.rationale_quality) events[events.length - 1].band = v.rationale_quality;
+        }
       }
       const lastEpoch = p.end ?? p.expiration;
       if (lastEpoch !== null && v.epoch <= p.start + Math.floor((lastEpoch - p.start) / 2)) {
