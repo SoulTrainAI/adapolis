@@ -9,7 +9,6 @@ import { PROVISIONAL_BELOW_ELIGIBLE } from "@/lib/scoring/confidence";
 import { BLANK_ACTIONS } from "@/lib/scoring/govscore-v2";
 import { MOMENTUM } from "@/lib/season/momentum";
 import { POINT_RULES, SEASON_LENGTH_EPOCHS } from "@/lib/season/points";
-import { BAND_FLOORS, FULL_WORDS, MIN_WORDS } from "@/lib/rationale/quality";
 import { ROSTER_SIZE } from "@/lib/season/fantasy";
 import { MATCH_RULES } from "@/lib/match/topics";
 import { ADAPOLIS_WALLET_URL, TESSERA_URL } from "@/lib/site/social";
@@ -397,52 +396,75 @@ export default function MethodologyPage() {
 
         <Section id="rationale-quality" n={next()} title="Rationale quality">
           <P>
-            A rationale is scored 0–100 on whether it explains <em>this</em>{" "}
-            vote. The rules are plain arithmetic on the text (no AI), the same
-            for every DRep, and never look at which way they voted or whether
-            we agree. The code is open source, so anyone can rerun it.
+            Every rationale attached to a vote is read and placed in one of
+            four bands. The rules are plain, fixed arithmetic on the text: no
+            AI, no human judgment, the same for every DRep. They never look at
+            which way the DRep voted, whether the proposal passed, or whether
+            we agree with the reasoning. The question is only: does this
+            explain <em>this</em> vote?
           </P>
           <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-6 space-y-3">
-            <h3 className="text-lg font-semibold text-slate-100">
-              Score = 50 × Substance + 35 × Specificity + 15 × Structure × Substance
-            </h3>
+            <h3 className="text-lg font-semibold text-slate-100">The four bands</h3>
+            <ul className="space-y-2 text-slate-300">
+              <li>
+                <strong className="text-slate-100">Token</strong> (+{POINT_RULES.rationaleQuality.token}): says little or
+                nothing about this action. A few words (&quot;Not going to
+                pass&quot;), a bare link, or text already posted elsewhere.
+              </li>
+              <li>
+                <strong className="text-slate-100">Brief</strong> (+{POINT_RULES.rationaleQuality.brief}): a short
+                explanation with some real reasoning.
+              </li>
+              <li>
+                <strong className="text-slate-100">Substantive</strong> (+{POINT_RULES.rationaleQuality.substantive}): a real
+                explanation of this vote, clearly about this action.
+              </li>
+              <li>
+                <strong className="text-slate-100">Detailed</strong> (+{POINT_RULES.rationaleQuality.detailed}): a thorough
+                explanation, specific to the action, with its reasoning laid
+                out and sources where they help.
+              </li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-slate-100">What raises a rationale</h3>
             <Bullets
               items={[
                 <>
-                  <strong>Substance (up to 50):</strong> words of argument,
-                  on a log scale from {MIN_WORDS} words (0) to {FULL_WORDS}{" "}
-                  words (full marks). Longer earns nothing more, so walls of
-                  text don&apos;t win. Chinese and Japanese text is counted so
-                  the same argument scores about the same as in English.
+                  <strong>Substance</strong> matters most: an argument in the
+                  DRep&apos;s own words. More reasoning helps up to a point, then
+                  stops helping, so a wall of text doesn&apos;t beat a clear,
+                  complete explanation. Text in any language counts, including
+                  Chinese and Japanese.
                 </>,
                 <>
-                  <strong>Specificity (up to 35):</strong> is it about this
-                  action? Distinctive words from the action&apos;s title and
-                  abstract, amounts (₳, %), references to the Constitution or
-                  its guardrails, and sources. Only counts alongside some
-                  argument: a bare link or number isn&apos;t an explanation.
+                  <strong>Being about this action</strong> matters next: what
+                  the action actually proposes, its amounts, the parts of the
+                  Constitution it touches, and sources. Specifics count only
+                  alongside an argument; a link or a number on its own
+                  isn&apos;t an explanation.
                 </>,
                 <>
-                  <strong>Structure (up to 15):</strong> CIP-136 sections
-                  (summary with a rationale, counterarguments, precedent or
-                  conclusion), scaled by Substance so empty headings earn
-                  nothing.
+                  <strong>Structure</strong> helps a little: the CIP-136
+                  sections (a summary, the rationale, counterarguments,
+                  precedent, a conclusion). Headings with nothing under them
+                  earn nothing.
                 </>,
               ]}
             />
           </div>
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-slate-100">What doesn&apos;t count as words of argument</h3>
+            <h3 className="text-lg font-semibold text-slate-100">What doesn&apos;t count</h3>
             <Bullets
               items={[
                 <>Links, action IDs and hashes.</>,
-                <>A sentence repeated inside the same document, or the same few words over and over.</>,
+                <>Repetition: the same sentence twice, or the same few words over and over.</>,
                 <>Text copied from the proposal itself.</>,
                 <>
                   Text <strong>already posted on a different action</strong>,
-                  by this DRep or anyone (sentences of five words or more, so
-                  short common phrases never collide). Footers and templates
-                  count once.
+                  by this DRep or anyone else. A footer or template counts the
+                  first time and not again. Short everyday phrases don&apos;t
+                  trigger this.
                 </>,
               ]}
             />
@@ -468,26 +490,33 @@ export default function MethodologyPage() {
             />
           </div>
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-slate-100">Bands and points</h3>
-            <ul className="space-y-1 text-slate-300">
-              <li><strong>Token</strong> (under {BAND_FLOORS.brief}): +{POINT_RULES.rationaleQuality.token}. A few words, or text already posted elsewhere.</li>
-              <li><strong>Brief</strong> ({BAND_FLOORS.brief}–{BAND_FLOORS.substantive - 1}): +{POINT_RULES.rationaleQuality.brief}.</li>
-              <li><strong>Substantive</strong> ({BAND_FLOORS.substantive}–{BAND_FLOORS.detailed - 1}): +{POINT_RULES.rationaleQuality.substantive}.</li>
-              <li><strong>Detailed</strong> ({BAND_FLOORS.detailed}+): +{POINT_RULES.rationaleQuality.detailed}.</li>
-              <li>
-                <strong>Unreadable</strong>: +0. The document couldn&apos;t be
-                read after several tries, or doesn&apos;t match the hash
-                recorded with the vote (it was changed afterwards). Only the
-                document anchored on-chain is scored, because only it is
-                locked to the vote.
-              </li>
-            </ul>
+            <h3 className="text-lg font-semibold text-slate-100">Checking and unreadable rationales</h3>
+            <P>
+              A new rationale shows as <strong>Checking</strong> until
+              it&apos;s been read, usually within the hour, and earns nothing
+              until then. A rationale that can&apos;t be read after repeated
+              tries, or no longer matches the fingerprint (hash) recorded with
+              the vote because it was changed afterwards, is{" "}
+              <strong>Unreadable</strong> and earns nothing. Only the document
+              anchored on-chain is scored, because only it is locked to the
+              vote. Publishing to IPFS, or a file that never changes, avoids
+              this.
+            </P>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-slate-100">Why we don&apos;t publish the exact thresholds</h3>
+            <P>
+              Exact numbers would turn explaining a vote into hitting a word
+              count. The principles above are the whole of what&apos;s measured,
+              and the code is open source for anyone who wants to audit it.
+              The best way to score well is simply to explain each vote, in
+              your own words, about that action.
+            </P>
             <P>
               Every vote on a DRep&apos;s profile shows its band; open the
-              rationale to see its score, how many words counted and why.
-              Cards show <strong>Substantive</strong>: the share of votes with
-              a Substantive or Detailed rationale, next to the share with any
-              rationale at all.
+              rationale to see why. Cards show <strong>Substantive</strong>:
+              the share of votes with a Substantive or Detailed rationale, next
+              to the share with any rationale at all.
             </P>
           </div>
         </Section>

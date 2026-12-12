@@ -11,20 +11,16 @@ export function QualityBadge({ quality, className = '' }: { quality: VoteQuality
   );
 }
 
-/** The full assessment shown with a rationale: band, score, what counted, and why. */
+/**
+ * The assessment shown with a rationale: its band and why. The exact score and
+ * word counts stay off the page so the rules can't be tuned against vote by vote.
+ */
 export function QualityAssessment({ quality }: { quality: VoteQualityView }) {
-  const scored = quality.score !== null;
   return (
     <div className="space-y-1 rounded-lg border border-slate-700/70 bg-slate-950/40 px-3 py-2 text-xs text-slate-300">
       <p className="flex flex-wrap items-center gap-2">
         <span className="font-semibold text-slate-200">Rationale quality</span>
         <QualityBadge quality={quality} />
-        {scored && <span className="text-slate-400">{quality.score}/100</span>}
-        {scored && (
-          <span className="text-slate-500">
-            {quality.words === quality.raw_words ? `${quality.words} words` : `${quality.words} of ${quality.raw_words} words counted`}
-          </span>
-        )}
       </p>
       <p className="text-slate-400">{BAND_DESCRIPTIONS[quality.status]}</p>
       {quality.flags.map((f) => (
