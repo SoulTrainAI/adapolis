@@ -30,6 +30,7 @@ import { discordConfigured } from '@/lib/discord/rest';
 import { runFeeds } from '@/lib/discord/feeds';
 import { runOverviews } from '@/lib/overview/generate';
 import { outreachDue, runOutreachScan } from '@/lib/outreach/scan';
+import { refreshRationaleQuality } from '@/lib/rationale/run';
 
 const STATEMENT_INTERVAL_HOURS: Record<string, number> = { on: 0, daily: 24, weekly: 168 };
 
@@ -173,6 +174,17 @@ async function runPipeline(): Promise<void> {
     // Votes need DReps and proposals present first (foreign keys), and scoring
     // needs fresh votes, so this sits between them.
     await step('sync_votes', () => syncAllVotes());
+    // Rationale quality feeds GovScore and game points, so it runs before scoring. No AI. A failure keeps
+    // the previous scores (new rationales count as pending) rather than stopping the run.
+    try {
+      await step('rationale_quality', async () => {
+        const r = await refreshRationaleQuality();
+        return { read: r.documents_read, anchors: r.anchors_fetched, scored: r.scored, ms: r.ms };
+      });
+    } catch (error) {
+      demoteError();
+      console.error(JSON.stringify({ event: 'cron_step_rationale_quality_failed', error: error instanceof Error ? error.message : String(error) }));
+    }
     const currentEpoch = await step('get_epoch', () => getCurrentEpoch());
     await step('compute_scores', () => computeGovScoresForEpoch(currentEpoch));
 

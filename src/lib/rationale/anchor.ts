@@ -25,7 +25,11 @@ export function candidateUrls(anchorUrl: string): string[] {
   const trimmed = anchorUrl.trim();
   const ipfs = trimmed.match(/^ipfs:\/\/(?:ipfs\/)?([A-Za-z0-9]+(?:\/[^\s?#]*)?)$/i);
   if (ipfs) return IPFS_GATEWAYS.map((g) => g + ipfs[1]);
-  return isSafeHttpsUrl(trimmed) ? [trimmed] : [];
+  if (!isSafeHttpsUrl(trimmed)) return [];
+  // An https link to some IPFS gateway (often ipfs.io, which now challenges servers): try the original, then ours.
+  const viaGateway = trimmed.match(/^https:\/\/[^/]+\/ipfs\/([A-Za-z0-9]+(?:\/[^\s?#]*)?)$/i);
+  if (viaGateway) return [trimmed, ...IPFS_GATEWAYS.map((g) => g + viaGateway[1]).filter((u) => u !== trimmed)];
+  return [trimmed];
 }
 
 export function isSafeHttpsUrl(raw: string): boolean {

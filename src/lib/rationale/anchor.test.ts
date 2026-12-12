@@ -13,6 +13,12 @@ describe('candidateUrls', () => {
     expect(candidateUrls('http://example.org/r.jsonld')).toEqual([]);
     expect(candidateUrls('file:///etc/passwd')).toEqual([]);
   });
+  it('adds our gateways after an https link to another IPFS gateway', () => {
+    const urls = candidateUrls('https://ipfs.io/ipfs/bafkreiabc123');
+    expect(urls[0]).toBe('https://ipfs.io/ipfs/bafkreiabc123');
+    expect(urls).toContain('https://ipfs.filebase.io/ipfs/bafkreiabc123');
+    expect(new Set(urls).size).toBe(urls.length);
+  });
 });
 
 describe('isSafeHttpsUrl', () => {

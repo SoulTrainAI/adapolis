@@ -4,6 +4,7 @@ import { syncRecentVotes } from '@/lib/sync/sync-votes';
 import { getSeasonData } from '@/lib/season/data';
 import { getCards } from '@/lib/cards/data';
 import { runNotifications } from '@/lib/notifications/generate';
+import { refreshRationaleQuality } from '@/lib/rationale/run';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -17,7 +18,7 @@ export async function GET(): Promise<NextResponse> {
 
 /**
  * POST /api/cron/votes — the hourly light run (railway.json): new votes only,
- * then season points and cards are recomputed. The full pipeline at /api/cron
+ * then rationale quality, season points and cards are recomputed. The full pipeline at /api/cron
  * still runs every 6 hours for DReps, proposals, scores and summaries.
  * Notifications are generated here too, so they follow the freshest points.
  */
@@ -26,10 +27,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   const started = Date.now();
   try {
     const votes = await syncRecentVotes();
+    // New rationales are scored before points are recomputed, so they count within the hour. Never blocks the sync.
+    const rationales = await refreshRationaleQuality()
+      .then((r) => ({ read: r.documents_read, anchors: r.anchors_fetched, pending: r.scored.pending, ms: r.ms }))
+      .catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
     const [season, cards] = await Promise.all([getSeasonData({ force: true }), getCards({ force: true })]);
     // Notifications never block the sync: a failure is logged and reported, the points are already updated.
     const notifications = await runNotifications().catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
-    const result = { votes, season: season.season, cards: cards.cards.length, notifications, ms: Date.now() - started };
+    const result = { votes, rationales, season: season.season, cards: cards.cards.length, notifications, ms: Date.now() - started };
     console.log(JSON.stringify({ event: 'cron_votes_done', ...result }));
     lastRun = { at: new Date().toISOString(), ok: true, result };
     return NextResponse.json(result);
