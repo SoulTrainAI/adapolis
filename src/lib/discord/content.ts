@@ -137,9 +137,9 @@ export const GUIDES: Guide[] = [
     title: 'How ADApolis scores DReps (and what it never scores)',
     tag: 'ADApolis',
     body: [
-      '**GovScore** is how much of the job a DRep has done over their career: points for voting, voting early and original rationales, divided by the points they could have earned. Size and vote direction never count.',
+      '**GovScore** is how much of the job a DRep has done over their career: points for voting, voting early and well-explained votes (rationale quality), divided by the points they could have earned. Size and vote direction never count.',
       '',
-      '**Season points** (the game) reward voting, publishing a rationale, writing a unique rationale, voting early and voting streaks; missed votes cost points.',
+      '**Season points** (the game) reward voting, voting early, explaining votes well (rationale quality: Token 0, Brief +2, Substantive +5, Detailed +8) and voting streaks. Points are never taken away.',
       '',
       '**Never scored:** which way a DRep votes, or whether their side won. Rewarding the "winning side" would turn governance into a betting game and pressure DReps to follow the crowd.',
       '',

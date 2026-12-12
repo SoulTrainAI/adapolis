@@ -8,9 +8,12 @@ until Jason approves folding these changes into it.
 ## Decided
 
 - **Process-only points** (Cardinal Rule). Yes/No/Abstain earn the same; nothing reads outcomes.
-- **Point rules** (`src/lib/season/points.ts`): vote +10, rationale +10, fresh rationale +5,
-  early vote (first half of window) +5, missed action −5, streak +5/+10/+15/+20 per clean epoch.
-- **Rationale points are objective only** (exists, not reused). No AI quality judging.
+- **Point rules** (`src/lib/season/points.ts`): vote +10, rationale by quality 0/+2/+5/+8
+  (Token/Brief/Substantive/Detailed), early vote (first half of window) +5, missed action 0,
+  streak +5/+10/+15/+20 per clean epoch.
+- **Rationale points are objective only** (Jason, 2026-12-12): quality is scored by published
+  rules on the text (length of argument, specificity to the action, CIP-136 structure; reused and
+  copied text doesn't count). No AI quality judging. See `src/lib/rationale/quality.ts`.
 - **Underdog multiplier is size-based, not rank-based** (Jason, 2026-11-21). Rank-based rewards
   tanking. Size = mean of delegated-ADA percentile and delegator-count percentile among DReps
   active that season; multiplier = 1 + 0.5 × smallness; smooth, fixed at draft time.

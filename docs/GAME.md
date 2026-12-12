@@ -69,13 +69,15 @@ bonus for delegating to any DRep: where someone delegates is personal.
 |---|---|
 | Vote on a governance action | +10 |
 | Early vote (first half of the voting window) | +5 |
-| Original rationale (CIP-100; not identical to any rationale posted before, by anyone) | +5 |
+| Rationale, by quality (src/lib/rationale/quality.ts): Token / Brief / Substantive / Detailed | 0 / +2 / +5 / +8 |
 | Clean-epoch streak | +5, +10, +15, then +20 per epoch |
 | Action closed with no vote while registered | 0 (ends the streak) |
 
 No penalties: points are only ever added (Jason, 2026-11-27; was −5 for a
-missed action). A rationale alone no longer scores (was +10); only an original
-one does, compared by content hash against every earlier rationale. Team points = Σ each pick's season points.
+missed action). A rationale alone no longer scores (was +10). From 2026-11-27 an
+original one (by content hash) earned +5; from 2026-12-12 (Jason) rationale points
+follow rationale quality, scored by published rules with no AI (see /methodology#rationale-quality).
+Team points = Σ each pick's season points.
 
 ### 1.7 Underdog multiplier — Removed from the game (Jason, 2026-11-27)
 

@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ExternalLink } from 'lucide-react';
 import { loadRationale, type Rationale } from '@/lib/rationale/load';
 import { MyDRepBadge } from '@/components/auth/MyDRepBadge';
+import { QualityAssessment } from '@/components/drep/QualityBadge';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,6 +91,8 @@ export default async function RationalePage({ searchParams }: { searchParams: { 
                 </section>
               ))
             )}
+
+            {r.quality && <QualityAssessment quality={r.quality} />}
 
             {r.references.length > 0 && (
               <section className="space-y-2">

@@ -39,6 +39,7 @@ const NFT_TRAITS: Array<[string, string]> = [
   ['seasons_played', 'Seasons with at least one vote.'],
   ['best_season_points', 'Most points in a single season.'],
   ['rationale_pct', 'Share of votes explained with a rationale.'],
+  ['substantive_pct', 'Share of votes with a Substantive or Detailed rationale (rationale quality, scored by published rules).'],
   ['archetype', 'The headline badge on the card front.'],
   ['abilities', 'Every badge the DRep holds, with its tier.'],
   ['class', 'Who backs the DRep, from Whale Watcher to Rabble Rouser.'],

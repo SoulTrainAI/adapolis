@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import type { Rationale } from '@/lib/rationale/load';
 import { rationaleHref } from '@/lib/rationale/href';
+import { QualityAssessment } from './QualityBadge';
 
 /** A DRep's vote rationale as readable sections, loaded on demand (the same text as /rationale). */
 export function RationaleReader({ drepId, proposalId }: { drepId: string; proposalId: string }) {
@@ -54,6 +55,7 @@ export function RationaleReader({ drepId, proposalId }: { drepId: string; propos
           ))}
         </div>
       )}
+      {r.quality && <QualityAssessment quality={r.quality} />}
       <Link href={rationaleHref(drepId, proposalId)} className="inline-block text-xs text-violet-300 hover:text-violet-200">
         Open as a page →
       </Link>

@@ -696,7 +696,8 @@ function CardBack({ card, onClose, onFlip }: { card: CardSummary; onClose?: () =
             <StatLine label="Participation" tip={TIPS.participation} value={pct(c.participation)} />
             <StatLine label="Explains votes" tip={TIPS.explains} value={pct(lt.rationale_rate)} />
             <StatLine label="Votes early" tip={TIPS.early} value={pct(lt.early_rate)} />
-            <StatLine label="Streak" tip={TIPS.streak} value={`${c.streak} ep.`} />
+            {/* Streak is on the card front (flame); the back shows how many votes were really explained. */}
+            <StatLine label="Substantive" tip={TIPS.substantive} value={pct(lt.substantive_rate)} />
           </div>
           <div>
             <BackTitle>Game</BackTitle>

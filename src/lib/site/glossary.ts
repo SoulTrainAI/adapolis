@@ -5,12 +5,12 @@
 
 export const TIPS = {
   govscore:
-    'GovScore (0–100): how much of the job a DRep has done over their career. Each action they could vote on is worth 20 points (10 for voting, 5 for voting early, 5 for an original rationale); GovScore is points earned ÷ points possible. Everyone starts with 5 blank actions. Size and vote direction never count.',
+    'GovScore (0–100): how much of the job a DRep has done over their career. Each action they could vote on is worth up to 23 points (10 for voting, 5 for voting early, up to 8 for rationale quality); GovScore is points earned ÷ points possible. Everyone starts with 5 blank actions. Size and vote direction never count.',
   govscoreDelta: 'Change in GovScore since the end of the previous 6-epoch season. ▲ up, ▼ down.',
   govscoreTrend: 'GovScore at the end of each season, oldest to newest.',
   provisional: 'Provisional: fewer than 10 governance actions to judge by yet, so the score can move a lot.',
   seasonPoints:
-    'Season points (this 6-epoch season): +10 per vote, +5 for voting in the first half of the window, +5 for an original rationale (not identical to any posted before), up to +20 per clean epoch for streaks. Points are never taken away. Yes, No and Abstain earn the same.',
+    'Season points (this 6-epoch season): +10 per vote, +5 for voting in the first half of the window, up to +8 for the rationale by quality (Token 0, Brief 2, Substantive 5, Detailed 8), up to +20 per clean epoch for streaks. Points are never taken away. Yes, No and Abstain earn the same.',
   momentum:
     'Momentum (Cardanathon only): each 1% growth in Power (ADA delegated) or Charisma (delegators with 100+ ADA) since last season adds 1% to season points: (Power % + Charisma %) ÷ 2, up to +20%. Season averages; growth measured from at least 1M ADA and 50 delegators; delegation from wallets that drafted the DRep is ignored. Never negative.',
   seasonRank: 'Rank by season points among DReps who have voted this season.',
@@ -38,8 +38,10 @@ export const TIPS = {
   bestWindow: 'Highest season points in any single season.',
   lifetimePoints: 'All season points earned, across every season.',
   windowsPlayed: 'Seasons in which this DRep voted at least once.',
-  missedVotes: 'Governance actions that closed while this DRep was registered and they never voted (−5 each).',
-  explains: 'Share of votes with a rationale (CIP-100 anchor) attached.',
+  missedVotes: 'Governance actions that closed while this DRep was registered and they never voted (no points, and it ends their streak).',
+  explains: 'Share of votes with a rationale (CIP-100 anchor) attached, whatever its quality.',
+  substantive:
+    'Share of votes with a Substantive or Detailed rationale: a real explanation of that vote, scored by published rules (not AI, never by which way they voted). See Methodology.',
   early: 'Share of votes cast in the first half of the action’s voting window.',
   ada: 'ADA currently delegated to this DRep.',
   delegators: 'Wallets currently delegating to this DRep.',
@@ -52,10 +54,12 @@ export const TIPS = {
   seasonEpochs: 'The six epochs of the season. • marks the season in progress.',
   seasonVotes: 'Votes cast that season.',
   seasonExplained: 'Votes with a rationale that season.',
+  seasonSubstantive: 'Votes with a Substantive or Detailed rationale that season.',
   seasonEarly: 'Votes cast in the first half of their voting window.',
   seasonMissed: 'Actions that closed unvoted that season.',
   seasonScore: 'GovScore at the end of that season.',
   rationaleRate: 'Share of this DRep’s votes that have a published rationale.',
+  substantiveRate: 'Share of this DRep’s votes with a Substantive or Detailed rationale.',
 } as const;
 
 export type TipKey = keyof typeof TIPS;

@@ -7,6 +7,7 @@ import type { ForumDiscussion } from '@/lib/forum/discussions';
 import { ArgumentsPanel, toArgument } from '@/components/governance/ArgumentsPanel';
 import { MyDRepBadge } from '@/components/auth/MyDRepBadge';
 import { MyDRepVote } from '@/components/drep/MyDRepVote';
+import { QualityBadge } from '@/components/drep/QualityBadge';
 import { formatAda } from '@/lib/match/score';
 
 export const dynamic = 'force-dynamic';
@@ -62,6 +63,7 @@ function VocalList({ title, dreps, tone, proposalId }: { title: string; dreps: V
               <span className="truncate max-w-[14rem]">{d.name ?? `${d.drep_id.slice(0, 14)}…`}</span>
               <MyDRepBadge drepId={d.drep_id} />
               <span className="text-xs text-slate-500">{formatAda(d.ada)}</span>
+              {d.quality && <QualityBadge quality={d.quality} />}
               {d.rationale_url && (
                 <Link href={rationaleHref(d.drep_id, proposalId)} className="text-xs text-violet-300 hover:text-violet-200">
                   read rationale →

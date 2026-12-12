@@ -6,11 +6,12 @@ import type { OverviewRecord, OverviewQuoteItem } from '@/lib/overview/types';
 import { rationaleHref } from '@/lib/rationale/href';
 import { openGetStarted } from '@/components/auth/GetStartedGuide';
 
-function Fact({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Fact({ label, value, hint, sub }: { label: string; value: string; hint?: string; sub?: string }) {
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2" title={hint}>
       <p className="text-[11px] uppercase tracking-wider text-slate-500">{label}</p>
       <p className="font-display text-lg font-bold text-white">{value}</p>
+      {sub && <p className="text-[11px] text-slate-400">{sub}</p>}
     </div>
   );
 }
@@ -101,7 +102,16 @@ export function DrepOverview({ drepId }: { drepId: string }) {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             <Fact label="Votes cast" value={`${o.facts.votes_cast}`} hint={`Out of ${o.facts.votes_eligible} actions they could vote on`} />
             <Fact label="Participation" value={o.facts.participation_pct !== null ? `${o.facts.participation_pct}%` : '—'} />
-            <Fact label="Explains votes" value={o.facts.explained_pct !== null ? `${o.facts.explained_pct}%` : '—'} hint="Share of votes with a published rationale" />
+            <Fact
+              label="Explains votes"
+              value={o.facts.explained_pct !== null ? `${o.facts.explained_pct}%` : '—'}
+              sub={o.facts.substantive_pct != null ? `${o.facts.substantive_pct}% substantive` : undefined}
+              hint={
+                o.facts.substantive_pct != null
+                  ? `${o.facts.substantive_pct}% of votes have a Substantive or Detailed rationale (see Methodology)`
+                  : 'Share of votes with a published rationale'
+              }
+            />
             <Fact label="Votes early" value={o.facts.early_pct !== null ? `${o.facts.early_pct}%` : '—'} hint="Votes in the first half of the voting window" />
             <Fact label="Missed" value={`${o.facts.missed}`} hint="Actions that closed while they were registered and hadn't voted" />
             <Fact label="Time as DRep" value={`~${Math.round((o.facts.tenure_epochs * 5) / 30)} mo`} hint={`${o.facts.tenure_epochs} epochs`} />

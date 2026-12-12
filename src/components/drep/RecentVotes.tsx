@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { ChevronDown, ChevronUp, ExternalLink, Loader2 } from 'lucide-react';
 import { RationaleReader } from './RationaleReader';
+import { QualityBadge } from './QualityBadge';
+import { isSubstantive } from '@/lib/rationale/bands';
 import type { RecentVote, VoteOutcome } from '@/lib/drep/recent-votes';
 
 const CHIP: Record<VoteOutcome, { label: string; className: string }> = {
@@ -46,11 +48,21 @@ export function RecentVotes({ drepId, initial = 25 }: { drepId: string; /** Rows
 
   const closed = votes.filter((v) => v.vote !== 'pending');
   const voted = closed.filter((v) => v.vote !== 'missed').length;
+  const cast = votes.filter((v) => v.vote !== 'missed' && v.vote !== 'pending');
+  const explained = cast.filter((v) => v.rationale_url).length;
+  const substantive = cast.filter((v) => isSubstantive(v.rationale_quality?.status)).length;
+  const hasQuality = cast.some((v) => v.rationale_quality);
   const shown = all ? votes : votes.slice(0, initial);
   return (
     <div className="space-y-2">
       <p className="text-xs text-slate-400">
         Voted on {voted} of the last {closed.length} closed actions. Which way they vote is shown, never scored.
+        {cast.length > 0 && (
+          <>
+            {' '}
+            Explained {explained} of {cast.length} votes{hasQuality && <>, {substantive} with a Substantive or Detailed rationale</>}.
+          </>
+        )}
       </p>
       <ul className="divide-y divide-slate-800 border-y border-slate-800">
         {shown.map((v) => (
@@ -71,6 +83,7 @@ export function RecentVotes({ drepId, initial = 25 }: { drepId: string; /** Rows
                 {v.voted_at && ` · voted ${format(new Date(v.voted_at), 'd MMM yyyy')}`}
               </span>
             </span>
+            {v.rationale_quality && <QualityBadge quality={v.rationale_quality} className="mt-0.5 flex-shrink-0" />}
             {v.rationale_url && (
               <button
                 type="button"

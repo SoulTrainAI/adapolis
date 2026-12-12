@@ -10,6 +10,7 @@ import { supabaseAdmin } from '@/lib/sync/supabase-admin';
 import { toDisplayProfile } from '@/lib/metadata/profile-display';
 import { publicUrl } from '@/lib/utils/links';
 import { fetchAnchor } from './anchor';
+import type { VoteQualityView } from './bands';
 
 const SECTIONS = [
   ['summary', 'Summary'],
@@ -34,6 +35,22 @@ export interface Rationale {
   hash_matches: boolean | null;
   references: Array<{ label: string; url: string }>;
   source_url: string | null;
+  /** How the rationale was scored (see /methodology); null before quality scores exist. */
+  quality: VoteQualityView | null;
+}
+
+/** The stored quality of this vote's current rationale, if scored. Never throws: quality is extra. */
+async function loadQuality(drepId: string, proposalId: string, hash: string | null): Promise<VoteQualityView | null> {
+  if (!hash) return null;
+  const { data, error } = await supabaseAdmin
+    .from('vote_rationale_quality')
+    .select('rationale_hash, status, score, words, raw_words, flags')
+    .eq('drep_id', drepId)
+    .eq('proposal_id', proposalId)
+    .maybeSingle();
+  if (error) return null;
+  if (!data || String(data.rationale_hash).toLowerCase() !== hash.toLowerCase()) return { status: 'pending', score: null, words: 0, raw_words: 0, flags: [] };
+  return { status: data.status, score: data.score, words: data.words, raw_words: data.raw_words, flags: data.flags ?? [] } as VoteQualityView;
 }
 
 const RowSchema = z.object({
@@ -98,9 +115,10 @@ export async function loadRationale(drepId: string, proposalId: string): Promise
     return url ? [{ label: text(ref.label) ?? url, url }] : [];
   });
 
-  const [{ data: drep }, { data: proposal }] = await Promise.all([
+  const [{ data: drep }, { data: proposal }, quality] = await Promise.all([
     supabaseAdmin.from('dreps').select('metadata, metadata_fetch_status').eq('drep_id', drepId).maybeSingle(),
     supabaseAdmin.from('proposals').select('title').eq('proposal_id', proposalId).maybeSingle(),
+    loadQuality(drepId, proposalId, row.meta_hash ?? null),
   ]);
 
   const value: Rationale = {
@@ -115,6 +133,7 @@ export async function loadRationale(drepId: string, proposalId: string): Promise
     hash_matches: hashMatches,
     references,
     source_url: publicUrl(row.meta_url),
+    quality,
   };
   if (readable) cache.set(key, { value, at: Date.now() });
   return value;

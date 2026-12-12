@@ -71,7 +71,7 @@ export async function CardanathonHook({ seasonLine }: { seasonLine: string | nul
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-brand-gold/30 bg-brand-ink/80 p-5 sm:p-6">
             <p className="text-slate-200">
-              Draft a team of five DReps. Every vote they cast, every early call and every original rationale scores your team points. Climb the
+              Draft a team of five DReps. Every vote they cast, every early call and every well-explained vote scores your team points. Climb the
               Leaderboard for a chance to mint exclusive <span className="font-semibold text-brand-gold-light">digital collectibles</span>.
             </p>
             <Link

@@ -9,6 +9,7 @@ import { PROVISIONAL_BELOW_ELIGIBLE } from "@/lib/scoring/confidence";
 import { BLANK_ACTIONS } from "@/lib/scoring/govscore-v2";
 import { MOMENTUM } from "@/lib/season/momentum";
 import { POINT_RULES, SEASON_LENGTH_EPOCHS } from "@/lib/season/points";
+import { BAND_FLOORS, FULL_WORDS, MIN_WORDS } from "@/lib/rationale/quality";
 import { ROSTER_SIZE } from "@/lib/season/fantasy";
 import { MATCH_RULES } from "@/lib/match/topics";
 import { ADAPOLIS_WALLET_URL, TESSERA_URL } from "@/lib/site/social";
@@ -19,7 +20,7 @@ export const metadata = {
     "How ADApolis scores DReps: GovScore, season points, the game, DRep All-Star NFTs, trading cards, the DRep Match-maker and AI summaries.",
 };
 
-const LAST_UPDATED = "November 2026";
+const LAST_UPDATED = "December 2026";
 
 function Section({
   id,
@@ -101,6 +102,7 @@ const CONTENTS = [
   ["govscore", "GovScore"],
   ["not-measured", "What we never score"],
   ["season-points", "Season points"],
+  ["rationale-quality", "Rationale quality"],
   ["game", "The game"],
   ["champion-cards", "DRep All-Star NFTs"],
   ["cards", "Trading cards"],
@@ -182,10 +184,10 @@ export default function MethodologyPage() {
             <h3 className="text-xl font-semibold text-slate-100">In three lines</h3>
             <ol className="list-decimal space-y-2 pl-5 text-slate-200">
               <li>
-                Every governance action a DRep could vote on is worth{" "}
-                {POINT_RULES.vote + POINT_RULES.early + POINT_RULES.freshRationale} points: {POINT_RULES.vote} for
-                voting, {POINT_RULES.early} for voting early and {POINT_RULES.freshRationale} for an original
-                rationale. Voting every epoch without a miss adds a small streak bonus.
+                Every governance action a DRep could vote on is worth up to{" "}
+                {POINT_RULES.vote + POINT_RULES.early + POINT_RULES.rationaleQuality.detailed} points: {POINT_RULES.vote} for
+                voting, {POINT_RULES.early} for voting early and up to {POINT_RULES.rationaleQuality.detailed} for the{" "}
+                <A href="#rationale-quality">quality of the rationale</A>. Voting every epoch without a miss adds a small streak bonus.
               </li>
               <li>GovScore = the points they earned ÷ the points they could have earned × 100.</li>
               <li>
@@ -197,10 +199,11 @@ export default function MethodologyPage() {
           <div className="space-y-3">
             <h3 className="text-lg font-semibold text-slate-100">What that looks like</h3>
             <div className="bg-slate-900/30 border border-slate-700 rounded p-4 text-sm text-slate-300 space-y-2">
-              <p>Votes on everything, early, explaining each vote in their own words → <strong className="text-slate-100">about 95</strong></p>
-              <p>Votes on everything, early, but never explains → <strong className="text-slate-100">about 80</strong></p>
-              <p>Explains every vote but always votes late → <strong className="text-slate-100">about 80</strong></p>
-              <p>Votes on half the actions, never explains → <strong className="text-slate-100">about 35</strong></p>
+              <p>Votes on everything, early, with a Detailed rationale each time → <strong className="text-slate-100">about 95</strong></p>
+              <p>Votes on everything, early, with Substantive rationales → <strong className="text-slate-100">about 87</strong></p>
+              <p>Votes on everything, early, with one-line rationales → <strong className="text-slate-100">about 72</strong>, the same as never explaining</p>
+              <p>Substantive rationales but always votes late → <strong className="text-slate-100">about 72</strong></p>
+              <p>Votes on half the actions, never explains → <strong className="text-slate-100">about 25</strong></p>
             </div>
           </div>
           <Bullets
@@ -215,8 +218,8 @@ export default function MethodologyPage() {
                 voted on. A vote can&apos;t be missed until its window closes.
               </>,
               <>
-                <strong>Original rationale:</strong> not identical to any
-                rationale posted before, by them or anyone else.
+                <strong>Rationale quality:</strong> scored by published rules,
+                not AI. See <A href="#rationale-quality">Rationale quality</A>.
               </>,
               <>
                 <strong>Provisional:</strong> DReps with fewer than{" "}
@@ -233,7 +236,8 @@ export default function MethodologyPage() {
               </>,
               <>
                 <strong>History:</strong> until 27 November 2026 GovScore was
-                participation only, and until 28 November 2026 very large DReps were scaled down. Trend lines are recalculated with today&apos;s
+                participation only, until 28 November 2026 very large DReps were scaled down, and until 12 December 2026 any
+                rationale not posted before earned the same +5 however short. Trend lines are recalculated with today&apos;s
                 rules.
               </>,
             ]}
@@ -270,10 +274,9 @@ export default function MethodologyPage() {
                 wrong.
               </>,
               <>
-                <strong>Rationale quality.</strong> Season points reward
-                attaching a rationale and writing a fresh one per action, not
-                how good it is. Judging quality by AI would be contested;
-                community ratings may come later.
+                <strong>Opinions in rationales.</strong> Rationale quality
+                measures whether a vote is explained, never whether the
+                reasoning is right. No AI judges any rationale.
               </>,
               <>
                 <strong>Off-chain activity.</strong> Forum posts, social media
@@ -303,12 +306,13 @@ export default function MethodologyPage() {
             </li>
             <li>
               <span className="text-emerald-400 font-semibold">
-                +{POINT_RULES.freshRationale}
+                +{POINT_RULES.rationaleQuality.token} to +{POINT_RULES.rationaleQuality.detailed}
               </span>{" "}
-              <strong>Original rationale</strong> attached to the vote
-              (CIP-100 anchor): its content can&apos;t be identical to any
-              rationale posted before, by this DRep or anyone else (compared by
-              the document&apos;s hash). Copies and reused texts earn nothing.
+              <strong>Rationale</strong> attached to the vote (CIP-100
+              anchor), by its <A href="#rationale-quality">quality</A>: Token +{POINT_RULES.rationaleQuality.token},
+              Brief +{POINT_RULES.rationaleQuality.brief}, Substantive +{POINT_RULES.rationaleQuality.substantive},
+              Detailed +{POINT_RULES.rationaleQuality.detailed}. A rationale is usually scored within the hour; until
+              then it shows as &quot;Checking&quot; and earns nothing yet.
             </li>
             <li>
               <span className="text-emerald-400 font-semibold">
@@ -389,6 +393,103 @@ export default function MethodologyPage() {
             career average when they have no completed season yet;{" "}
             <strong>Season rank</strong> is among DReps who voted this season.
           </P>
+        </Section>
+
+        <Section id="rationale-quality" n={next()} title="Rationale quality">
+          <P>
+            A rationale is scored 0–100 on whether it explains <em>this</em>{" "}
+            vote. The rules are plain arithmetic on the text (no AI), the same
+            for every DRep, and never look at which way they voted or whether
+            we agree. The code is open source, so anyone can rerun it.
+          </P>
+          <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-6 space-y-3">
+            <h3 className="text-lg font-semibold text-slate-100">
+              Score = 50 × Substance + 35 × Specificity + 15 × Structure × Substance
+            </h3>
+            <Bullets
+              items={[
+                <>
+                  <strong>Substance (up to 50):</strong> words of argument,
+                  on a log scale from {MIN_WORDS} words (0) to {FULL_WORDS}{" "}
+                  words (full marks). Longer earns nothing more, so walls of
+                  text don&apos;t win. Chinese and Japanese text is counted so
+                  the same argument scores about the same as in English.
+                </>,
+                <>
+                  <strong>Specificity (up to 35):</strong> is it about this
+                  action? Distinctive words from the action&apos;s title and
+                  abstract, amounts (₳, %), references to the Constitution or
+                  its guardrails, and sources. Only counts alongside some
+                  argument: a bare link or number isn&apos;t an explanation.
+                </>,
+                <>
+                  <strong>Structure (up to 15):</strong> CIP-136 sections
+                  (summary with a rationale, counterarguments, precedent or
+                  conclusion), scaled by Substance so empty headings earn
+                  nothing.
+                </>,
+              ]}
+            />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-slate-100">What doesn&apos;t count as words of argument</h3>
+            <Bullets
+              items={[
+                <>Links, action IDs and hashes.</>,
+                <>A sentence repeated inside the same document, or the same few words over and over.</>,
+                <>Text copied from the proposal itself.</>,
+                <>
+                  Text <strong>already posted on a different action</strong>,
+                  by this DRep or anyone (sentences of five words or more, so
+                  short common phrases never collide). Footers and templates
+                  count once.
+                </>,
+              ]}
+            />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-slate-100">What counts in full</h3>
+            <Bullets
+              items={[
+                <>
+                  <strong>Group rationales:</strong> the same text posted on the
+                  same action by several DReps counts in full for each of them.
+                </>,
+                <>
+                  <strong>Bundles:</strong> actions submitted together in one
+                  transaction (like a budget split into many withdrawals) can
+                  share one rationale.
+                </>,
+                <>
+                  <strong>One document for several actions</strong> counts for
+                  each action it names (by its ID or title).
+                </>,
+              ]}
+            />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-slate-100">Bands and points</h3>
+            <ul className="space-y-1 text-slate-300">
+              <li><strong>Token</strong> (under {BAND_FLOORS.brief}): +{POINT_RULES.rationaleQuality.token}. A few words, or text already posted elsewhere.</li>
+              <li><strong>Brief</strong> ({BAND_FLOORS.brief}–{BAND_FLOORS.substantive - 1}): +{POINT_RULES.rationaleQuality.brief}.</li>
+              <li><strong>Substantive</strong> ({BAND_FLOORS.substantive}–{BAND_FLOORS.detailed - 1}): +{POINT_RULES.rationaleQuality.substantive}.</li>
+              <li><strong>Detailed</strong> ({BAND_FLOORS.detailed}+): +{POINT_RULES.rationaleQuality.detailed}.</li>
+              <li>
+                <strong>Unreadable</strong>: +0. The document couldn&apos;t be
+                read after several tries, or doesn&apos;t match the hash
+                recorded with the vote (it was changed afterwards). Only the
+                document anchored on-chain is scored, because only it is
+                locked to the vote.
+              </li>
+            </ul>
+            <P>
+              Every vote on a DRep&apos;s profile shows its band; open the
+              rationale to see its score, how many words counted and why.
+              Cards show <strong>Substantive</strong>: the share of votes with
+              a Substantive or Detailed rationale, next to the share with any
+              rationale at all.
+            </P>
+          </div>
         </Section>
 
         <Section id="game" n={next()} title="The game">
@@ -989,8 +1090,11 @@ export default function MethodologyPage() {
                 DRep shows up, not that you&apos;ll agree with it.
               </>,
               <>
-                <strong>Rationale points reward effort, not quality.</strong> A
-                short fresh rationale earns the same as a careful one.
+                <strong>Rationale quality is measured, not judged.</strong> The
+                rules can tell a real explanation from a one-liner or a
+                template, but not good reasoning from bad, and a determined DRep
+                can pad with on-topic filler. That&apos;s why every rationale is
+                one click away: read it and judge for yourself.
               </>,
               <>
                 <strong>Missing metadata.</strong> DReps without CIP-119

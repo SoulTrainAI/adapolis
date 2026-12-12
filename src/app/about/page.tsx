@@ -188,8 +188,8 @@ export default function AboutPage() {
             with 5 blank actions to start so 5 of 5 doesn&apos;t outrank 159 of 164.
           </p>
           <p>
-            <B>Season points</B> (this season) reward voting (+10), voting early (+5), posting an original rationale (+5)
-            and clean-epoch streaks (up to +20). Points are never taken away.
+            <B>Season points</B> (this season) reward voting (+10), voting early (+5), explaining the vote (up to +8 by
+            rationale quality, scored by published rules, not AI) and clean-epoch streaks (up to +20). Points are never taken away.
           </p>
           <p>
             Data comes from the Cardano blockchain via Koios: new votes are picked up every hour. The{" "}

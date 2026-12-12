@@ -65,6 +65,7 @@ function SeasonHistory({ seasons }: { seasons: SeasonLine[] }) {
             <th className="font-semibold">Points</th>
             <th className="font-semibold">Votes</th>
             <th className="font-semibold">Explained</th>
+            <th className="font-semibold" title="Votes with a Substantive or Detailed rationale">Substantive</th>
             <th className="font-semibold">Early</th>
             <th className="font-semibold">Missed</th>
             <th className="font-semibold">Streak pts</th>
@@ -81,6 +82,7 @@ function SeasonHistory({ seasons }: { seasons: SeasonLine[] }) {
               <td className={`font-bold ${s.points < 0 ? 'text-rose-300' : 'text-white'}`}>{s.points}</td>
               <td>{s.votes}</td>
               <td>{s.rationales}</td>
+              <td>{s.substantive}</td>
               <td>{s.early}</td>
               <td className={s.missed > 0 ? 'text-rose-300' : ''}>{s.missed}</td>
               <td>{s.streak_points}</td>

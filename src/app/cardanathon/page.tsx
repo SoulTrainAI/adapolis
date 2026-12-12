@@ -94,7 +94,12 @@ export default async function SeasonPage() {
               Vote in the first half of the window: <Plus>+{POINT_RULES.early}</Plus>
             </li>
             <li>
-              Post an original rationale (not identical to any posted before): <Plus>+{POINT_RULES.freshRationale}</Plus>
+              Explain the vote: <Plus>+{POINT_RULES.rationaleQuality.brief}</Plus> Brief, <Plus>+{POINT_RULES.rationaleQuality.substantive}</Plus> Substantive,{' '}
+              <Plus>+{POINT_RULES.rationaleQuality.detailed}</Plus> Detailed (one-liners and reused text earn nothing;{' '}
+              <Link href="/methodology#rationale-quality" className="text-violet-300 hover:text-violet-200">
+                how it&apos;s scored
+              </Link>
+              )
             </li>
             <li>
               Streak: <Plus>+{POINT_RULES.streakStep}</Plus> per clean epoch in a row, up to{' '}

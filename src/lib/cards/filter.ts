@@ -59,6 +59,7 @@ export const STATS: StatDef[] = [
   { key: 'avg_ada', label: 'ADA per delegator', group: 'Backing', get: (c) => c.drep_class?.avg_ada ?? null, format: ada, log: true, tip: 'Average delegation: decides the Class.' },
   { key: 'votes_cast', label: 'Career votes', group: 'Record', get: (c) => c.votes_cast, format: (v) => fmt(v), integer: true, tip: 'Votes cast over their career (XP).' },
   { key: 'rationale_rate', label: 'Explains votes', group: 'Record', get: (c) => c.lifetime.rationale_rate, format: pct, percent: true, tip: 'Share of votes with a rationale.' },
+  { key: 'substantive_rate', label: 'Substantive rationales', group: 'Record', get: (c) => c.lifetime.substantive_rate, format: pct, percent: true, tip: 'Share of votes with a Substantive or Detailed rationale (scored by published rules, not AI).' },
   { key: 'early_rate', label: 'Votes early', group: 'Record', get: (c) => c.lifetime.early_rate, format: pct, percent: true, tip: 'Share of votes cast in the first half of the window.' },
   { key: 'streak', label: 'Voting streak', group: 'Record', get: (c) => c.streak, format: (v) => `${v} ep.`, integer: true, tip: 'Epochs in a row with a vote.' },
   { key: 'missed', label: 'Missed votes', group: 'Record', get: (c) => c.lifetime.missed, format: (v) => fmt(v), integer: true, tip: 'Actions that closed without their vote.' },

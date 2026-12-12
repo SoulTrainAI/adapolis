@@ -12,6 +12,7 @@ import { toDisplayProfile } from '@/lib/metadata/profile-display';
 import { publicUrl } from '@/lib/utils/links';
 import { loadProposalArguments, type ProposalArguments } from '@/lib/statements/proposal-arguments';
 import { loadForumDiscussions, type ForumDiscussion } from '@/lib/forum/discussions';
+import type { VoteQualityView } from '@/lib/rationale/bands';
 
 const DB_PAGE_SIZE = 1000;
 const MAX_TOPICS = 12;
@@ -26,6 +27,8 @@ export interface VocalDRep {
   name: string | null;
   ada: number;
   rationale_url: string | null;
+  /** Quality of their rationale; null before quality scores exist. */
+  quality: VoteQualityView | null;
 }
 
 export interface Tally {
@@ -70,7 +73,27 @@ interface VoteRow {
   proposal_id: string;
   vote: string;
   rationale_url: string | null;
+  rationale_hash: string | null;
   block_time: string;
+}
+
+/** Stored rationale quality for these actions, keyed drep|proposal. Empty before migration 033. */
+async function loadQuality(ids: string[]): Promise<Map<string, VoteQualityView & { rationale_hash: string }>> {
+  const out = new Map<string, VoteQualityView & { rationale_hash: string }>();
+  for (let from = 0; ; from += DB_PAGE_SIZE) {
+    const { data, error } = await supabaseAdmin
+      .from('vote_rationale_quality')
+      .select('drep_id, proposal_id, rationale_hash, status, score, words, raw_words, flags')
+      .in('proposal_id', ids)
+      .order('drep_id')
+      .order('proposal_id')
+      .range(from, from + DB_PAGE_SIZE - 1);
+    if (error) return out;
+    for (const r of (data ?? []) as Array<VoteQualityView & { drep_id: string; proposal_id: string; rationale_hash: string }>) {
+      out.set(`${r.drep_id}|${r.proposal_id}`, { ...r, flags: r.flags ?? [] });
+    }
+    if (!data || data.length < DB_PAGE_SIZE) return out;
+  }
 }
 
 async function loadVotes(ids: string[]): Promise<VoteRow[]> {
@@ -78,7 +101,7 @@ async function loadVotes(ids: string[]): Promise<VoteRow[]> {
   for (let from = 0; ; from += DB_PAGE_SIZE) {
     const { data, error } = await supabaseAdmin
       .from('votes')
-      .select('drep_id, proposal_id, vote, rationale_url, block_time')
+      .select('drep_id, proposal_id, vote, rationale_url, rationale_hash, block_time')
       .in('proposal_id', ids)
       .order('vote_id')
       .range(from, from + DB_PAGE_SIZE - 1);
@@ -108,7 +131,13 @@ async function computeHotTopics(): Promise<HotTopicsData> {
   );
   if (proposals.length === 0) return { computed_at: new Date().toISOString(), current_epoch: currentEpoch, topics: [] };
 
-  const votes = await loadVotes(proposals.map((p) => p.proposal_id));
+  const [votes, quality] = await Promise.all([loadVotes(proposals.map((p) => p.proposal_id)), loadQuality(proposals.map((p) => p.proposal_id))]);
+  const qualityOf = (v: VoteRow): VoteQualityView | null => {
+    if (quality.size === 0) return null;
+    const q = quality.get(`${v.drep_id}|${v.proposal_id}`);
+    if (!q || !v.rationale_hash || q.rationale_hash.toLowerCase() !== v.rationale_hash.toLowerCase()) return { status: 'pending', score: null, words: 0, raw_words: 0, flags: [] };
+    return { status: q.status, score: q.score, words: q.words, raw_words: q.raw_words, flags: q.flags };
+  };
   const voterIds = Array.from(new Set(votes.map((v) => v.drep_id)));
   const dreps = new Map<string, { ada: number; name: string | null }>();
   for (let i = 0; i < voterIds.length; i += 200) {
@@ -141,12 +170,13 @@ async function computeHotTopics(): Promise<HotTopicsData> {
       if (v.rationale_url) {
         rationales++;
         if (side !== 'abstain') {
-          vocal[side].push({ drep_id: v.drep_id, name: d?.name ?? null, ada: d?.ada ?? 0, rationale_url: publicUrl(v.rationale_url) });
+          vocal[side].push({ drep_id: v.drep_id, name: d?.name ?? null, ada: d?.ada ?? 0, rationale_url: publicUrl(v.rationale_url), quality: qualityOf(v) });
         }
       }
     }
     for (const side of ['yes', 'no'] as const) {
-      vocal[side] = vocal[side].sort((a, b) => b.ada - a.ada).slice(0, VOCAL_PER_SIDE);
+      // The best-explained rationales first (Token ones last), then by voting power; never by which side.
+      vocal[side] = vocal[side].sort((a, b) => (b.quality?.score ?? -1) - (a.quality?.score ?? -1) || b.ada - a.ada).slice(0, VOCAL_PER_SIDE);
     }
     return {
       proposal_id: p.proposal_id,
