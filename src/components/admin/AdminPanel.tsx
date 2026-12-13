@@ -107,32 +107,65 @@ function RecapCard() {
       setTimeout(() => setCopied(''), 1500);
     });
   const graphicUrl = `/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap?.day ?? ''}`;
-  const [canShareFiles, setCanShareFiles] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  const fileName = `cardanathon-day-${recap?.day ?? 'latest'}.png`;
+  // The graphic is fetched as soon as the recap loads, so a tap can open the share sheet straight away:
+  // phones (iPhone especially) refuse to share if the tap waits on a download first, and the button looked dead.
+  const [file, setFile] = useState<File | null>(null);
+  const [saveMsg, setSaveMsg] = useState('');
   useEffect(() => {
-    try {
-      const probe = new File([new Uint8Array(1)], 'probe.png', { type: 'image/png' });
-      setCanShareFiles(typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] }));
-    } catch {
-      setCanShareFiles(false);
-    }
-  }, []);
-  /** Phones: hand the image and the X text to the share sheet, so X opens with both ready to post. */
-  async function shareGraphic() {
+    setFile(null);
+    setSaveMsg('');
     if (!recap) return;
-    setSharing(true);
-    setError('');
+    let live = true;
+    fetch(graphicUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`The graphic didn't load (HTTP ${res.status}). Switch days and back, or try again in a minute.`);
+        return res.blob();
+      })
+      .then((blob) => live && setFile(new File([blob], fileName, { type: 'image/png' })))
+      .catch((e: Error) => live && setSaveMsg(e.message));
+    return () => {
+      live = false;
+    };
+  }, [recap, graphicUrl, fileName]);
+  const canShare = (data: ShareData) => {
     try {
-      const res = await fetch(graphicUrl);
-      if (!res.ok) throw new Error(`The graphic didn't load (HTTP ${res.status}). Try again in a minute.`);
-      const file = new File([await res.blob()], `cardanathon-day-${recap.day}.png`, { type: 'image/png' });
-      await navigator.share({ files: [file], text: recap.x_thread[0] });
-    } catch (e) {
-      // Closing the share sheet isn't an error.
-      if (!(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setSharing(false);
+      return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare(data));
+    } catch {
+      return false;
     }
+  };
+  const isIOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const shareErr = (e: unknown) => {
+    if (e instanceof DOMException && e.name === 'AbortError') return; // closed the sheet
+    setSaveMsg(`Couldn't open the share sheet (${e instanceof Error ? e.message : String(e)}). Press and hold the image above and choose Save, or use Share.`);
+  };
+  /** Image + first X post to the share sheet, so X opens with both ready. Called with no await before it, so the tap still counts. */
+  function shareGraphic() {
+    if (!file || !recap) return;
+    setSaveMsg('');
+    navigator.share({ files: [file], text: recap.x_thread[0] }).catch(shareErr);
+  }
+  /**
+   * Save the image. iPhones (and the installed app) don't download files from a page, so there the share
+   * sheet opens with just the image and its "Save Image" option. Everywhere else it downloads.
+   */
+  function saveGraphic() {
+    if (!file) return;
+    setSaveMsg('');
+    if (isIOS && canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).catch(shareErr);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    setSaveMsg('Saved to your downloads. Nothing there? Press and hold the image above and choose Save.');
   }
   const blocks: Array<[string, string | null | undefined]> = recap
     ? [
@@ -159,17 +192,19 @@ function RecapCard() {
       {recap && (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, shown as is */}
-          <img src={`/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap.day}`} alt={`Cardanathon recap graphic, day ${recap.day}`} className="w-full rounded-lg border border-slate-700" />
+          <img src={graphicUrl} alt={`Cardanathon recap graphic, day ${recap.day}`} className="w-full rounded-lg border border-slate-700" />
           <div className="flex flex-wrap gap-2">
-            {canShareFiles && (
-              <button onClick={() => void shareGraphic()} disabled={sharing} className={`${btn} bg-violet-600 text-white`}>
-                {sharing ? 'Preparing…' : 'Share graphic + X post…'}
+            {file && canShare({ files: [file], text: recap.x_thread[0] }) && (
+              <button type="button" onClick={shareGraphic} className={`${btn} bg-violet-600 text-white`}>
+                Share graphic + X post…
               </button>
             )}
-            <a href={`${graphicUrl}&download=1`} download={`cardanathon-day-${recap.day}.png`} className={`${btn} inline-flex items-center ${canShareFiles ? 'bg-slate-800 text-slate-200' : 'bg-violet-600 text-white'}`}>
-              Download graphic
-            </a>
+            <button type="button" onClick={saveGraphic} disabled={!file} className={`${btn} bg-slate-800 text-slate-200 disabled:opacity-60`}>
+              {file ? (isIOS ? 'Save image…' : 'Download graphic') : 'Preparing graphic…'}
+            </button>
           </div>
+          {saveMsg && <p className="text-sm text-violet-200">{saveMsg}</p>}
+          <p className="text-xs text-slate-500">You can also press and hold the image to save it.</p>
         </div>
       )}
       {blocks

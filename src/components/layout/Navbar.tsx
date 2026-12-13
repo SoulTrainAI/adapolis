@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
 import { WalletSignIn } from '@/components/auth/WalletSignIn';
+import { AdminLink, AdminMenuRow } from '@/components/auth/AdminLink';
 import { Logo } from '@/components/brand/Logo';
 import { ThemeToggle } from './ThemeToggle';
 import { InstallApp } from './InstallApp';
@@ -122,6 +123,7 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
           <ThemeToggle />
+          <AdminLink />
           <NotificationBell />
           <WalletSignIn />
           <button
@@ -141,6 +143,7 @@ export function Navbar() {
             id="mobile-menu"
             className="absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-slate-800 bg-slate-950 px-3 pb-6 pt-2 shadow-2xl lg:hidden"
           >
+            <AdminMenuRow onPick={() => setDrawer(false)} />
             <InstallApp onDone={() => setDrawer(false)} />
             {NAV.map((group) => {
               const open = drawerGroup === group.label;
