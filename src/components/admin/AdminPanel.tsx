@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Loader2, Search, ShieldCheck } from 'lucide-react';
 import { openGetStarted } from '@/components/auth/GetStartedGuide';
-import { X_LIMIT, xLength } from '@/lib/season/x-length';
+import { RecapShare, type RecapForShare } from '@/components/season/RecapShare';
 
 type Json = Record<string, unknown>;
 
@@ -87,103 +87,18 @@ function MintCard() {
   );
 }
 
-type Recap = { day: number; days: number; final: boolean; discord: string; x_thread: string[] };
-
-/** The daily commentator recap, ready to copy into X (the Discord version posts itself when feeds are on). */
+/** The daily commentator recap, ready to post to X (the Discord version posts itself when feeds are on). */
 function RecapCard() {
   const [which, setWhich] = useState<'full' | 'today'>('full');
-  const [recap, setRecap] = useState<Recap | null | undefined>(undefined);
+  const [recap, setRecap] = useState<RecapForShare | null | undefined>(undefined);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState('');
   useEffect(() => {
     setRecap(undefined);
+    setError('');
     api(`?view=recap${which === 'today' ? '&day=today' : ''}`)
-      .then((r) => setRecap((r.recap as Recap | null) ?? null))
+      .then((r) => setRecap((r.recap as RecapForShare | null) ?? null))
       .catch((e: Error) => setError(e.message));
   }, [which]);
-  const copy = (label: string, text: string) =>
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(label);
-      setTimeout(() => setCopied(''), 1500);
-    });
-  const graphicUrl = `/api/cardanathon/recap?day=${which === 'today' ? 'today' : recap?.day ?? ''}`;
-  const fileName = `cardanathon-day-${recap?.day ?? 'latest'}.png`;
-  // The graphic is fetched as soon as the recap loads, so a tap can open the share sheet straight away:
-  // phones (iPhone especially) refuse to share if the tap waits on a download first, and the button looked dead.
-  const [file, setFile] = useState<File | null>(null);
-  const [saveMsg, setSaveMsg] = useState('');
-  useEffect(() => {
-    setFile(null);
-    setSaveMsg('');
-    if (!recap) return;
-    let live = true;
-    fetch(graphicUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error(`The graphic didn't load (HTTP ${res.status}). Switch days and back, or try again in a minute.`);
-        return res.blob();
-      })
-      .then((blob) => live && setFile(new File([blob], fileName, { type: 'image/png' })))
-      .catch((e: Error) => live && setSaveMsg(e.message));
-    return () => {
-      live = false;
-    };
-  }, [recap, graphicUrl, fileName]);
-  const canShare = (data: ShareData) => {
-    try {
-      return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare(data));
-    } catch {
-      return false;
-    }
-  };
-  // Phones (Android and iPhone alike) get the share sheet: it works inside the installed app, where downloads
-  // land in a Downloads folder X's photo picker doesn't show and press-and-hold offers no save.
-  const isPhone = typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-  const canCopyImage = typeof window !== 'undefined' && typeof window.ClipboardItem === 'function' && typeof navigator.clipboard?.write === 'function';
-  const shareErr = (e: unknown) => {
-    if (e instanceof DOMException && e.name === 'AbortError') return; // closed the sheet
-    setSaveMsg(`Couldn't open the share sheet (${e instanceof Error ? e.message : String(e)}). Try Copy image instead.`);
-  };
-  /** Image + first X post to the share sheet: pick X and the post opens with both. Nothing is awaited before it, so the tap still counts. */
-  function postToX() {
-    if (!file || !recap) return;
-    setSaveMsg('');
-    navigator.share({ files: [file], text: recap.x_thread[0] }).catch(shareErr);
-  }
-  /** Phones: the share sheet with just the image (iPhone: Save Image; Android: Photos). Computers: a normal download. */
-  function saveGraphic() {
-    if (!file) return;
-    setSaveMsg('');
-    if (isPhone && canShare({ files: [file] })) {
-      navigator.share({ files: [file] }).catch(shareErr);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  }
-  /** The image on the clipboard: in X, paste it into the post (on a Pixel, Gboard's clipboard shows it too). */
-  function copyImage() {
-    if (!file) return;
-    setSaveMsg('');
-    navigator.clipboard
-      .write([new ClipboardItem({ 'image/png': file })])
-      .then(() => setSaveMsg('Image copied. In X, start a post, press and hold in the text box and tap Paste (or pick it from the keyboard’s clipboard).'))
-      .catch((e: unknown) => setSaveMsg(`Couldn't copy the image (${e instanceof Error ? e.message : String(e)}). Use Post to X instead.`));
-  }
-  const blocks: Array<[string, string | null | undefined]> = recap
-    ? [
-        ...recap.x_thread.map((t, i): [string, string] => [
-          i === 0 ? `X thread 1/${recap.x_thread.length} · post with the graphic` : `X thread ${i + 1}/${recap.x_thread.length} · reply${i === recap.x_thread.length - 1 ? ' with the link' : ''}`,
-          t,
-        ]),
-        ['Discord', recap.discord],
-      ]
-    : [];
   return (
     <Card title="Daily recap">
       <div className="flex flex-wrap gap-2">
@@ -197,57 +112,7 @@ function RecapCard() {
       {recap === undefined && !error && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
       {recap === null && <p className="text-sm text-slate-400">No recap yet: the race needs a full day with points.</p>}
       {recap && <p className="text-sm text-slate-400">Day {recap.day} of {recap.days}{recap.final ? ' · full time' : ''}. The Discord version posts to #season-feed on its own when feeds are on.</p>}
-      {recap && (
-        <div className="space-y-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, shown as is */}
-          <img src={graphicUrl} alt={`Cardanathon recap graphic, day ${recap.day}`} className="w-full rounded-lg border border-slate-700" />
-          <div className="flex flex-wrap gap-2">
-            {!file ? (
-              <span className={`${btn} inline-flex items-center gap-2 bg-slate-800 text-slate-300`}>
-                <Loader2 className="h-4 w-4 animate-spin" /> Preparing graphic…
-              </span>
-            ) : (
-              <>
-                {canShare({ files: [file], text: recap.x_thread[0] }) && (
-                  <button type="button" onClick={postToX} className={`${btn} bg-violet-600 text-white`}>
-                    Post to X (graphic + post 1)…
-                  </button>
-                )}
-                <button type="button" onClick={saveGraphic} className={`${btn} bg-slate-800 text-slate-200`}>
-                  {isPhone ? 'Save to photos…' : 'Download graphic'}
-                </button>
-                {canCopyImage && (
-                  <button type="button" onClick={copyImage} className={`${btn} bg-slate-800 text-slate-200`}>
-                    Copy image
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-          {saveMsg && <p className="text-sm text-violet-200">{saveMsg}</p>}
-          {isPhone && file && (
-            <p className="text-xs text-slate-500">
-              Quickest: Post to X, then pick X in the share sheet. The post opens with the graphic and post 1 filled in; add the rest of the
-              thread as replies. Save to photos opens the same sheet: on Android tap Photos, on iPhone tap Save Image.
-            </p>
-          )}
-        </div>
-      )}
-      {blocks
-        .filter((b): b is [string, string] => !!b[1])
-        .map(([label, text]) => (
-          <div key={label} className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-200">
-                {label} {label.startsWith('X') && <span className={`font-normal ${xLength(text) > X_LIMIT ? 'text-rose-300' : 'text-slate-400'}`}>· {xLength(text)}/{X_LIMIT}</span>}
-              </span>
-              <button onClick={() => copy(label, text)} className={`${btn} bg-slate-800 text-slate-200`}>
-                {copied === label ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-            <textarea readOnly value={text} rows={Math.min(14, text.split('\n').length + 1)} className={`${input} font-mono text-xs`} />
-          </div>
-        ))}
+      {recap && <RecapShare recap={recap} dayParam={which === 'today' ? 'today' : recap.day} />}
     </Card>
   );
 }
