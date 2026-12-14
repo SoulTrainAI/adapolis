@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { Flag, Swords } from 'lucide-react';
+import { Flag, Share2, Swords } from 'lucide-react';
 import { getRace, type Race } from '@/lib/season/race';
 import { POINT_RULES, SEASON_LENGTH_EPOCHS, epochStart, seasonLabel, seasonOneStartEpoch } from '@/lib/season/points';
 import { ScoreboardClient } from '@/components/scoreboard/ScoreboardClient';
@@ -78,6 +78,12 @@ export default async function SeasonPage() {
             </Link>
             <Link href="/leagues" className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 font-semibold text-slate-100 hover:border-slate-400">
               Leagues
+            </Link>
+            <Link
+              href="/cardanathon/share?day=today"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 font-semibold text-slate-100 hover:border-slate-400"
+            >
+              <Share2 className="h-4 w-4" /> Share today’s recap
             </Link>
           </div>
         </header>
