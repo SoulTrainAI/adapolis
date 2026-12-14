@@ -135,25 +135,25 @@ function RecapCard() {
       return false;
     }
   };
-  const isIOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  // Phones (Android and iPhone alike) get the share sheet: it works inside the installed app, where downloads
+  // land in a Downloads folder X's photo picker doesn't show and press-and-hold offers no save.
+  const isPhone = typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const canCopyImage = typeof window !== 'undefined' && typeof window.ClipboardItem === 'function' && typeof navigator.clipboard?.write === 'function';
   const shareErr = (e: unknown) => {
     if (e instanceof DOMException && e.name === 'AbortError') return; // closed the sheet
-    setSaveMsg(`Couldn't open the share sheet (${e instanceof Error ? e.message : String(e)}). Press and hold the image above and choose Save, or use Share.`);
+    setSaveMsg(`Couldn't open the share sheet (${e instanceof Error ? e.message : String(e)}). Try Copy image instead.`);
   };
-  /** Image + first X post to the share sheet, so X opens with both ready. Called with no await before it, so the tap still counts. */
-  function shareGraphic() {
+  /** Image + first X post to the share sheet: pick X and the post opens with both. Nothing is awaited before it, so the tap still counts. */
+  function postToX() {
     if (!file || !recap) return;
     setSaveMsg('');
     navigator.share({ files: [file], text: recap.x_thread[0] }).catch(shareErr);
   }
-  /**
-   * Save the image. iPhones (and the installed app) don't download files from a page, so there the share
-   * sheet opens with just the image and its "Save Image" option. Everywhere else it downloads.
-   */
+  /** Phones: the share sheet with just the image (iPhone: Save Image; Android: Photos). Computers: a normal download. */
   function saveGraphic() {
     if (!file) return;
     setSaveMsg('');
-    if (isIOS && canShare({ files: [file] })) {
+    if (isPhone && canShare({ files: [file] })) {
       navigator.share({ files: [file] }).catch(shareErr);
       return;
     }
@@ -165,7 +165,15 @@ function RecapCard() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    setSaveMsg('Saved to your downloads. Nothing there? Press and hold the image above and choose Save.');
+  }
+  /** The image on the clipboard: in X, paste it into the post (on a Pixel, Gboard's clipboard shows it too). */
+  function copyImage() {
+    if (!file) return;
+    setSaveMsg('');
+    navigator.clipboard
+      .write([new ClipboardItem({ 'image/png': file })])
+      .then(() => setSaveMsg('Image copied. In X, start a post, press and hold in the text box and tap Paste (or pick it from the keyboard’s clipboard).'))
+      .catch((e: unknown) => setSaveMsg(`Couldn't copy the image (${e instanceof Error ? e.message : String(e)}). Use Post to X instead.`));
   }
   const blocks: Array<[string, string | null | undefined]> = recap
     ? [
@@ -194,17 +202,35 @@ function RecapCard() {
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, shown as is */}
           <img src={graphicUrl} alt={`Cardanathon recap graphic, day ${recap.day}`} className="w-full rounded-lg border border-slate-700" />
           <div className="flex flex-wrap gap-2">
-            {file && canShare({ files: [file], text: recap.x_thread[0] }) && (
-              <button type="button" onClick={shareGraphic} className={`${btn} bg-violet-600 text-white`}>
-                Share graphic + X post…
-              </button>
+            {!file ? (
+              <span className={`${btn} inline-flex items-center gap-2 bg-slate-800 text-slate-300`}>
+                <Loader2 className="h-4 w-4 animate-spin" /> Preparing graphic…
+              </span>
+            ) : (
+              <>
+                {canShare({ files: [file], text: recap.x_thread[0] }) && (
+                  <button type="button" onClick={postToX} className={`${btn} bg-violet-600 text-white`}>
+                    Post to X (graphic + post 1)…
+                  </button>
+                )}
+                <button type="button" onClick={saveGraphic} className={`${btn} bg-slate-800 text-slate-200`}>
+                  {isPhone ? 'Save to photos…' : 'Download graphic'}
+                </button>
+                {canCopyImage && (
+                  <button type="button" onClick={copyImage} className={`${btn} bg-slate-800 text-slate-200`}>
+                    Copy image
+                  </button>
+                )}
+              </>
             )}
-            <button type="button" onClick={saveGraphic} disabled={!file} className={`${btn} bg-slate-800 text-slate-200 disabled:opacity-60`}>
-              {file ? (isIOS ? 'Save image…' : 'Download graphic') : 'Preparing graphic…'}
-            </button>
           </div>
           {saveMsg && <p className="text-sm text-violet-200">{saveMsg}</p>}
-          <p className="text-xs text-slate-500">You can also press and hold the image to save it.</p>
+          {isPhone && file && (
+            <p className="text-xs text-slate-500">
+              Quickest: Post to X, then pick X in the share sheet. The post opens with the graphic and post 1 filled in; add the rest of the
+              thread as replies. Save to photos opens the same sheet: on Android tap Photos, on iPhone tap Save Image.
+            </p>
+          )}
         </div>
       )}
       {blocks
