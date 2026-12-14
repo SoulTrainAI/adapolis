@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { X_LIMIT, xLength } from '@/lib/season/x-length';
 
-export type RecapForShare = { day: number; days: number; final: boolean; discord: string; x_thread: string[] };
+export type RecapForShare = { day: number; days: number; final: boolean; discord: string; x_thread: string[]; x_post?: string };
 
 const btn = 'min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40';
 const SITE = 'https://www.adapolis.net';
@@ -28,6 +28,10 @@ export function RecapShare({ recap, dayParam }: { recap: RecapForShare; dayParam
   const [msg, setMsg] = useState('');
   const [copied, setCopied] = useState('');
   const [env, setEnv] = useState({ phone: false, shareFiles: false, copyImage: false });
+  // The share sheet can only start one post in X, so it gets the version that stands on its own.
+  const single = recap.x_post ?? recap.x_thread[0];
+  const [postLink, setPostLink] = useState('');
+  const postId = postLink.match(/(?:x|twitter)\.com\/[^/]+\/status(?:es)?\/(\d+)/i)?.[1] ?? null;
 
   useEffect(() => {
     setFile(null);
@@ -88,7 +92,7 @@ export function RecapShare({ recap, dayParam }: { recap: RecapForShare; dayParam
   function postToX() {
     if (!file) return;
     setMsg('');
-    navigator.share({ files: [file], text: recap.x_thread[0] }).catch(shareErr);
+    navigator.share({ files: [file], text: single }).catch(shareErr);
   }
 
   function save() {
@@ -122,7 +126,7 @@ export function RecapShare({ recap, dayParam }: { recap: RecapForShare; dayParam
 
   const blocks: Array<[string, string]> = [
     ...recap.x_thread.map((t, i): [string, string] => [
-      i === 0 ? `X thread 1/${recap.x_thread.length} · post with the graphic` : `X thread ${i + 1}/${recap.x_thread.length} · reply${i === recap.x_thread.length - 1 ? ' with the link' : ''}`,
+      i === 0 ? `X thread 1/${recap.x_thread.length} · use instead of the single post if threading` : `X thread ${i + 1}/${recap.x_thread.length} · reply${i === recap.x_thread.length - 1 ? ' with the link' : ''}`,
       t,
     ]),
     ['Discord', recap.discord],
@@ -167,7 +171,7 @@ export function RecapShare({ recap, dayParam }: { recap: RecapForShare; dayParam
             <>
               {env.shareFiles && (
                 <button type="button" onClick={postToX} className={`${btn} bg-violet-600 text-white`}>
-                  Post to X (graphic + post 1)…
+                  Post to X (graphic + post)…
                 </button>
               )}
               <button type="button" onClick={save} className={`${btn} bg-slate-800 text-slate-200`}>
@@ -185,10 +189,66 @@ export function RecapShare({ recap, dayParam }: { recap: RecapForShare; dayParam
       {msg && <p className="text-sm text-violet-200">{msg}</p>}
       {file && env.phone && env.shareFiles && (
         <p className="text-xs text-slate-500">
-          Quickest: Post to X, then pick X in the share sheet. The post opens with the graphic and post 1 filled in; add the rest of the thread as
-          replies. Save to photos opens the same sheet: on Android tap Photos, on iPhone tap Save Image.
+          Quickest: Post to X, then pick X in the share sheet. It opens one post, graphic and text filled in, that stands on its own (X can’t
+          start a whole thread from another app). Save to photos opens the same sheet: on Android tap Photos, on iPhone tap Save Image.
         </p>
       )}
+
+      {single && (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-slate-200">
+              Single post · goes with the graphic{' '}
+              <span className={`font-normal ${xLength(single) > X_LIMIT ? 'text-rose-300' : 'text-slate-400'}`}>
+                · {xLength(single)}/{X_LIMIT}
+              </span>
+            </span>
+            <button type="button" onClick={() => copyText('single', single)} className={`${btn} bg-slate-800 text-slate-200`}>
+              {copied === 'single' ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <textarea readOnly value={single} rows={Math.min(14, single.split('\n').length + 1)} className="min-h-[44px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white" />
+        </div>
+      )}
+
+      <details className="rounded-lg border border-slate-800 bg-slate-900/40 p-3">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-200">Want the full thread? Add the replies</summary>
+        <div className="mt-2 space-y-2 text-sm text-slate-300">
+          <p>
+            Post with the graphic first, then paste the link to that post here (in X: Share → Copy link). Each button opens X with that reply written
+            and attached to your post. Use post 1 below instead of the single post if you’re threading.
+          </p>
+          <input
+            value={postLink}
+            onChange={(e) => setPostLink(e.target.value.trim())}
+            placeholder="https://x.com/ADApolisdotnet/status/…"
+            inputMode="url"
+            className="min-h-[44px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+          />
+          {postLink && !postId && <p className="text-xs text-rose-300">That doesn’t look like a link to a post (it should contain /status/ and a number).</p>}
+          {postId && (
+            <div className="flex flex-wrap gap-2">
+              {recap.x_thread.slice(1).map((text, i) => (
+                <a
+                  key={i}
+                  href={`https://x.com/intent/post?in_reply_to=${postId}&text=${encodeURIComponent(text)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${btn} inline-flex items-center bg-violet-600 text-white`}
+                >
+                  Reply {i + 2}/{recap.x_thread.length}
+                </a>
+              ))}
+            </div>
+          )}
+          {postId && (
+            <p className="text-xs text-slate-500">
+              Post them in order: each one attaches to your first post and X lists them under it. If X opens without the text, use the Copy
+              buttons below.
+            </p>
+          )}
+        </div>
+      </details>
 
       {blocks
         .filter(([, text]) => !!text)

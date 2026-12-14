@@ -50,6 +50,11 @@ export interface DailyRecap {
   discord: string;
   /** X thread: post 1 is the hook (post it with the graphic), each later item a reply; the link is in the last one. Each fits X's 280. */
   x_thread: string[];
+  /**
+   * The same day as one post that stands on its own (no 🧵, ends with the site link): what
+   * the phone share sheet hands to X, which can only start a single post, not a thread.
+   */
+  x_post: string;
   /** DReps named in the recap, so callers can add their own tags. */
   drep_ids: string[];
   /** The numbers behind the text, for the recap graphic. */
@@ -238,6 +243,10 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
 
   const thread: string[] = [post1];
 
+  const standalone = (withTags: boolean, count: number) =>
+    [title, '', headline, '', ...podium(withTags, count), '', `Full race, every DRep 👉 ${SITE}`, '', '#Cardano #DRep'].join('\n');
+  const xPost = [standalone(true, 3), standalone(false, 3), standalone(false, 2)].find((t) => xLength(t) <= X_LIMIT) ?? standalone(false, 1);
+
   const how2 = (m: Mover) =>
     !m.voted ? 'streak bonus' : m.early && m.explained ? 'an early vote + rationale' : m.explained ? 'a vote with a rationale' : m.early ? 'an early vote' : 'votes';
   const action: string[] = [];
@@ -296,6 +305,7 @@ export function buildDailyRecap(race: RecapInput, day: number, now = Math.floor(
     final,
     discord: d.join('\n'),
     x_thread: thread,
+    x_post: xPost,
     facts: {
       end,
       standings: standing.slice(0, 10).map((r, i) => ({

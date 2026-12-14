@@ -46,6 +46,10 @@ describe('buildDailyRecap', () => {
     expect(r.discord).toContain('1 racer let an action close');
     const [hook, moves, stakes, link] = r.x_thread;
     expect(r.x_thread).toHaveLength(4);
+    // The single post for the share sheet stands alone: no thread marker, ends with the site.
+    expect(r.x_post).not.toContain('🧵');
+    expect(r.x_post).toContain('https://www.adapolis.net');
+    expect(xLength(r.x_post)).toBeLessThanOrEqual(X_LIMIT);
     expect(hook).toContain('🥇 Alpha @alpha_x · 60');
     expect(hook).toContain('🥈 Charlie @charlie_x · 55');
     expect(hook).toContain('28 days to go');
