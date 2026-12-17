@@ -17,8 +17,8 @@ import type { Boss, BossPayload, BossVote } from './boss';
 
 const DB_PAGE_SIZE = 1000;
 const CACHE_TTL_MS = 15 * 60 * 1000;
-/** Closed actions stay on the board for a season, so a beaten boss's chest can still be opened. */
-const KEEP_EPOCHS = 6;
+/** Closed actions stay on the board about ten days, so a beaten boss's chest can still be opened. */
+const KEEP_EPOCHS = 2;
 
 export interface ProposalRow {
   proposal_id: string;
@@ -55,23 +55,26 @@ export function buildBosses(currentEpoch: number, proposals: ProposalRow[], vote
     };
     byAction.set(v.proposal_id, list);
   }
+  const closing = (p: ProposalRow) => (p.status === 'active' ? p.voting_ends_epoch ?? Infinity : windows.get(p.proposal_id)!.end ?? p.voting_ends_epoch ?? 0);
   return proposals
-    .map((p): Boss & { end: number } => {
+    .map((p): { boss: Boss; end: number } => {
       const open = p.status === 'active' && (p.voting_ends_epoch === null || p.voting_ends_epoch >= currentEpoch);
       return {
-        proposal_id: p.proposal_id,
-        title: p.title ?? untitledAction(p.action_type),
-        action_type: p.action_type,
-        beast: beastFor(p.action_type),
-        ends_epoch: p.voting_ends_epoch,
-        open,
-        votes: byAction.get(p.proposal_id) ?? {},
-        end: open ? p.voting_ends_epoch ?? Infinity : windows.get(p.proposal_id)!.end ?? p.voting_ends_epoch ?? 0,
+        boss: {
+          proposal_id: p.proposal_id,
+          title: p.title ?? untitledAction(p.action_type),
+          action_type: p.action_type,
+          beast: beastFor(p.action_type),
+          ends_epoch: p.voting_ends_epoch,
+          open,
+          votes: byAction.get(p.proposal_id) ?? {},
+        },
+        end: closing(p),
       };
     })
-    .filter((b) => b.open || b.end >= currentEpoch - KEEP_EPOCHS)
-    .sort((a, b) => Number(b.open) - Number(a.open) || (a.open ? a.end - b.end : b.end - a.end))
-    .map(({ end: _end, ...b }) => b);
+    .filter((b) => b.boss.open || b.end >= currentEpoch - KEEP_EPOCHS)
+    .sort((a, b) => Number(b.boss.open) - Number(a.boss.open) || (a.boss.open ? a.end - b.end : b.end - a.end))
+    .map((b) => b.boss);
 }
 
 async function load(): Promise<BossPayload> {

@@ -29,12 +29,11 @@ const SaveSchema = z.object({
   clears: z.record(z.string(), z.number()).default({}),
   /** Deepest floor reached in the endless quest. */
   depth: z.number().default(0),
-  fights: z.number().default(0),
 });
 
 export type Save = z.infer<typeof SaveSchema>;
 
-export const EMPTY_SAVE: Save = { v: 1, party: [], heroes: {}, items: {}, looted: [], clears: {}, depth: 0, fights: 0 };
+export const EMPTY_SAVE: Save = { v: 1, party: [], heroes: {}, items: {}, looted: [], clears: {}, depth: 0 };
 
 /** A saved game, or a fresh one if it's missing or unreadable. */
 export function parseSave(raw: string | null): Save {

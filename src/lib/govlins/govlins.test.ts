@@ -117,7 +117,7 @@ describe('bosses', () => {
 
   it('keeps recent closed actions and drops old ones', () => {
     const closed = { ...p, status: 'expired', expired_epoch: 676 };
-    expect(buildBosses(680, [closed], [])[0].open).toBe(false);
+    expect(buildBosses(678, [closed], [])[0].open).toBe(false);
     expect(buildBosses(690, [closed], [])).toEqual([]);
   });
 

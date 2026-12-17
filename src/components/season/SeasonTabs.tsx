@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 const TABS = [
   ['standings', '/cardanathon', 'Cardanathon'],
+  ['govlins', '/govlins', 'Govlins'],
   ['leagues', '/leagues', 'Leagues'],
   ['draft', '/draft', 'Draft'],
   ['hall', '/hall-of-fame', 'Hall of Fame'],
