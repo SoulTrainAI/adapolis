@@ -1,6 +1,6 @@
 import type { BeastId } from '@/lib/govlins/beasts';
 import { FOES, type FoeDef, type FoeKind } from '@/lib/govlins/foes';
-import { BEAST_ART, GOVLIN_PARTS as P } from './art';
+import { BEAST_ART, GOVLIN_PARTS as P } from './shapes';
 
 type Mood = 'sly' | 'caught' | 'ko';
 
