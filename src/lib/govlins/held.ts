@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { koiosFetch } from '@/lib/koios/client';
 import { KOIOS_PREPROD } from '@/lib/mint/config';
 import { supabaseAdmin } from '@/lib/sync/supabase-admin';
+import type { HeldAsset } from './server';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -30,15 +31,19 @@ export function testnetStake(stakeAddress: string): string {
 
 const hexToText = (hex: string) => Buffer.from(hex, 'hex').toString('utf8');
 
-/** DReps whose cards appear among `assets`, according to `minted` (policy|asset name → DRep). */
+/** Card copies among `assets`, according to `minted` (policy|asset name → DRep). */
+export function heldCopies(assets: Array<{ policy_id: string; asset_name: string | null; quantity: string }>, minted: Map<string, string>): Array<{ policy_id: string; asset_name: string; drep_id: string }> {
+  return assets.flatMap((a) => {
+    if (!a.asset_name || !/^[1-9]\d*$/.test(a.quantity)) return [];
+    const name = hexToText(a.asset_name);
+    const drep = minted.get(`${a.policy_id}|${name}`);
+    return drep ? [{ policy_id: a.policy_id, asset_name: name, drep_id: drep }] : [];
+  });
+}
+
+/** DReps whose cards appear among `assets`. */
 export function matchHeld(assets: Array<{ policy_id: string; asset_name: string | null; quantity: string }>, minted: Map<string, string>): string[] {
-  const out = new Set<string>();
-  for (const a of assets) {
-    if (!a.asset_name || !/^[1-9]\d*$/.test(a.quantity)) continue;
-    const drep = minted.get(`${a.policy_id}|${hexToText(a.asset_name)}`);
-    if (drep) out.add(drep);
-  }
-  return Array.from(out).sort();
+  return Array.from(new Set(heldCopies(assets, minted).map((c) => c.drep_id))).sort();
 }
 
 type Asset = z.infer<typeof AccountAssetsSchema>[number];
@@ -61,13 +66,13 @@ async function assetsOn(network: string, stakeAddress: string): Promise<Asset[]>
   return parsed.data;
 }
 
-async function load(stakeAddress: string): Promise<string[]> {
+async function load(stakeAddress: string): Promise<HeldAsset[]> {
   const { data: policies, error } = await supabaseAdmin.from('mint_policies').select('network, policy_id');
   if (error) throw new Error(`Couldn't load ADApolis card policies: ${error.message}. Check Supabase and the mint_policies table.`);
   const byNetwork = new Map<string, Set<string>>();
   for (const p of (policies ?? []) as Array<{ network: string; policy_id: string }>) byNetwork.set(p.network, (byNetwork.get(p.network) ?? new Set()).add(p.policy_id));
 
-  const held = new Set<string>();
+  const held: HeldAsset[] = [];
   for (const [network, ours] of Array.from(byNetwork)) {
     const assets = (await assetsOn(network, stakeAddress)).filter((a) => ours.has(a.policy_id));
     if (!assets.length) continue;
@@ -80,18 +85,23 @@ async function load(stakeAddress: string): Promise<string[]> {
       .in('asset_name', names);
     if (mintError) throw new Error(`Couldn't match cards to DReps: ${mintError.message}. Check Supabase and the mints table.`);
     const minted = new Map((rows ?? []).map((r: { policy_id: string; asset_name: string; drep_id: string }) => [`${r.policy_id}|${r.asset_name}`, r.drep_id]));
-    for (const d of matchHeld(assets, minted)) held.add(d);
+    for (const a of heldCopies(assets, minted)) held.push({ network, ...a });
   }
-  return Array.from(held).sort();
+  return held;
 }
 
-const cache = new Map<string, { at: number; dreps: string[] }>();
+const cache = new Map<string, { at: number; assets: HeldAsset[] }>();
+
+/** Every ADApolis card copy the wallet holds. Cached a few minutes per wallet. */
+export async function heldAssets(stakeAddress: string): Promise<HeldAsset[]> {
+  const hit = cache.get(stakeAddress);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.assets;
+  const assets = await load(stakeAddress);
+  if (cache.size > 5000) cache.clear();
+  cache.set(stakeAddress, { at: Date.now(), assets });
+  return assets;
+}
 
 export async function heldDreps(stakeAddress: string): Promise<string[]> {
-  const hit = cache.get(stakeAddress);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.dreps;
-  const dreps = await load(stakeAddress);
-  if (cache.size > 5000) cache.clear();
-  cache.set(stakeAddress, { at: Date.now(), dreps });
-  return dreps;
+  return Array.from(new Set((await heldAssets(stakeAddress)).map((a) => a.drep_id))).sort();
 }

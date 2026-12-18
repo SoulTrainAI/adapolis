@@ -5,7 +5,11 @@ import { ASCEND_HITS, ASCEND_LEVEL, MAX_LEVEL, PATH_LEVEL } from '@/lib/govlins/
 import { BADGE_MODS, CHECK_LABELS, type CheckId, type Hero } from '@/lib/govlins/hero';
 import { SLOTS, SLOT_LABELS, itemById, itemMods, type Slot } from '@/lib/govlins/items';
 import { describeMods } from '@/lib/govlins/mods';
-import { choosePath, equip, heldBy, type Save } from '@/lib/govlins/save';
+import { useState } from 'react';
+import { equip, heldBy, type Save } from '@/lib/govlins/save';
+import { bestCopy } from '@/lib/govlins/snapshot';
+import { levelFor } from '@/lib/govlins/hero';
+import type { Govlins } from './useGovlins';
 import { Bar, ItemTile, Portrait, Sheet, Stars, btn, frameFor } from './parts';
 
 function Stat({ label, value, from }: { label: string; value: string; from: string }) {
@@ -53,8 +57,22 @@ function GearSlot({ hero, slot, save, update, locked }: { hero: Hero; slot: Slot
   );
 }
 
-export function HeroSheet({ hero, save, update, locked, onClose }: { hero: Hero; save: Save; update: (c: (s: Save) => Save) => void; locked: boolean; onClose: () => void }) {
+export function HeroSheet({ hero, game, locked, onClose }: { hero: Hero; game: Govlins; locked: boolean; onClose: () => void }) {
+  const { save, update } = game;
   const s = hero.stats;
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const act = (p: Promise<string | null>) => {
+    setBusy(true);
+    setProblem(null);
+    void p.then((err) => {
+      setBusy(false);
+      setProblem(err);
+    });
+  };
+  const copy = hero.held ? bestCopy(game.chronicles, hero.id) : null;
+  const blank = game.chronicles.some((c) => c.drep_id === hero.id && c.xp === 0 && !c.bound);
+  const free = save.heroes[hero.id]?.xp ?? 0;
   return (
     <Sheet title={hero.name} onClose={onClose}>
       <div className="space-y-5">
@@ -77,13 +95,54 @@ export function HeroSheet({ hero, save, update, locked, onClose }: { hero: Hero;
             <p className="text-sm text-slate-300">This is who they become. You can’t take it back.</p>
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {hero.cls.paths.map((p) => (
-                <button key={p.id} type="button" disabled={locked} onClick={() => update((x) => choosePath(x, hero.id, p.id))} className="rounded-lg border border-slate-600 bg-slate-900 p-3 text-left transition hover:border-violet-400 disabled:opacity-50">
+                <button key={p.id} type="button" disabled={locked || busy} onClick={() => act(game.choosePath(hero.id, p.id))} className="rounded-lg border border-slate-600 bg-slate-900 p-3 text-left transition hover:border-violet-400 disabled:opacity-50">
                   <span className="block font-semibold text-white">{p.name}</span>
                   <span className="block text-sm text-slate-300">{p.blurb}</span>
                   <span className="mt-1 block text-sm text-violet-200">{describeMods(p.mods)}</span>
                 </button>
               ))}
             </div>
+          </section>
+        )}
+
+        {problem && (
+          <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-950/40 p-3 text-sm text-amber-100">
+            {problem}
+          </p>
+        )}
+
+        {copy && (
+          <section className="rounded-xl border border-emerald-600/50 bg-emerald-950/30 p-4">
+            <h3 className="font-semibold text-white">Your card’s story</h3>
+            <p className="text-sm text-slate-300">
+              This copy ({copy.asset_name}) plays as itself and keeps what it earns, even if you trade it. Anyone can look it up.
+            </p>
+            <p className="mt-2 text-sm text-slate-200">
+              Level {hero.level} · {copy.quests} {copy.quests === 1 ? 'quest' : 'quests'} · {copy.hits.length} {copy.hits.length === 1 ? 'boss' : 'bosses'} beaten
+            </p>
+            {copy.history.length > 0 && (
+              <ul className="mt-2 space-y-0.5 text-xs text-slate-400">
+                {copy.history
+                  .slice(-4)
+                  .reverse()
+                  .map((e, i) => (
+                    <li key={i}>
+                      {e.at.slice(0, 10)} · {e.kind === 'bind' ? 'Free progress moved in' : e.kind === 'path' ? 'Chose a path' : e.note}
+                      {e.xp ? ` · +${e.xp} XP` : ''}
+                    </li>
+                  ))}
+              </ul>
+            )}
+            {blank && free > 0 && (
+              <div className="mt-3 space-y-2">
+                <p className="text-sm text-slate-200">
+                  You also have level {levelFor(free).level} free progress with {hero.name}. Move it into this blank card? Only XP earned while signed in moves, and free progress for them starts again.
+                </p>
+                <button type="button" className={btn.line} disabled={busy || locked} onClick={() => act(game.bind(hero.id))}>
+                  Move it into the card
+                </button>
+              </div>
+            )}
           </section>
         )}
 

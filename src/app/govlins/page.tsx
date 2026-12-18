@@ -48,6 +48,9 @@ export default function GovlinsPage() {
                   If your wallet holds a DRep’s ADApolis card, that DRep joins your party free and doesn’t use any stars. Hold five and you can field five of the biggest names. One copy is enough; more copies or rarer editions add nothing. Sign in with your wallet to have your cards checked.
                 </p>
                 <p>
+                  A card you hold plays as that copy and keeps its own story: its level, path and the bosses it has beaten. The story stays with the card if you trade it, and anyone can look it up. Free progress you earned while signed in can move into a blank copy once. To keep stories honest, quests played while signed in are checked: the site rolls the dice and replays your moves before the XP counts.
+                </p>
+                <p>
                   Strike comes from the ADA delegated to them, skills from how many people delegate, guard from how often they vote, and HP from how many votes they’ve cast. Stronger strikes cost more stars, so small DReps hold their own.
                 </p>
                 <p>

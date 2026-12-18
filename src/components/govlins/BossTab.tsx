@@ -4,10 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Check, Clock, Package } from 'lucide-react';
 import { BEASTS } from '@/lib/govlins/beasts';
-import { BOSS_XP, bossXp, raid, type Boss, type Raid } from '@/lib/govlins/boss';
+import { BOSS_XP, raid, type Boss, type Raid } from '@/lib/govlins/boss';
 import { relicFor, MAX_RANK } from '@/lib/govlins/items';
 import { ASCEND_HITS } from '@/lib/govlins/classes';
-import { lootBoss } from '@/lib/govlins/save';
 import { POINT_RULES } from '@/lib/season/points';
 import { Beast } from './Art';
 import { Bar, ItemLine, Portrait, Sheet, btn } from './parts';
@@ -24,7 +23,7 @@ function closes(boss: Boss, epoch: number): string {
   return left === 0 ? 'Last epoch to vote' : `About ${left * 5} days left to vote`;
 }
 
-function BossCard({ boss, epoch, r, looted, onLoot }: { boss: Boss; epoch: number; r: Raid; looted: boolean; onLoot: () => void }) {
+function BossCard({ boss, epoch, r, looted, opening, onLoot }: { boss: Boss; epoch: number; r: Raid; looted: boolean; opening: boolean; onLoot: () => void }) {
   const b = BEASTS[boss.beast];
   const missing = r.blows.filter((x) => !x.vote).length;
   return (
@@ -81,8 +80,8 @@ function BossCard({ boss, epoch, r, looted, onLoot }: { boss: Boss; epoch: numbe
                 <Check className="h-4 w-4" aria-hidden /> Chest opened
               </span>
             ) : (
-              <button type="button" className={btn.gold} onClick={onLoot}>
-                <Package className="h-4 w-4" aria-hidden /> Open the chest
+              <button type="button" className={btn.gold} onClick={onLoot} disabled={opening}>
+                <Package className="h-4 w-4" aria-hidden /> {opening ? 'Opening…' : 'Open the chest'}
               </button>
             ))}
           {boss.open && (
@@ -97,13 +96,21 @@ function BossCard({ boss, epoch, r, looted, onLoot }: { boss: Boss; epoch: numbe
 }
 
 export function BossTab({ game, goParty }: { game: Govlins; goParty: () => void }) {
-  const { bosses, bossError, party, save, update } = game;
+  const { bosses, bossError, party, save } = game;
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const [chest, setChest] = useState<{ boss: Boss; heroes: string[]; rank: number } | null>(null);
   const loot = (boss: Boss, r: Raid) => {
     const item = relicFor(boss.beast);
     const heroes = r.blows.filter((x) => x.vote).map((x) => x.hero.name);
-    setChest({ boss, heroes, rank: Math.min(MAX_RANK, (save.items[item.id]?.rank ?? 0) + 1) });
-    update((s) => lootBoss(s, boss.proposal_id, item.id, bossXp(r)));
+    const rank = Math.min(MAX_RANK, (save.items[item.id]?.rank ?? 0) + 1);
+    setError(null);
+    setBusy(boss.proposal_id);
+    void game.loot(boss).then((problem) => {
+      setBusy(null);
+      if (problem) setError(`That chest didn’t open: ${problem}`);
+      else setChest({ boss, heroes, rank });
+    });
   };
 
   return (
@@ -122,6 +129,11 @@ export function BossTab({ game, goParty }: { game: Govlins; goParty: () => void 
           </button>
         </div>
       )}
+      {error && (
+        <p role="alert" className="rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-sm text-amber-100">
+          {error}
+        </p>
+      )}
       {bossError ? (
         <p className="text-slate-300">The bosses couldn’t be loaded. Refresh to try again.</p>
       ) : !bosses ? (
@@ -131,7 +143,7 @@ export function BossTab({ game, goParty }: { game: Govlins; goParty: () => void 
       ) : (
         <ul className="grid items-start grid-cols-1 gap-4 lg:grid-cols-2">
           {bosses.bosses.map((b) => (
-            <BossCard key={b.proposal_id} boss={b} epoch={bosses.current_epoch} r={raid(b, party)} looted={save.looted.includes(b.proposal_id)} onLoot={() => loot(b, raid(b, party))} />
+            <BossCard key={b.proposal_id} boss={b} epoch={bosses.current_epoch} r={raid(b, party)} looted={save.looted.includes(b.proposal_id)} opening={busy === b.proposal_id} onLoot={() => loot(b, raid(b, party))} />
           ))}
         </ul>
       )}

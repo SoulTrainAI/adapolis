@@ -253,7 +253,7 @@ export function PartyTab({ game, locked, goQuest }: { game: Govlins; locked: boo
         </section>
       )}
 
-      {hero && <HeroSheet hero={hero} save={save} update={update} locked={locked} onClose={() => setOpen(null)} />}
+      {hero && <HeroSheet hero={hero} game={game} locked={locked} onClose={() => setOpen(null)} />}
     </div>
   );
 }

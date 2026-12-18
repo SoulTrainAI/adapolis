@@ -4,13 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCards } from '@/components/cards/useCards';
 import type { CardSummary } from '@/lib/cards/types';
 import type { BossPayload } from '@/lib/govlins/boss';
+import { bossXp, raid, type Boss } from '@/lib/govlins/boss';
+import { relicFor } from '@/lib/govlins/items';
 import { buildHero, type Hero } from '@/lib/govlins/hero';
-import { QUESTS, type Run } from '@/lib/govlins/quest';
-import { EMPTY_SAVE, gainItem, gainXp, mergeSaves, parseSave, type Save } from '@/lib/govlins/save';
+import { QUESTS, startRun, type QuestId, type Run } from '@/lib/govlins/quest';
+import { applyStep, outcomeOf, type Step } from '@/lib/govlins/replay';
+import { EMPTY_SAVE, choosePath as choosePathLocal, gainItem, gainXp, lootBoss, mergeSaves, parseSave, type Save } from '@/lib/govlins/save';
+import { bestCopy, heroesFrom, type Chronicle, type Snapshot } from '@/lib/govlins/snapshot';
 import { PARTY_BUDGET, partyCost } from '@/lib/govlins/party';
 
 const SAVE_KEY = 'adapolis:govlins';
-const RUN_KEY = 'adapolis:govlins:run:1';
+const OLD_RUN_KEY = 'adapolis:govlins:run:1';
+const RUN_KEY = 'adapolis:govlins:run:2';
 /** Wait this long after a change before saving to the wallet, so a burst of moves is one save. */
 const CLOUD_DELAY_MS = 2000;
 
@@ -34,6 +39,18 @@ function write(key: string, value: string | null): void {
   }
 }
 
+/**
+ * A quest in progress. A checked quest (signed in) has the server's id and the
+ * party snapshot it was started with, and keeps every move, so the server can
+ * replay it at the end.
+ */
+export interface Session {
+  run: Run;
+  id: string | null;
+  snapshot: Snapshot | null;
+  log: Step[];
+}
+
 function parseRun(raw: string | null): Run | null {
   try {
     const run = raw ? (JSON.parse(raw) as Run) : null;
@@ -41,6 +58,24 @@ function parseRun(raw: string | null): Run | null {
   } catch {
     return null;
   }
+}
+
+const relicId = (boss: Boss) => relicFor(boss.beast).id;
+
+function parseSession(raw: string | null): Session | null {
+  try {
+    const s = raw ? (JSON.parse(raw) as Session) : null;
+    return s && parseRun(JSON.stringify(s.run)) && Array.isArray(s.log) ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+async function post<T>(url: string, body: unknown): Promise<T> {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const out = (await r.json().catch(() => ({}))) as T & { error?: string };
+  if (!r.ok) throw new Error(out.error ?? `The server said HTTP ${r.status}. Try again in a minute.`);
+  return out;
 }
 
 /** Banks a finished or abandoned quest. Losing keeps the XP but drops the loot. */
@@ -62,9 +97,25 @@ export interface Govlins {
   party: Hero[];
   heroFor: (id: string) => Hero | null;
   run: Run | null;
-  setRun: (run: Run | null) => void;
+  /** The heroes on the current quest, as it was started. */
+  runHeroes: Hero[];
+  /** Whether the current quest is being checked by the server and counts toward cards. */
+  checked: boolean;
+  begin: (quest: QuestId) => Promise<void>;
+  step: (step: Step) => void;
   /** Leave the current quest, keeping what was found. */
   leave: () => void;
+  /** Close the end-of-quest screen. */
+  closeRun: () => void;
+  /** Problem starting or counting a quest, with a retry where it helps. */
+  questError: string | null;
+  retrySettle: (() => void) | null;
+  settling: boolean;
+  loot: (boss: Boss) => Promise<string | null>;
+  choosePath: (heroId: string, path: string) => Promise<string | null>;
+  bind: (drepId: string) => Promise<string | null>;
+  /** The story of each card copy the wallet holds. */
+  chronicles: Chronicle[];
   /** The party as it was before the last quest was banked, to show who levelled up. */
   before: Hero[];
   bosses: BossPayload | null;
@@ -82,7 +133,12 @@ export interface Govlins {
 export function useGovlins(): Govlins {
   const { cards, loaded } = useCards();
   const [save, setSave] = useState<Save>(EMPTY_SAVE);
-  const [run, setRunState] = useState<Run | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const run = session?.run ?? null;
+  const [chronicles, setChronicles] = useState<Chronicle[]>([]);
+  const [questError, setQuestError] = useState<string | null>(null);
+  const [retry, setRetry] = useState<(() => void) | null>(null);
+  const [settling, setSettling] = useState(false);
   const [before, setBefore] = useState<Hero[]>([]);
   const [ready, setReady] = useState(false);
   const [bosses, setBosses] = useState<BossPayload | null>(null);
@@ -94,11 +150,12 @@ export function useGovlins(): Govlins {
   useEffect(() => {
     let live = true;
     fetch('/api/govlins/held')
-      .then((r) => r.json() as Promise<{ signed_in?: boolean; drep_ids?: string[] }>)
+      .then((r) => r.json() as Promise<{ signed_in?: boolean; drep_ids?: string[]; chronicles?: Chronicle[] }>)
       .then((b) => {
         if (!live) return;
         setSignedIn(Boolean(b.signed_in));
         setHeld(new Set(b.drep_ids ?? []));
+        setChronicles(b.chronicles ?? []);
       })
       .catch(() => live && setSignedIn(false));
     return () => {
@@ -110,7 +167,8 @@ export function useGovlins(): Govlins {
     const s = parseSave(read(SAVE_KEY));
     saveRef.current = s;
     setSave(s);
-    setRunState(parseRun(read(RUN_KEY)));
+    const old = parseRun(read(OLD_RUN_KEY));
+    setSession(parseSession(read(RUN_KEY)) ?? (old ? { run: old, id: null, snapshot: null, log: [] } : null));
     setReady(true);
   }, []);
 
@@ -201,40 +259,170 @@ export function useGovlins(): Govlins {
     return () => window.removeEventListener('pagehide', flush);
   }, [push]);
 
-  const heroFor = useCallback((id: string) => {
-    const c = cards.get(id);
-    return c ? buildHero(c, save, held.has(id)) : null;
-  }, [cards, save, held]);
+  const heroFor = useCallback(
+    (id: string) => {
+      const c = cards.get(id);
+      if (!c) return null;
+      // A held card plays as that copy, with its own story.
+      const copy = held.has(id) ? bestCopy(chronicles, id) : null;
+      return buildHero(c, copy ? { ...save, heroes: { ...save.heroes, [id]: { xp: copy.xp, path: copy.path, hits: copy.hits } } } : save, held.has(id));
+    },
+    [cards, save, held, chronicles]
+  );
   const party = useMemo(() => save.party.map(heroFor).filter((h): h is Hero => h !== null), [save.party, heroFor]);
+  const runHeroes = useMemo(() => (session?.snapshot ? heroesFrom(session.snapshot) : party), [session?.snapshot, party]);
 
-  const keepRun = useCallback((next: Run | null) => {
-    setRunState(next);
+  const keepSession = useCallback((next: Session | null) => {
+    setSession(next);
     write(RUN_KEY, next ? JSON.stringify(next) : null);
+    write(OLD_RUN_KEY, null);
   }, []);
 
-  const setRun = useCallback(
-    (next: Run | null) => {
-      if (next?.scene.at === 'over' && run?.scene.at !== 'over') {
-        const won = next.scene.won;
-        setBefore(party);
-        update((s) => bank(s, next, new Map(party.map((h) => [h.id, h])), won ? 'won' : 'lost'));
-      }
-      keepRun(next);
+  const applyServer = useCallback(
+    (out: { save?: unknown; chronicles?: Chronicle[] }) => {
+      if (out.save) keep(parseSave(JSON.stringify(out.save)));
+      if (out.chronicles) setChronicles(out.chronicles);
     },
-    [run, party, update, keepRun]
+    [keep]
+  );
+
+  /** Sends any waiting save first, so the server sees the party and gear the player sees. */
+  const flush = useCallback(async () => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+      await push();
+    }
+  }, [push]);
+
+  const settle = useCallback(
+    async (s: Session) => {
+      if (!s.id) return;
+      setSettling(true);
+      setQuestError(null);
+      setRetry(null);
+      try {
+        applyServer(await post<{ save: unknown; chronicles: Chronicle[] }>('/api/govlins/runs/settle', { id: s.id, steps: s.log }));
+      } catch (e) {
+        setQuestError(`Your quest couldn’t be counted: ${e instanceof Error ? e.message : String(e)}`);
+        setRetry(() => () => void settle(s));
+      } finally {
+        setSettling(false);
+      }
+    },
+    [applyServer]
+  );
+
+  const finish = useCallback(
+    (s: Session, outcome: 'won' | 'lost' | 'left') => {
+      setBefore(party);
+      if (s.id) void settle(s);
+      else {
+        const heroes = new Map(runHeroes.map((h) => [h.id, h]));
+        update((x) => bank(x, s.run, heroes, outcome));
+      }
+    },
+    [party, runHeroes, settle, update]
+  );
+
+  const begin = useCallback(
+    async (quest: QuestId) => {
+      setQuestError(null);
+      if (cloudOn.current) {
+        try {
+          await flush();
+          const out = await post<{ id: string; quest: QuestId; seed: string; snapshot: Snapshot }>('/api/govlins/runs', { quest, party: saveRef.current.party });
+          keepSession({ run: startRun(out.quest, heroesFrom(out.snapshot), out.seed), id: out.id, snapshot: out.snapshot, log: [] });
+          return;
+        } catch (e) {
+          setQuestError(`This quest won’t count toward your cards: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+      keepSession({ run: startRun(quest, party, `${Date.now()}${Math.random()}`), id: null, snapshot: null, log: [] });
+    },
+    [flush, keepSession, party]
+  );
+
+  const step = useCallback(
+    (st: Step) => {
+      if (!session) return;
+      const next = applyStep(session.run, new Map(runHeroes.map((h) => [h.id, h])), st);
+      if (!next) return;
+      const s: Session = { ...session, run: next, log: session.id ? [...session.log, st] : [] };
+      keepSession(s);
+      if (next.scene.at === 'over') finish(s, outcomeOf(next));
+    },
+    [session, runHeroes, keepSession, finish]
   );
 
   const leave = useCallback(() => {
-    if (run && run.scene.at !== 'over') update((s) => bank(s, run, new Map(party.map((h) => [h.id, h])), run.scene.at === 'battle' ? 'lost' : 'left'));
-    keepRun(null);
-  }, [run, party, update, keepRun]);
+    if (session && session.run.scene.at !== 'over') finish(session, outcomeOf(session.run));
+    keepSession(null);
+  }, [session, finish, keepSession]);
 
-  // A quest saved before one of its DReps retired can't go on.
-  const broken = run !== null && loaded && cards.size > 0 && run.party.some((id) => !cards.has(id));
+  const closeRun = useCallback(() => {
+    keepSession(null);
+    setQuestError(null);
+    setRetry(null);
+  }, [keepSession]);
+
+  const loot = useCallback(
+    async (boss: Boss) => {
+      if (!cloudOn.current) {
+        const r = raid(boss, party);
+        update((x) => lootBoss(x, boss.proposal_id, relicId(boss), bossXp(r)));
+        return null;
+      }
+      try {
+        await flush();
+        applyServer(await post<{ save: unknown; chronicles: Chronicle[] }>('/api/govlins/loot', { proposal_id: boss.proposal_id }));
+        return null;
+      } catch (e) {
+        return e instanceof Error ? e.message : String(e);
+      }
+    },
+    [party, update, flush, applyServer]
+  );
+
+  const choosePath = useCallback(
+    async (heroId: string, path: string) => {
+      if (!cloudOn.current) {
+        update((x) => choosePathLocal(x, heroId, path));
+        return null;
+      }
+      try {
+        applyServer(await post<{ save: unknown; chronicles: Chronicle[] }>('/api/govlins/path', { drep_id: heroId, path }));
+        return null;
+      } catch (e) {
+        return e instanceof Error ? e.message : String(e);
+      }
+    },
+    [update, applyServer]
+  );
+
+  const bind = useCallback(
+    async (drepId: string) => {
+      const blank = chronicles.find((c) => c.drep_id === drepId && c.xp === 0 && !c.bound);
+      if (!blank) return 'None of your copies of this card is blank.';
+      try {
+        applyServer(await post<{ save: unknown; chronicles: Chronicle[] }>('/api/govlins/bind', { policy_id: blank.policy_id, asset_name: blank.asset_name }));
+        return null;
+      } catch (e) {
+        return e instanceof Error ? e.message : String(e);
+      }
+    },
+    [chronicles, applyServer]
+  );
+
+  // A quest saved before one of its DReps retired can't go on (a checked quest keeps its own snapshot).
+  const broken = session !== null && !session.snapshot && loaded && cards.size > 0 && session.run.party.some((id) => !cards.has(id));
   useEffect(() => {
-    if (broken) keepRun(null);
-  }, [broken, keepRun]);
+    if (broken) keepSession(null);
+  }, [broken, keepSession]);
 
   const spent = partyCost(party.map((h) => h.card), held);
-  return { ready, cards, cardsLoaded: loaded, save, update, party, heroFor, run: broken ? null : run, setRun, leave, before, bosses, bossError, held, signedIn, spent, overBudget: spent > PARTY_BUDGET, cloud };
+  return {
+    ready, cards, cardsLoaded: loaded, save, update, party, heroFor, run: broken ? null : run, runHeroes, checked: Boolean(session?.id), begin, step, leave, closeRun,
+    questError, retrySettle: retry, settling, loot, choosePath, bind, chronicles,
+    before, bosses, bossError, held, signedIn, spent, overBudget: spent > PARTY_BUDGET, cloud,
+  };
 }

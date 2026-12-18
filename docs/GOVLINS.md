@@ -116,16 +116,33 @@ What a held card can do that a free one can't:
 
 Edition (Gold, Silver, Bronze, Holo) changes looks, never strength.
 
-### Where the Chronicle lives
+### Card stories (Chronicles) — Decided (Jason, 2026-12-18) and Built
 
-| | A. Beside the NFT (recommended) | B. Inside the NFT |
-|---|---|---|
-| How | Stored by ADApolis under the card's asset ID. Once a season, one on-chain transaction records a fingerprint of every Chronicle, so nobody can quietly edit history. | An updatable token (CIP-68). Its on-chain data changes as the hero grows. |
-| Player cost | None | Someone pays a network fee for each update |
-| Fits decisions so far | Yes. The card stays a fixed snapshot (GAME.md 2.1) | No. It reopens "never changes", and needs a contract and a key that can rewrite cards |
-| Wallets and markets show it | No, only ADApolis does | Wallets that support it can |
-
-Start with A. B can follow as a separate "hero token" without touching the cards.
+- **Stored by ADApolis**, beside the NFT, keyed by policy and asset name
+  (`govlins_chronicles`, migration 035). Public to read
+  (`/api/govlins/chronicles?drep=`), so buyers can check a card. Wallets and
+  markets don't show it. The card itself never changes.
+- **A held card plays as that copy.** With several copies of one DRep, the most
+  experienced plays. Its quests, boss hits and path go on the copy, not the
+  player's free progress. A copy sold mid-quest still gets what it earned.
+- **Binding:** a player can move free progress for a DRep into a *blank* copy
+  (no XP, never bound) once. Only XP earned while signed in moves, and free
+  progress for that DRep starts again, so one grind can't be copied onto many
+  cards.
+- **Checked quests:** for signed-in players the server picks the dice seed and
+  freezes the party at the start (`govlins_runs`). The browser logs every move,
+  and the server replays the log (`src/lib/govlins/replay.ts`) before any XP or
+  loot counts. A log that doesn't replay counts for nothing. Boss chests are
+  checked against real votes on the server. After a wallet's first save, the
+  browser can only change the party and who carries what. XP, items, cleared
+  quests and paths change only through checked routes (`src/lib/govlins/server.ts`).
+- If the server can't be reached, a quest still plays but is marked as not
+  counting toward cards.
+- **Later:** a once-a-season on-chain fingerprint of all stories. On mainnet it
+  needs a fee signed by an ADApolis key, so it waits for Jason (hard checkpoint).
+- **Known limit:** quests are replayed exactly, so no impossible results get
+  through. But a bot could still play many honest quests quickly. If levelled
+  cards start trading, consider a daily XP cap per card.
 
 ### Needed first
 
@@ -143,11 +160,10 @@ Start with A. B can follow as a separate "hero token" without touching the cards
 2. Season themes: quests, costumes and kings change each season (The Dragon's Hoard,
    Pirate Seas, Deep Space, Haunted Capitol).
 3. **Built:** play stats in the mint metadata.
-4. Chronicles for held cards.
+4. **Built:** card stories for held cards, with binding and checked quests.
 5. Guild raids: a league's parties share one boss.
 
 ## 7. Open
 
-- A or B for the Chronicle.
 - Whether a hero's growth should count in friendly player-versus-player fights, or be
   levelled out so newcomers have a chance.

@@ -8,7 +8,7 @@ import { eventById } from '@/lib/govlins/events';
 import { FOES } from '@/lib/govlins/foes';
 import { CHECK_LABELS, type Hero } from '@/lib/govlins/hero';
 import { itemById } from '@/lib/govlins/items';
-import { QUESTS, checkBonus, enter, fight, finishFight, floorOf, moveOn, questById, roomsIn, startRun, takeTreasure, tryEvent, type EventResult, type Run } from '@/lib/govlins/quest';
+import { QUESTS, checkBonus, floorOf, questById, roomsIn, type EventResult, type Run } from '@/lib/govlins/quest';
 import { GovlinHead } from './Art';
 import { BattleView } from './BattleView';
 import { ROOM_ICONS, ROOM_TEXT } from './icons';
@@ -18,7 +18,7 @@ import type { Govlins } from './useGovlins';
 const panel = 'rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-6';
 
 function QuestList({ game, goParty }: { game: Govlins; goParty: () => void }) {
-  const { save, party, setRun } = game;
+  const { save, party } = game;
   const level = party.length ? Math.round(party.reduce((s, h) => s + h.level, 0) / party.length) : 1;
   return (
     <div className="space-y-4">
@@ -34,6 +34,7 @@ function QuestList({ game, goParty }: { game: Govlins; goParty: () => void }) {
           </button>
         </div>
       )}
+      <QuestNotice game={game} />
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {QUESTS.map((q) => {
           const locked = q.needs !== null && !save.clears[q.needs];
@@ -66,7 +67,7 @@ function QuestList({ game, goParty }: { game: Govlins; goParty: () => void }) {
                     )}
                   </p>
                   {!locked && (
-                    <button type="button" className={btn.gold} disabled={party.length === 0 || game.overBudget} onClick={() => setRun(startRun(q.id, party, `${Date.now()}${Math.random()}`))}>
+                    <button type="button" className={btn.gold} disabled={party.length === 0 || game.overBudget} onClick={() => void game.begin(q.id)}>
                       Enter
                     </button>
                   )}
@@ -78,6 +79,24 @@ function QuestList({ game, goParty }: { game: Govlins; goParty: () => void }) {
       </ul>
     </div>
   );
+}
+
+function QuestNotice({ game }: { game: Govlins }) {
+  if (game.questError)
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-sm text-amber-100">
+        <p className="flex-1">{game.questError}</p>
+        {game.retrySettle && (
+          <button type="button" className={btn.line} onClick={game.retrySettle}>
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  if (game.settling) return <p className="text-sm text-slate-300">Checking your quest…</p>;
+  if (game.run && !game.checked && game.signedIn) return <p className="text-sm text-slate-400">This quest isn’t being checked, so it won’t count toward your cards.</p>;
+  if (game.run && game.checked) return <p className="text-sm text-slate-400">Checked quest: when it ends, the server replays your moves, then the XP counts toward your cards.</p>;
+  return null;
 }
 
 function PartyStrip({ run, party }: { run: Run; party: Hero[] }) {
@@ -215,6 +234,7 @@ function Over({ game, run, onClose, goParty }: { game: Govlins; run: Run; onClos
   const found = won ? Array.from(new Set(run.found)).map(itemById).filter((i) => i !== null) : [];
   return (
     <div className={`${panel} space-y-5`}>
+      <QuestNotice game={game} />
       <div className="flex items-center gap-4">
         <GovlinHead kind={q.king} mood={won ? 'ko' : 'sly'} className="h-24 w-28 shrink-0" />
         <div>
@@ -251,12 +271,13 @@ function Over({ game, run, onClose, goParty }: { game: Govlins; run: Run; onClos
       {unlocked && <p className="rounded-lg bg-violet-950/60 p-3 text-violet-100">New quest open: {unlocked.name}</p>}
       {grown.some(({ h }) => h.canChoosePath) && <p className="text-amber-200">Someone reached level {PATH_LEVEL}. They’re ready to choose a path.</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn.gold} onClick={onClose}>
+        <button type="button" className={btn.gold} onClick={onClose} disabled={game.settling}>
           Back to quests
         </button>
         <button
           type="button"
           className={btn.line}
+          disabled={game.settling}
           onClick={() => {
             onClose();
             goParty();
@@ -270,7 +291,8 @@ function Over({ game, run, onClose, goParty }: { game: Govlins; run: Run; onClos
 }
 
 export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void }) {
-  const { run, setRun, party, leave } = game;
+  const { run, leave, step } = game;
+  const party = game.runHeroes;
   const heroes = useMemo(() => new Map(party.map((h) => [h.id, h])), [party]);
   const [asking, setAsking] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -285,7 +307,7 @@ export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void
   if (party.length === 0) return <p className="text-slate-400">{game.cardsLoaded ? 'Your heroes couldn’t be loaded. Refresh to try again.' : 'Finding your party…'}</p>;
   if (run.scene.at === 'over') return (
       <div ref={top} className="scroll-mt-20">
-        <Over game={game} run={run} onClose={() => setRun(null)} goParty={goParty} />
+        <Over game={game} run={run} onClose={game.closeRun} goParty={goParty} />
       </div>
     );
 
@@ -324,6 +346,7 @@ export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void
         )}
       </div>
 
+      <QuestNotice game={game} />
       {s.at === 'doors' && (
         <div className={`${panel} space-y-4`}>
           <p className="font-semibold text-white">{s.doors.length === 1 ? 'One way forward.' : 'Two doors. Pick one.'}</p>
@@ -331,7 +354,7 @@ export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void
             {s.doors.map((d) => {
               const Icon = ROOM_ICONS[d];
               return (
-                <button key={d} type="button" onClick={() => setRun(enter(run, d, heroes))} className="flex items-center gap-4 rounded-xl border-2 border-slate-700 bg-slate-950/60 p-4 text-left transition hover:border-amber-400">
+                <button key={d} type="button" onClick={() => step({ t: 'enter', room: d })} className="flex items-center gap-4 rounded-xl border-2 border-slate-700 bg-slate-950/60 p-4 text-left transition hover:border-amber-400">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-t-full bg-[#123338] text-amber-300">
                     <Icon className="h-7 w-7" aria-hidden />
                   </span>
@@ -346,14 +369,14 @@ export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void
         </div>
       )}
 
-      {s.at === 'battle' && <BattleView battle={s.battle} heroes={heroes} onMove={(m) => setRun(fight(run, heroes, m))} onDone={() => setRun(finishFight(run, heroes))} />}
+      {s.at === 'battle' && <BattleView battle={s.battle} heroes={heroes} onMove={(m) => step({ t: 'move', move: m })} onDone={() => step({ t: 'finish' })} />}
 
       {s.at === 'spoils' && (
         <div className={`${panel} space-y-4`}>
           <h3 className="font-display text-2xl font-bold text-white">{s.room === 'king' ? `${FOES[q.king].name} is beaten` : 'The room is quiet'}</h3>
           <p className="text-slate-200">+{s.xp} XP for everyone{s.item ? ', and they dropped something.' : '. Nothing worth carrying.'}</p>
           {s.item && itemById(s.item) && <ItemLine item={itemById(s.item)!} rank={(game.save.items[s.item]?.rank ?? 0) + 1 > 1 ? Math.min(3, (game.save.items[s.item]?.rank ?? 0) + 1) : 1} />}
-          <button type="button" className={btn.gold} onClick={() => setRun(moveOn(run))}>
+          <button type="button" className={btn.gold} onClick={() => step({ t: 'on' })}>
             {s.room === 'king' && !q.endless ? 'Go home' : 'Onward'}
           </button>
         </div>
@@ -370,7 +393,7 @@ export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void
               const item = itemById(id);
               const own = game.save.items[id];
               return item ? (
-                <button key={id} type="button" onClick={() => setRun(takeTreasure(run, id))} className="rounded-xl border-2 border-slate-700 p-4 text-left transition hover:border-amber-400">
+                <button key={id} type="button" onClick={() => step({ t: 'take', id })} className="rounded-xl border-2 border-slate-700 p-4 text-left transition hover:border-amber-400">
                   <ItemLine item={item} rank={Math.min(3, (own?.rank ?? 0) + 1)}>
                     {own && <p className="mt-1 text-sm text-amber-200">{own.rank >= 3 ? 'You have this at its best already' : 'You have one. This makes it stronger'}</p>}
                   </ItemLine>
@@ -381,14 +404,14 @@ export function QuestTab({ game, goParty }: { game: Govlins; goParty: () => void
         </div>
       )}
 
-      {s.at === 'event' && <EventRoom key={run.step} run={run} party={party} onTry={(o, id) => setRun(tryEvent(run, heroes, o, id))} onNext={() => setRun(moveOn(run))} />}
+      {s.at === 'event' && <EventRoom key={run.step} run={run} party={party} onTry={(o, heroId) => step({ t: 'try', option: o, heroId })} onNext={() => step({ t: 'on' })} />}
 
       {s.at === 'camp' && (
         <div className={`${panel} space-y-4 text-center`}>
           <Tent className="mx-auto h-16 w-16 text-amber-300" aria-hidden />
           <h3 className="font-display text-2xl font-bold text-white">You make camp</h3>
           <p className="text-slate-200">{s.healed > 0 ? `The party heals ${s.healed} HP between them.` : 'Nobody was hurt. Good soup, though.'} Something very large is snoring next door.</p>
-          <button type="button" className={btn.gold} onClick={() => setRun(moveOn(run))}>
+          <button type="button" className={btn.gold} onClick={() => step({ t: 'on' })}>
             Break camp
           </button>
         </div>
