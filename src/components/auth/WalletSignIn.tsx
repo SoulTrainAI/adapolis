@@ -162,8 +162,10 @@ export function WalletSignIn() {
     return (
       <div className="flex items-center gap-2">
         {guideEl}
-        <span className="font-mono text-sm text-emerald-300" title={stakeAddress}>
-          {short(stakeAddress)}
+        <span className="flex items-center text-emerald-300" title={stakeAddress}>
+          {/* On laptop widths the full menu needs the room, so the address shrinks to an icon. */}
+          <Wallet className="h-5 w-5 lg:max-xl:block hidden" aria-label={`Signed in as ${short(stakeAddress)}`} />
+          <span className="font-mono text-sm lg:max-xl:hidden">{short(stakeAddress)}</span>
         </span>
         <button
           onClick={signOut}
@@ -183,7 +185,7 @@ export function WalletSignIn() {
       <button
         onClick={choose}
         disabled={status === 'signing'}
-        className="flex items-center gap-2 rounded-lg bg-violet-600 hover:bg-violet-500 disabled:opacity-60 text-white text-sm font-medium px-3 py-1.5"
+        className="flex items-center gap-2 whitespace-nowrap rounded-lg bg-violet-600 hover:bg-violet-500 disabled:opacity-60 text-white text-sm font-medium px-3 py-1.5"
       >
         {status === 'signing' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />}
         {status === 'signing' ? 'Check your wallet…' : 'Connect wallet'}

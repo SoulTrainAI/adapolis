@@ -88,7 +88,7 @@ export function Navbar() {
           <Logo size={38} />
         </Link>
 
-        <ul className="mx-auto hidden items-center gap-1 lg:flex">
+        <ul className="mx-auto hidden min-w-0 items-center lg:flex xl:gap-1">
           {NAV.map((group) => {
             const groupActive = group.items.some((i) => !i.external && isActive(pathname, i.href));
             const open = openGroup === group.label;
@@ -99,13 +99,13 @@ export function Navbar() {
                   aria-expanded={open}
                   aria-haspopup="true"
                   onClick={() => setOpenGroup(open ? null : group.label)}
-                  className={`relative flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-[15px] transition-colors ${
+                  className={`relative flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm transition-colors xl:px-3 xl:text-[15px] ${
                     groupActive || open ? 'text-white' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   {group.label}
                   <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
-                  {groupActive && <span className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-brand-gold" />}
+                  {groupActive && <span className="absolute inset-x-2 bottom-0.5 xl:inset-x-3 h-0.5 rounded-full bg-brand-gold" />}
                 </button>
                 {open && (
                   <div className="absolute left-1/2 top-full z-10 w-80 -translate-x-1/2 pt-2">
@@ -121,7 +121,7 @@ export function Navbar() {
           })}
         </ul>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
           <ThemeToggle />
           <AdminLink />
           <NotificationBell />
