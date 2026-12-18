@@ -70,7 +70,7 @@ only strikes clears the Gate every time, the Library about 9 times in 10 and the
 Vault a little over half the time at the suggested levels; one who uses skills well
 clears all three.
 
-Progress lives in the player's browser. Rules: `src/lib/govlins/`.
+Progress lives in the player's browser, and in their wallet's save once signed in. Rules: `src/lib/govlins/`.
 
 ## 5. What the NFTs do
 
@@ -80,9 +80,9 @@ stronger parties. One copy is enough; extra copies and editions add nothing.
 
 - Checked live from the chain for the signed-in wallet (`/api/govlins/held`) and
   matched against ADApolis's own mint records, so look-alike tokens don't count.
-  Cards are testnet-only for now, so it reads the testnet twin of the stake
-  address. **When mainnet minting is approved, `src/lib/govlins/held.ts` must
-  read mainnet too.**
+  Each network is read on its own: testnet cards through the testnet twin of the
+  stake address, mainnet cards through the address itself. Mainnet cards count as
+  soon as their policies are recorded in `mint_policies`, with no code change.
 - If a card leaves the wallet, that DRep costs stars again. A party left over
   budget can't start a quest until fixed; a quest already under way carries on.
 - Balance (simulated, real DReps): five top DReps clear the Vault at level 7 about
@@ -129,18 +129,20 @@ Start with A. B can follow as a separate "hero token" without touching the cards
 
 ### Needed first
 
-- **Before the first mint (about 5 February 2027):** put the play stats in the card
-  metadata as plain numbers (ADA, delegators, votes, participation, rationale
-  rate, class, badges with tiers). Minted cards can't be changed afterwards.
+- **Done (2026-12-18):** every card's minted data now carries plain play stats
+  (`game_stats_version`, ADA delegated, delegators, participation, early-vote
+  rate, class ID, badges with tiers, alongside the career votes and rationale
+  rate it already had). Games compute their own effects from these.
 - **Lawyer (Gate 4):** cards now do something in a game (joining free). Cards that
   also grow as they're played would go further. Both belong on the lawyer's list.
 
 ## 6. Next — Proposed
 
-1. Save progress to the player's wallet (one table, one migration).
+1. **Built:** progress saves to the signed-in wallet (`govlins_saves`, migration
+   034) and merges across devices without losing anything.
 2. Season themes: quests, costumes and kings change each season (The Dragon's Hoard,
    Pirate Seas, Deep Space, Haunted Capitol).
-3. Play stats in the mint metadata.
+3. **Built:** play stats in the mint metadata.
 4. Chronicles for held cards.
 5. Guild raids: a league's parties share one boss.
 
