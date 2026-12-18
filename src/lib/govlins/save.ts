@@ -19,7 +19,7 @@ const OwnedItem = z.object({
   holder: z.string().nullable().default(null),
 });
 
-const SaveSchema = z.object({
+export const SaveSchema = z.object({
   v: z.literal(1),
   party: z.array(z.string()).max(5).default([]),
   heroes: z.record(z.string(), HeroProgress).default({}),
@@ -29,11 +29,13 @@ const SaveSchema = z.object({
   clears: z.record(z.string(), z.number()).default({}),
   /** Deepest floor reached in the endless quest. */
   depth: z.number().default(0),
+  /** When this copy last changed (ms), so merging knows which party and gear setup is newer. */
+  saved_at: z.number().default(0),
 });
 
 export type Save = z.infer<typeof SaveSchema>;
 
-export const EMPTY_SAVE: Save = { v: 1, party: [], heroes: {}, items: {}, looted: [], clears: {}, depth: 0 };
+export const EMPTY_SAVE: Save = { v: 1, party: [], heroes: {}, items: {}, looted: [], clears: {}, depth: 0, saved_at: 0 };
 
 /** A saved game, or a fresh one if it's missing or unreadable. */
 export function parseSave(raw: string | null): Save {
@@ -91,4 +93,41 @@ export function lootBoss(save: Save, bossId: string, itemId: string, xpFor: Reco
   const heroes = { ...next.heroes };
   for (const id of Object.keys(xpFor)) if (!heroes[id].hits.includes(bossId)) heroes[id] = { ...heroes[id], hits: [...heroes[id].hits, bossId] };
   return { ...next, heroes, looted: [...save.looted, bossId] };
+}
+
+/**
+ * Combines two copies of a save (this browser's and the wallet's) without losing
+ * progress: the most XP, every item at its best rank, every boss and quest
+ * cleared. The party and who holds what come from the newer copy.
+ */
+export function mergeSaves(a: Save, b: Save): Save {
+  const [newer, older] = a.saved_at >= b.saved_at ? [a, b] : [b, a];
+  const heroes: Save['heroes'] = {};
+  for (const id of Array.from(new Set([...Object.keys(older.heroes), ...Object.keys(newer.heroes)]))) {
+    const n = newer.heroes[id];
+    const o = older.heroes[id];
+    heroes[id] = {
+      xp: Math.max(n?.xp ?? 0, o?.xp ?? 0),
+      path: n?.path ?? o?.path ?? null,
+      hits: Array.from(new Set([...(n?.hits ?? []), ...(o?.hits ?? [])])),
+    };
+  }
+  const items: Save['items'] = {};
+  for (const id of Array.from(new Set([...Object.keys(older.items), ...Object.keys(newer.items)]))) {
+    const n = newer.items[id];
+    const o = older.items[id];
+    items[id] = { rank: Math.max(n?.rank ?? 1, o?.rank ?? 1), holder: n ? n.holder : null };
+  }
+  const clears: Save['clears'] = { ...older.clears };
+  for (const [q, n] of Object.entries(newer.clears)) clears[q] = Math.max(n, clears[q] ?? 0);
+  return {
+    v: 1,
+    party: newer.party,
+    heroes,
+    items,
+    looted: Array.from(new Set([...newer.looted, ...older.looted])),
+    clears,
+    depth: Math.max(newer.depth, older.depth),
+    saved_at: newer.saved_at,
+  };
 }

@@ -6,11 +6,16 @@ import type { CardSummary } from '@/lib/cards/types';
 import type { BossPayload } from '@/lib/govlins/boss';
 import { buildHero, type Hero } from '@/lib/govlins/hero';
 import { QUESTS, type Run } from '@/lib/govlins/quest';
-import { EMPTY_SAVE, gainItem, gainXp, parseSave, type Save } from '@/lib/govlins/save';
+import { EMPTY_SAVE, gainItem, gainXp, mergeSaves, parseSave, type Save } from '@/lib/govlins/save';
 import { PARTY_BUDGET, partyCost } from '@/lib/govlins/party';
 
 const SAVE_KEY = 'adapolis:govlins';
 const RUN_KEY = 'adapolis:govlins:run:1';
+/** Wait this long after a change before saving to the wallet, so a burst of moves is one save. */
+const CLOUD_DELAY_MS = 2000;
+
+/** Where progress is kept: this browser only, or also the signed-in wallet. */
+export type Cloud = 'local' | 'syncing' | 'saved' | 'error';
 
 // Storage can be full, blocked or private; the game still plays, it just isn't kept.
 function read(key: string): string | null {
@@ -71,6 +76,7 @@ export interface Govlins {
   /** Stars the party uses, and whether it fits the budget (it may not after a card is sold). */
   spent: number;
   overBudget: boolean;
+  cloud: Cloud;
 }
 
 export function useGovlins(): Govlins {
@@ -122,12 +128,78 @@ export function useGovlins(): Govlins {
     };
   }, []);
 
-  const update = useCallback((change: (s: Save) => Save) => {
-    const next = change(saveRef.current);
+  const [cloud, setCloud] = useState<Cloud>('local');
+  const cloudOn = useRef(false);
+  const timer = useRef<number | null>(null);
+
+  const keep = useCallback((next: Save) => {
     saveRef.current = next;
     setSave(next);
     write(SAVE_KEY, JSON.stringify(next));
   }, []);
+
+  const push = useCallback(
+    async (keepalive = false) => {
+      if (!cloudOn.current) return;
+      timer.current = null;
+      const sent = saveRef.current;
+      setCloud('syncing');
+      try {
+        const r = await fetch('/api/govlins/save', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ save: sent }), keepalive });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const merged = parseSave(JSON.stringify(((await r.json()) as { save: unknown }).save));
+        // Another device may have added progress; take it, unless the player changed something meanwhile.
+        if (saveRef.current === sent && JSON.stringify(merged) !== JSON.stringify(sent)) keep(merged);
+        setCloud('saved');
+      } catch {
+        setCloud('error');
+      }
+    },
+    [keep]
+  );
+
+  const update = useCallback(
+    (change: (s: Save) => Save) => {
+      keep({ ...change(saveRef.current), saved_at: Date.now() });
+      if (!cloudOn.current) return;
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => void push(), CLOUD_DELAY_MS);
+    },
+    [keep, push]
+  );
+
+  // Once signed in, combine this browser's progress with the wallet's.
+  useEffect(() => {
+    if (!signedIn || !ready) return;
+    let live = true;
+    setCloud('syncing');
+    fetch('/api/govlins/save', { cache: 'no-store' })
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const body = (await r.json()) as { save: unknown };
+        if (!live) return;
+        const stored = body.save ? parseSave(JSON.stringify(body.save)) : EMPTY_SAVE;
+        keep(mergeSaves(saveRef.current, stored));
+        cloudOn.current = true;
+        void push();
+      })
+      .catch(() => live && setCloud('error'));
+    return () => {
+      live = false;
+    };
+  }, [signedIn, ready, keep, push]);
+
+  // Don't lose the last few seconds if the tab closes before the delayed save.
+  useEffect(() => {
+    const flush = () => {
+      if (timer.current !== null) {
+        window.clearTimeout(timer.current);
+        void push(true);
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, [push]);
 
   const heroFor = useCallback((id: string) => {
     const c = cards.get(id);
@@ -164,5 +236,5 @@ export function useGovlins(): Govlins {
   }, [broken, keepRun]);
 
   const spent = partyCost(party.map((h) => h.card), held);
-  return { ready, cards, cardsLoaded: loaded, save, update, party, heroFor, run: broken ? null : run, setRun, leave, before, bosses, bossError, held, signedIn, spent, overBudget: spent > PARTY_BUDGET };
+  return { ready, cards, cardsLoaded: loaded, save, update, party, heroFor, run: broken ? null : run, setRun, leave, before, bosses, bossError, held, signedIn, spent, overBudget: spent > PARTY_BUDGET, cloud };
 }

@@ -14,7 +14,7 @@ import { suggestParty, partyCost, starPrice, PARTY_BUDGET } from './party';
 import { matchHeld, testnetStake } from './held';
 import { QUESTS, enter, fight, finishFight, moveOn, rollLoot, startRun, takeTreasure, tryEvent, type Run } from './quest';
 import { roller } from './dice';
-import { EMPTY_SAVE, choosePath, equip, gainItem, gainXp, lootBoss, parseSave, type Save } from './save';
+import { EMPTY_SAVE, choosePath, equip, gainItem, gainXp, lootBoss, mergeSaves, parseSave, type Save } from './save';
 
 function card(id: string, over: Partial<CardSummary> = {}): CardSummary {
   return {
@@ -263,5 +263,36 @@ describe('held cards', () => {
     const test = testnetStake(main);
     expect(test.startsWith('stake_test1')).toBe(true);
     expect(testnetStake(test)).toBe(test);
+  });
+});
+
+describe('wallet saves', () => {
+  const phone: Save = { ...lootBoss(equip(gainItem(gainItem(EMPTY_SAVE, 'quill'), 'quill'), 'quill', 'd0'), 'b1', 'hoard_coin', { d0: 100 }), party: ['d0'], clears: { gate: 1 }, saved_at: 10 };
+  const laptop: Save = { ...choosePath(gainXp(gainItem(EMPTY_SAVE, 'gavel'), { d0: 40, d1: 300 }), 'd1', 'skald'), party: ['d1', 'd2'], clears: { gate: 2, library: 1 }, depth: 7, saved_at: 20 };
+
+  it('never loses progress from either device', () => {
+    const m = mergeSaves(phone, laptop);
+    expect(m.heroes.d0.xp).toBe(100);
+    expect(m.heroes.d0.hits).toEqual(['b1']);
+    expect(m.heroes.d1).toEqual({ xp: 300, path: 'skald', hits: [] });
+    expect(m.items.quill.rank).toBe(2);
+    expect(Object.keys(m.items).sort()).toEqual(['gavel', 'hoard_coin', 'quill']);
+    expect(m.looted).toEqual(['b1']);
+    expect(m.clears).toEqual({ gate: 2, library: 1 });
+    expect(m.depth).toBe(7);
+  });
+
+  it('takes the party and gear setup from the newer copy', () => {
+    const m = mergeSaves(phone, laptop);
+    expect(m.party).toEqual(['d1', 'd2']);
+    expect(m.items.quill.holder).toBeNull();
+    expect(mergeSaves(laptop, phone)).toEqual(mergeSaves(phone, laptop));
+  });
+
+  it('is safe to repeat', () => {
+    const m = mergeSaves(phone, laptop);
+    expect(mergeSaves(m, laptop)).toEqual(m);
+    expect(mergeSaves(m, EMPTY_SAVE)).toEqual(m);
+    expect(parseSave(JSON.stringify({ ...EMPTY_SAVE, saved_at: undefined }))).toEqual(EMPTY_SAVE);
   });
 });

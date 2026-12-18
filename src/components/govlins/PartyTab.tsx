@@ -13,6 +13,18 @@ import type { Govlins } from './useGovlins';
 
 const PAGE = 24;
 
+function SaveNote({ game }: { game: Govlins }) {
+  const text =
+    game.cloud === 'saved' || game.cloud === 'syncing'
+      ? 'Progress is saved to your wallet, so it follows you to other devices.'
+      : game.cloud === 'error'
+        ? 'Couldn’t reach your wallet save just now. Progress is safe in this browser and will be sent again with your next change.'
+        : game.signedIn === false
+          ? 'Progress is saved in this browser. Sign in with your wallet to keep it on every device.'
+          : null;
+  return text ? <p className="mb-1 text-xs text-slate-400">{text}</p> : null;
+}
+
 function YourCard() {
   return (
     <span className="flex items-center gap-1 text-sm font-semibold text-emerald-300">
@@ -125,6 +137,7 @@ export function PartyTab({ game, locked, goQuest }: { game: Govlins; locked: boo
             <h2 id="party-h" className="font-display text-2xl font-bold">
               Your party
             </h2>
+            <SaveNote game={game} />
             <p className="text-sm text-slate-300">
               {party.length} of {PARTY_SIZE} heroes · <span className={spent > PARTY_BUDGET ? 'text-red-300' : ''}>{spent} of {PARTY_BUDGET} stars</span>
             </p>
