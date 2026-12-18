@@ -10,7 +10,8 @@ import { buildBosses, type ProposalRow, type VoteRow } from './boss-data';
 import { ASCEND_LEVEL, CLASS_LIST, PATH_LEVEL, classOf } from './classes';
 import { BADGE_MODS, buildHero, levelFor, xpForLevel, type Hero } from './hero';
 import { ITEMS, itemById, itemMods, relicFor } from './items';
-import { suggestParty, partyCost, PARTY_BUDGET } from './party';
+import { suggestParty, partyCost, starPrice, PARTY_BUDGET } from './party';
+import { matchHeld, testnetStake } from './held';
 import { QUESTS, enter, fight, finishFight, moveOn, rollLoot, startRun, takeTreasure, tryEvent, type Run } from './quest';
 import { roller } from './dice';
 import { EMPTY_SAVE, choosePath, equip, gainItem, gainXp, lootBoss, parseSave, type Save } from './save';
@@ -229,5 +230,38 @@ describe('party', () => {
       expect(new Set(ids).size).toBe(5);
       expect(partyCost(pool.filter((c) => ids.includes(c.drep_id)))).toBeLessThanOrEqual(PARTY_BUDGET);
     }
+  });
+});
+
+describe('held cards', () => {
+  it('join free, and only the card holder’s copy is free', () => {
+    const c = classed('h', 'power_player', { draft_cost: 5 });
+    expect(starPrice(c, new Set(['h']))).toBe(0);
+    expect(starPrice(c, new Set(['x']))).toBe(5);
+    expect(partyCost([c, FIVE[0]], new Set(['h']))).toBe(2);
+    const free = buildHero(c, EMPTY_SAVE, true);
+    expect(free.starCost).toBe(0);
+    expect({ ...free, starCost: 5, held: false }).toEqual(buildHero(c, EMPTY_SAVE));
+  });
+
+  it('lets a holder field five top DReps the budget would refuse', () => {
+    const top = Array.from({ length: 5 }, (_, i) => classed(`t${i}`, 'whale_watcher', { draft_cost: 5 }));
+    expect(partyCost(top)).toBeGreaterThan(PARTY_BUDGET);
+    expect(partyCost(top, new Set(top.map((c) => c.drep_id)))).toBe(0);
+  });
+
+  it('counts only tokens ADApolis minted', () => {
+    const name = Buffer.from('ADPTEST000007').toString('hex');
+    const minted = new Map([['pol|ADPTEST000007', 'drep_a']]);
+    expect(matchHeld([{ policy_id: 'pol', asset_name: name, quantity: '1' }], minted)).toEqual(['drep_a']);
+    expect(matchHeld([{ policy_id: 'fake', asset_name: name, quantity: '1' }], minted)).toEqual([]);
+    expect(matchHeld([{ policy_id: 'pol', asset_name: name, quantity: '0' }], minted)).toEqual([]);
+  });
+
+  it('reads the testnet twin of a mainnet stake address', () => {
+    const main = 'stake1uyehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gh6ffgw';
+    const test = testnetStake(main);
+    expect(test.startsWith('stake_test1')).toBe(true);
+    expect(testnetStake(test)).toBe(test);
   });
 });

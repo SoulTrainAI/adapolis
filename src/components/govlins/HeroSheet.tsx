@@ -65,7 +65,7 @@ export function HeroSheet({ hero, save, update, locked, onClose }: { hero: Hero;
               Level {hero.level} {hero.title}
             </p>
             <p className="text-sm text-slate-300">{hero.cls.blurb}</p>
-            <Stars n={hero.starCost} className="text-sm" />
+            {hero.held ? <p className="text-sm font-semibold text-emerald-300">You hold their card, so they join free</p> : <Stars n={hero.starCost} className="text-sm" />}
             <Bar value={hero.xpNeed ? hero.xpInto : 1} max={hero.xpNeed ?? 1} color="bg-violet-500" label="XP to next level" />
             <p className="text-xs text-slate-400">{hero.xpNeed ? `${hero.xpInto} of ${hero.xpNeed} XP to level ${hero.level + 1}` : `Level ${MAX_LEVEL}, the top`}</p>
           </div>

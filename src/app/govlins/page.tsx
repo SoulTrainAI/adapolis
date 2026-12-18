@@ -45,6 +45,9 @@ export default function GovlinsPage() {
                   Every hero is a DRep’s card. Up to {PARTY_SIZE} heroes, {PARTY_BUDGET} stars, the same prices as the Cardanathon draft. You don’t need to own anything or connect a wallet.
                 </p>
                 <p>
+                  If your wallet holds a DRep’s ADApolis card, that DRep joins your party free and doesn’t use any stars. Hold five and you can field five of the biggest names. One copy is enough; more copies or rarer editions add nothing. Sign in with your wallet to have your cards checked.
+                </p>
+                <p>
                   Strike comes from the ADA delegated to them, skills from how many people delegate, guard from how often they vote, and HP from how many votes they’ve cast. Stronger strikes cost more stars, so small DReps hold their own.
                 </p>
                 <p>
@@ -81,11 +84,11 @@ export default function GovlinsPage() {
               </section>
             </div>
             <p className="mt-5 border-t border-slate-700 pt-4 text-sm">
-              Govlins is just for fun. It earns no points or prizes, and it never changes a DRep’s scores or the{' '}
+              Govlins is just for fun. It earns no points or prizes, nothing in it can be sold, and it never changes a DRep’s scores or the{' '}
               <Link href="/cardanathon" className="text-violet-300 hover:text-violet-200">
                 Cardanathon
               </Link>
-              . Your progress is kept in this browser only.
+              . Your progress is kept in this browser only, and the rules, including what cards do here, may change.
             </p>
           </details>
         </div>

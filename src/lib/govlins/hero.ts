@@ -59,7 +59,10 @@ export interface Hero {
   skillPower: number;
   checks: Checks;
   mods: Required<Mods>;
+  /** Stars this hero takes from the party budget: none if the player holds their card. */
   starCost: number;
+  /** The player holds this DRep's ADApolis card. */
+  held: boolean;
   canChoosePath: boolean;
 }
 
@@ -120,7 +123,7 @@ export function levelFor(xp: number): { level: number; into: number; need: numbe
   return level === MAX_LEVEL ? { level, into: 0, need: null } : { level, into, need: xpForLevel(level) };
 }
 
-export function buildHero(card: CardSummary, save: Save): Hero {
+export function buildHero(card: CardSummary, save: Save, held = false): Hero {
   const progress = save.heroes[card.drep_id];
   const { level, into, need } = levelFor(progress?.xp ?? 0);
   const cls = classOf(card.drep_class?.id);
@@ -154,7 +157,8 @@ export function buildHero(card: CardSummary, save: Save): Hero {
     skillPower: skillPower(cls.id, base, mods.skill + Math.floor((level - 1) / 3)),
     checks: checksFor(card),
     mods,
-    starCost: card.draft_cost ?? 1,
+    starCost: held ? 0 : card.draft_cost ?? 1,
+    held,
     canChoosePath: level >= PATH_LEVEL && path === null,
   };
 }

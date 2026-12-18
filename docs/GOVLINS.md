@@ -72,7 +72,28 @@ clears all three.
 
 Progress lives in the player's browser. Rules: `src/lib/govlins/`.
 
-## 5. What the NFTs do — Proposed
+## 5. What the NFTs do
+
+**Decided (Jason, 2026-12-18) and Built:** if your wallet holds a DRep's ADApolis
+card, that DRep joins your Govlins party free: no stars. So holders can field
+stronger parties. One copy is enough; extra copies and editions add nothing.
+
+- Checked live from the chain for the signed-in wallet (`/api/govlins/held`) and
+  matched against ADApolis's own mint records, so look-alike tokens don't count.
+  Cards are testnet-only for now, so it reads the testnet twin of the stake
+  address. **When mainnet minting is approved, `src/lib/govlins/held.ts` must
+  read mainnet too.**
+- If a card leaves the wallet, that DRep costs stars again. A party left over
+  budget can't start a quest until fixed; a quest already under way carries on.
+- Balance (simulated, real DReps): five top DReps clear the Vault at level 7 about
+  90% of the time with plain strikes, against about 55% for a 10-star party.
+  Stronger, not unbeatable, because big hitters cost more stars per strike.
+- Copy: the footer and collectibles notice now say holding a card lets that DRep
+  join free in Govlins, a game with no prizes, and that what cards do can change.
+  Govlins stays free of prizes and sales; that is what keeps this a game perk and
+  not a promise of value. Still worth a line on the lawyer list.
+
+### Further ideas — Proposed
 
 **The idea: a card remembers.** Anyone can play any DRep for free, and that hero
 grows in the player's own save. Holding the DRep's NFT gives that *copy* its own
@@ -82,14 +103,15 @@ card become two different characters.
 
 What a held card can do that a free one can't:
 
-1. **Keep its own story** (the Chronicle), instead of a save tied to one browser.
-2. **Echo of the season.** It can play as the DRep was in the season it was minted.
+1. **Joins free** (built, above).
+2. **Keep its own story** (the Chronicle), instead of a save tied to one browser.
+3. **Echo of the season.** It can play as the DRep was in the season it was minted.
    A great Season 1 stays great, even if that DRep later goes quiet.
-3. **An heirloom slot.** One relic can be bound to the card for good. It travels
+4. **An heirloom slot.** One relic can be bound to the card for good. It travels
    with it and can't be sold on its own.
-4. **Set bonds.** Five cards from one season unlock a party crest and that season's
+5. **Set bonds.** Five cards from one season unlock a party crest and that season's
    quest.
-5. **Show up in every game.** Its title and level appear next to the DRep in the
+6. **Show up in every game.** Its title and level appear next to the DRep in the
    Cardanathon, for show only. Any later game reads the same Chronicle.
 
 Edition (Gold, Silver, Bronze, Holo) changes looks, never strength.
@@ -110,9 +132,8 @@ Start with A. B can follow as a separate "hero token" without touching the cards
 - **Before the first mint (about 5 February 2027):** put the play stats in the card
   metadata as plain numbers (ADA, delegators, votes, participation, rationale
   rate, class, badges with tiers). Minted cards can't be changed afterwards.
-- **Lawyer (Gate 4):** the site says cards are collectibles only. Cards that do
-  something in a game, and get more useful as they're played, change that wording and
-  belong on the lawyer's list. Until then, nothing on the site promises it.
+- **Lawyer (Gate 4):** cards now do something in a game (joining free). Cards that
+  also grow as they're played would go further. Both belong on the lawyer's list.
 
 ## 6. Next — Proposed
 

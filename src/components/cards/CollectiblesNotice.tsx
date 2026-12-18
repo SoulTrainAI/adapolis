@@ -11,7 +11,7 @@ export function CollectiblesNotice({ compact = false }: { compact?: boolean }) {
       <p>
         <strong>Collectibles only. Not financial instruments.</strong> DRep All-Star NFTs and Season Cards are
         digital collectibles. They pay nothing, share no revenue or royalties, carry no votes or say over ADApolis, and
-        come with no promise of value. Buy, keep or trade them only because you like them. Nothing here is financial
+        come with no promise of value. Holding a card also lets that DRep join your party free in Govlins, a just-for-fun game with no prizes; what cards do in games can change. Buy, keep or trade them only because you like them. Nothing here is financial
         advice.
       </p>
     </div>

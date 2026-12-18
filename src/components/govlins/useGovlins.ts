@@ -7,6 +7,7 @@ import type { BossPayload } from '@/lib/govlins/boss';
 import { buildHero, type Hero } from '@/lib/govlins/hero';
 import { QUESTS, type Run } from '@/lib/govlins/quest';
 import { EMPTY_SAVE, gainItem, gainXp, parseSave, type Save } from '@/lib/govlins/save';
+import { PARTY_BUDGET, partyCost } from '@/lib/govlins/party';
 
 const SAVE_KEY = 'adapolis:govlins';
 const RUN_KEY = 'adapolis:govlins:run:1';
@@ -63,6 +64,13 @@ export interface Govlins {
   before: Hero[];
   bosses: BossPayload | null;
   bossError: string | null;
+  /** DReps whose ADApolis cards the signed-in wallet holds; they join free. */
+  held: ReadonlySet<string>;
+  /** Null until known. */
+  signedIn: boolean | null;
+  /** Stars the party uses, and whether it fits the budget (it may not after a card is sold). */
+  spent: number;
+  overBudget: boolean;
 }
 
 export function useGovlins(): Govlins {
@@ -74,6 +82,23 @@ export function useGovlins(): Govlins {
   const [bosses, setBosses] = useState<BossPayload | null>(null);
   const [bossError, setBossError] = useState<string | null>(null);
   const saveRef = useRef(save);
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch('/api/govlins/held')
+      .then((r) => r.json() as Promise<{ signed_in?: boolean; drep_ids?: string[] }>)
+      .then((b) => {
+        if (!live) return;
+        setSignedIn(Boolean(b.signed_in));
+        setHeld(new Set(b.drep_ids ?? []));
+      })
+      .catch(() => live && setSignedIn(false));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     const s = parseSave(read(SAVE_KEY));
@@ -106,8 +131,8 @@ export function useGovlins(): Govlins {
 
   const heroFor = useCallback((id: string) => {
     const c = cards.get(id);
-    return c ? buildHero(c, save) : null;
-  }, [cards, save]);
+    return c ? buildHero(c, save, held.has(id)) : null;
+  }, [cards, save, held]);
   const party = useMemo(() => save.party.map(heroFor).filter((h): h is Hero => h !== null), [save.party, heroFor]);
 
   const keepRun = useCallback((next: Run | null) => {
@@ -138,5 +163,6 @@ export function useGovlins(): Govlins {
     if (broken) keepRun(null);
   }, [broken, keepRun]);
 
-  return { ready, cards, cardsLoaded: loaded, save, update, party, heroFor, run: broken ? null : run, setRun, leave, before, bosses, bossError };
+  const spent = partyCost(party.map((h) => h.card), held);
+  return { ready, cards, cardsLoaded: loaded, save, update, party, heroFor, run: broken ? null : run, setRun, leave, before, bosses, bossError, held, signedIn, spent, overBudget: spent > PARTY_BUDGET };
 }

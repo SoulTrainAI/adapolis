@@ -26,11 +26,11 @@ function QuestList({ game, goParty }: { game: Govlins; goParty: () => void }) {
         <h2 className="font-display text-2xl font-bold">Quests</h2>
         <p className="max-w-3xl text-slate-300">Six rooms, with a king in the last one. Your heroes keep their wounds from room to room. Walk out early and you keep what you found. Fall, and you keep only the XP.</p>
       </div>
-      {party.length === 0 && (
+      {(party.length === 0 || game.overBudget) && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-950/40 p-4">
-          <p className="flex-1 text-sm text-amber-100">Nobody goes down there alone. Build a party first.</p>
+          <p className="flex-1 text-sm text-amber-100">{party.length === 0 ? 'Nobody goes down there alone. Build a party first.' : 'Your party is over the star budget. Fix it on the Party tab first.'}</p>
           <button type="button" className={btn.gold} onClick={goParty}>
-            Build a party
+            {party.length === 0 ? 'Build a party' : 'Fix the party'}
           </button>
         </div>
       )}
@@ -66,7 +66,7 @@ function QuestList({ game, goParty }: { game: Govlins; goParty: () => void }) {
                     )}
                   </p>
                   {!locked && (
-                    <button type="button" className={btn.gold} disabled={party.length === 0} onClick={() => setRun(startRun(q.id, party, `${Date.now()}${Math.random()}`))}>
+                    <button type="button" className={btn.gold} disabled={party.length === 0 || game.overBudget} onClick={() => setRun(startRun(q.id, party, `${Date.now()}${Math.random()}`))}>
                       Enter
                     </button>
                   )}
