@@ -305,7 +305,10 @@ time-locked to 2028-01-01), and real season claims inside their mint window
 (policy time-locked to the window's close). The server builds the transaction
 from the player's UTxOs, co-signs with `MINT_POLICY_SKEY`, and the player signs
 and submits; a serial is reserved per build (`mints`, migration 031) and lapses
-with the 15-minute deadline. CIP-25 v1 metadata carries the card and art traits;
+with the 15-minute deadline. CIP-25 v1 metadata carries the card and art traits,
+plus plain play stats for games (`game_stats_version` 1: `ada_delegated`,
+`delegators`, `participation_pct`, `early_pct`, `class_id`, `ability_tiers`; see
+docs/GOVLINS.md);
 the 5% CIP-27 royalty token is minted once per policy from /admin, paid to the
 ADApolis wallet's testnet twin (same keys). Testnet images point at the live
 card PNG on adapolis.net; mainnet needs permanent image hosting (IPFS), a

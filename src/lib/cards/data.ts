@@ -231,6 +231,16 @@ export function cardMetadata(s: CardSummary, seasonLabel: string): Record<string
     rookie: s.rookie ? 'Yes' : 'No',
     // Draft Cost at the moment the card is frozen (season end), 1–5 gold stars.
     draft_cost_stars: s.draft_cost ?? 1,
+    // Play stats (Jason, 2026-12-18): the raw numbers games read, so a minted card
+    // can be played as it was the season it was minted. Games compute their own
+    // effects from these, so rules can be rebalanced without touching cards.
+    game_stats_version: 1,
+    ada_delegated: Math.round(s.ada),
+    delegators: s.delegators,
+    participation_pct: s.participation === null ? 0 : Math.round(s.participation * 100),
+    early_pct: s.lifetime.early_rate === null ? 0 : Math.round(s.lifetime.early_rate * 100),
+    class_id: s.drep_class?.id ?? 'none',
+    ability_tiers: s.abilities.map((a) => `${a.id}:${a.tier ?? 1}`).join(',') || 'none',
   };
   return meta;
 }
