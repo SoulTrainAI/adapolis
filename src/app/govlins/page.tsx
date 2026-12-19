@@ -91,7 +91,7 @@ export default function GovlinsPage() {
               <Link href="/cardanathon" className="text-violet-300 hover:text-violet-200">
                 Cardanathon
               </Link>
-              . Your progress is kept in this browser only, and the rules, including what cards do here, may change.
+              . Your progress is kept in this browser, and with your wallet once you sign in. The rules, including what cards do here, may change.
             </p>
           </details>
         </div>
